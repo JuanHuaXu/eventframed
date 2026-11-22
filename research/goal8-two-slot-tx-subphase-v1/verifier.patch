@@ -1,0 +1,24 @@
+--- a/verify.mjs
++++ b/verify.mjs
+@@ -19,7 +19,11 @@
+ const allAuditOn = writeModeReplay || thresholdReplay || phaseReplay;
+ if (allAuditOn) files.shift();
+ const phaseDaemon = phaseReplay ? files.shift() : null;
+-if (phaseReplay) assert.match(phaseDaemon, /^[0-9a-f]{64}$/);
++const phaseDaemons = namedWriter ? phaseDaemon.split(',') : [phaseDaemon];
++if (phaseReplay) {
++  assert(phaseDaemons.length === 1 || (namedWriter && phaseDaemons.length === 2));
++  phaseDaemons.forEach(hash => assert.match(hash, /^[0-9a-f]{64}$/));
++}
+ const phaseArms = auditPopulationReplay ? [true] : auditLeaseSoak ? [true, true]
+   : spacingReplay || checkpointAuditReplay ? [true, true, true, true] : [true, false, true];
+ const floors = [0, 96, 96, 0];
+@@ -54,7 +58,7 @@
+   const sham = partitionReplay ? true : auditPreflightReplay ? false
+     : auditLeaseReplay ? i === 0 || (!auditLeaseSoak && i === 3) : allAuditOn || i >= 4;
+   const auditOn = allAuditOn || i === 4 || i === 6;
+-  assert.equal(r.daemonSha256, phaseReplay ? phaseDaemon : testedDaemon);
++  assert.equal(r.daemonSha256, phaseReplay ? phaseDaemons[i] ?? phaseDaemons[0] : testedDaemon);
+   assert.equal(r.batchMode, mode);
+   assert.equal(r.rewrite, sham ? 'none' : 'wal');
+   assert.equal(r.lease, sham ? 'sham' : 'maintenance');

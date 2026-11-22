@@ -1,0 +1,224 @@
+[
+  {
+    "path": "research/goal8-named-writer-repeat-v1/probe-1.json.gz",
+    "records": 1871,
+    "originalRecords": 1871,
+    "additionalRecords": 0,
+    "measurements": [
+      {
+        "label": "receipt-commit",
+        "start": 16084.7068310625,
+        "end": 16153.444868171875,
+        "ms": 68.738037109375,
+        "checkpointOverlap": false,
+        "ambiguousSubphases": 0,
+        "phases": {
+          "collection-lock": null,
+          "transaction-state": null,
+          "storage-prepare": null,
+          "index-delta": null,
+          "index-rebuild": null,
+          "storage-commit": null,
+          "transaction-publish": null,
+          "engine": null,
+          "wal-sync": null
+        },
+        "dominantSubphases": []
+      },
+      {
+        "label": "commit",
+        "start": 35582.64091309375,
+        "end": 35645.2497998125,
+        "ms": 62.60888671875,
+        "checkpointOverlap": false,
+        "ambiguousSubphases": 0,
+        "phases": {
+          "collection-lock": null,
+          "transaction-state": null,
+          "storage-prepare": null,
+          "index-delta": null,
+          "index-rebuild": null,
+          "storage-commit": null,
+          "transaction-publish": null,
+          "engine": null,
+          "wal-sync": null
+        },
+        "dominantSubphases": []
+      },
+      {
+        "label": "commit",
+        "start": 52963.34696778125,
+        "end": 53022.36674317188,
+        "ms": 59.019775390625,
+        "checkpointOverlap": false,
+        "ambiguousSubphases": 0,
+        "phases": {
+          "collection-lock": null,
+          "transaction-state": null,
+          "storage-prepare": null,
+          "index-delta": null,
+          "index-rebuild": null,
+          "storage-commit": null,
+          "transaction-publish": null,
+          "engine": null,
+          "wal-sync": null
+        },
+        "dominantSubphases": []
+      },
+      {
+        "label": "commit",
+        "start": 97251.25297364063,
+        "end": 97374.10478028125,
+        "ms": 122.851806640625,
+        "checkpointOverlap": false,
+        "ambiguousSubphases": 0,
+        "phases": {
+          "collection-lock": null,
+          "transaction-state": null,
+          "storage-prepare": null,
+          "index-delta": null,
+          "index-rebuild": null,
+          "storage-commit": null,
+          "transaction-publish": null,
+          "engine": null,
+          "wal-sync": null
+        },
+        "dominantSubphases": []
+      },
+      {
+        "label": "receipt-commit",
+        "start": 151500.36479004688,
+        "end": 151582.38993653125,
+        "ms": 82.025146484375,
+        "checkpointOverlap": false,
+        "ambiguousSubphases": 0,
+        "phases": {
+          "collection-lock": null,
+          "transaction-state": null,
+          "storage-prepare": null,
+          "index-delta": null,
+          "index-rebuild": null,
+          "storage-commit": null,
+          "transaction-publish": null,
+          "engine": null,
+          "wal-sync": null
+        },
+        "dominantSubphases": []
+      },
+      {
+        "label": "receipt-commit",
+        "start": 179000.996870125,
+        "end": 179425.9939404375,
+        "ms": 424.9970703125,
+        "checkpointOverlap": true,
+        "ambiguousSubphases": 0,
+        "phases": {
+          "collection-lock": null,
+          "transaction-state": null,
+          "storage-prepare": null,
+          "index-delta": null,
+          "index-rebuild": null,
+          "storage-commit": null,
+          "transaction-publish": null,
+          "engine": 404.10302734375,
+          "wal-sync": null
+        },
+        "dominantSubphases": []
+      }
+    ]
+  },
+  {
+    "path": "research/goal8-two-slot-tx-subphase-v1/probe-1.json.gz",
+    "records": 2334,
+    "originalRecords": 1855,
+    "additionalRecords": 479,
+    "measurements": [
+      {
+        "label": "commit",
+        "start": 12292.933736343752,
+        "end": 12346.825582046877,
+        "ms": 53.891845703125,
+        "checkpointOverlap": false,
+        "ambiguousSubphases": 0,
+        "phases": {
+          "collection-lock": null,
+          "transaction-state": null,
+          "storage-prepare": null,
+          "index-delta": null,
+          "index-rebuild": 48.4150390625,
+          "storage-commit": null,
+          "transaction-publish": null,
+          "engine": null,
+          "wal-sync": null
+        },
+        "dominantSubphases": [
+          "index-rebuild"
+        ]
+      },
+      {
+        "label": "commit",
+        "start": 35917.46474220313,
+        "end": 35981.2047324375,
+        "ms": 63.739990234375,
+        "checkpointOverlap": false,
+        "ambiguousSubphases": 0,
+        "phases": {
+          "collection-lock": null,
+          "transaction-state": null,
+          "storage-prepare": null,
+          "index-delta": null,
+          "index-rebuild": 56.255126953125,
+          "storage-commit": null,
+          "transaction-publish": null,
+          "engine": null,
+          "wal-sync": null
+        },
+        "dominantSubphases": [
+          "index-rebuild"
+        ]
+      },
+      {
+        "label": "commit",
+        "start": 89417.52870704688,
+        "end": 89486.39174415625,
+        "ms": 68.863037109375,
+        "checkpointOverlap": false,
+        "ambiguousSubphases": 0,
+        "phases": {
+          "collection-lock": null,
+          "transaction-state": null,
+          "storage-prepare": null,
+          "index-delta": null,
+          "index-rebuild": 60.52197265625,
+          "storage-commit": null,
+          "transaction-publish": null,
+          "engine": null,
+          "wal-sync": null
+        },
+        "dominantSubphases": [
+          "index-rebuild"
+        ]
+      },
+      {
+        "label": "commit",
+        "start": 136585.40663673438,
+        "end": 136641.57362892188,
+        "ms": 56.1669921875,
+        "checkpointOverlap": false,
+        "ambiguousSubphases": 0,
+        "phases": {
+          "collection-lock": null,
+          "transaction-state": null,
+          "storage-prepare": null,
+          "index-delta": null,
+          "index-rebuild": 43.401123046875,
+          "storage-commit": null,
+          "transaction-publish": null,
+          "engine": null,
+          "wal-sync": null
+        },
+        "dominantSubphases": []
+      }
+    ]
+  }
+]

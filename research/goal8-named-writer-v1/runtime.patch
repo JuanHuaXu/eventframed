@@ -1,0 +1,164 @@
+--- a/internal/labtiming/burst.go
++++ b/internal/labtiming/burst.go
+@@ -11,21 +11,29 @@
+ 
+ var burstProbe = os.Getenv("EVENTFRAMED_RESEARCH_BURST_PROBE") == "1"
+ var lockLines atomic.Uint64
++var droppedLines atomic.Uint64
+ var traceLines = make(chan traceLine, 8192)
++var traceOrigin = time.Now()
+ 
++func traceMicros(t time.Time) int64 {
++	return traceOrigin.UnixMicro() + t.Sub(traceOrigin).Microseconds()
++}
++
+ type traceLine struct {
+ 	label  string
+-	times  [5]int64
++	times  [6]int64
+ 	writer bool
+ }
+ 
+ func enqueueTrace(line traceLine) {
+ 	if lockLines.Add(1) > 8192 {
++		droppedLines.Add(1)
+ 		return
+ 	}
+ 	select {
+ 	case traceLines <- line:
+ 	default:
++		droppedLines.Add(1)
+ 	}
+ }
+ 
+@@ -43,7 +51,7 @@
+ 		if acquired.Sub(start) < 10*time.Millisecond && releasing.Sub(acquired) < 10*time.Millisecond {
+ 			return
+ 		}
+-		enqueueTrace(traceLine{label: label, times: [5]int64{start.UnixMicro(), acquired.UnixMicro(), releasing.UnixMicro()}})
++		enqueueTrace(traceLine{label: label, times: [6]int64{traceMicros(start), traceMicros(acquired), traceMicros(releasing)}})
+ 	}
+ }
+ 
+@@ -52,6 +60,7 @@
+ 	label                               string
+ 	acquired                            time.Time
+ 	eventWait, transaction, publication time.Duration
++	receiptUs                           int64
+ }
+ 
+ func WriterLock(label string, lock, unlock func()) (*WriterHold, func()) {
+@@ -65,14 +74,21 @@
+ 		end := time.Now()
+ 		unlock()
+ 		if end.Sub(w.acquired) >= 10*time.Millisecond {
+-			enqueueTrace(traceLine{label: w.label, writer: true, times: [5]int64{
+-				w.acquired.UnixMicro(), end.UnixMicro(), w.eventWait.Microseconds(),
+-				w.transaction.Microseconds(), w.publication.Microseconds(),
++			enqueueTrace(traceLine{label: w.label, writer: true, times: [6]int64{
++				traceMicros(w.acquired), traceMicros(end), w.eventWait.Microseconds(),
++				w.transaction.Microseconds(), w.publication.Microseconds(), w.receiptUs,
+ 			}})
+ 		}
+ 	}
+ }
+ 
++// MarkReceipt separates the observed successful receipt from later publication.
++func (w *WriterHold) MarkReceipt() {
++	if w != nil {
++		w.receiptUs = traceMicros(time.Now())
++	}
++}
++
+ func (w *WriterHold) Phase(name string) func() {
+ 	if w == nil {
+ 		return func() {}
+@@ -102,7 +118,7 @@
+ 			case line := <-traceLines:
+ 				t := line.times
+ 				if line.writer {
+-					fmt.Fprintf(os.Stderr, "EF_WRITER %s %d %d %d %d %d\n", line.label, t[0], t[1], t[2], t[3], t[4])
++					fmt.Fprintf(os.Stderr, "EF_WRITER_RECEIPT %s %d %d %d %d %d %d\n", line.label, t[0], t[1], t[2], t[3], t[4], t[5])
+ 				} else {
+ 					fmt.Fprintf(os.Stderr, "EF_LOCK %s %d %d %d\n", line.label, t[0], t[1], t[2])
+ 				}
+@@ -125,11 +141,16 @@
+ 			return count
+ 		}
+ 		last, count := time.Now(), sample()
++		var reported uint64
+ 		for {
+ 			select {
+ 			case <-ctx.Done():
+ 				return
+ 			case <-ticker.C:
++				if dropped := droppedLines.Load(); dropped != reported {
++					fmt.Fprintf(os.Stderr, "EF_WRITER_TRACE_LOSS %d\n", dropped)
++					reported = dropped
++				}
+ 				now, next := time.Now(), sample()
+ 				if next > count {
+ 					fmt.Fprintf(os.Stderr, "EF_SCHED %d %d %d\n", last.UnixMicro(), now.UnixMicro(), next-count)
+--- a/internal/store/libravdbstore/store.go
++++ b/internal/store/libravdbstore/store.go
+@@ -245,7 +245,9 @@
+ 		}
+ 		return tx.Upsert(ctx, systemCollection, "runtime", nil, stateMetadata)
+ 	}
+-	if s.config.ResearchCaptureReceipt {
++	if s.config.ResearchCaptureReceipt && writer != nil {
++		err = s.writeCaptureWithObservedReceipt(ctx, event.ID, stage, writer.MarkReceipt)
++	} else if s.config.ResearchCaptureReceipt {
+ 		err = s.writeCaptureWithReceipt(ctx, event.ID, stage)
+ 	} else {
+ 		err = s.db.WithTx(ctx, stage)
+@@ -1058,9 +1060,9 @@
+ 
+ func (s *Store) GetPredictiveGraph(ctx context.Context, tenantID string) (model.PredictiveGraph, error) {
+ 	wait := labtiming.Begin(ctx, labtiming.PrimaryWriteWait)
+-	s.writeMu.RLock()
++	unlock := labtiming.Lock("graph-read", s.writeMu.RLock, s.writeMu.RUnlock)
+ 	wait()
+-	defer s.writeMu.RUnlock()
++	defer unlock()
+ 	return s.getPredictiveGraphLocked(ctx, tenantID)
+ }
+ 
+@@ -2096,9 +2098,9 @@
+ 
+ func (s *Store) Snapshot(ctx context.Context) model.Snapshot {
+ 	wait := labtiming.Begin(ctx, labtiming.PrimaryWriteWait)
+-	s.writeMu.RLock()
++	unlock := labtiming.Lock("snapshot-read", s.writeMu.RLock, s.writeMu.RUnlock)
+ 	wait()
+-	defer s.writeMu.RUnlock()
++	defer unlock()
+ 	return s.snapshot
+ }
+ 
+--- a/internal/store/libravdbstore/research_capture_receipt.go
++++ b/internal/store/libravdbstore/research_capture_receipt.go
+@@ -13,9 +13,21 @@
+ // Called under writeMu. A visible record is not enough to acknowledge a
+ // failed transaction whose local publication is uncertain.
+ func (s *Store) writeCaptureWithReceipt(ctx context.Context, eventID string, stage func(libra.Tx) error) error {
++	return s.writeCaptureWithObservedReceipt(ctx, eventID, stage, nil)
++}
++
++func (s *Store) writeCaptureWithObservedReceipt(ctx context.Context, eventID string, stage func(libra.Tx) error, observe func()) error {
+ 	var after func(uint64) error
+-	if s.config.ResearchAfterCaptureReceipt != nil {
+-		after = func(lsn uint64) error { return s.config.ResearchAfterCaptureReceipt(eventID, lsn) }
++	if observe != nil || s.config.ResearchAfterCaptureReceipt != nil {
++		after = func(lsn uint64) error {
++			if observe != nil {
++				observe()
++			}
++			if s.config.ResearchAfterCaptureReceipt != nil {
++				return s.config.ResearchAfterCaptureReceipt(eventID, lsn)
++			}
++			return nil
++		}
+ 	}
+ 	return s.writeCaptureWithReceiptHook(ctx, stage, after)
+ }

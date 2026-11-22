@@ -1,0 +1,476 @@
+package index
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"math"
+	"sync"
+)
+
+// Research bounds: one active builder, at most eight reserved/pending jobs.
+// Capacity is reserved before WAL, so Commit never fails to schedule its work.
+var researchBuildToken = make(chan struct{}, 1)
+var researchJobSlots = make(chan struct{}, 8)
+var errResearchJobCapacity = errors.New("research compactor capacity exhausted")
+
+// A reserved WAL transaction may outlive another caller's deadline. Acquisition
+// must be cancellable; Commit/Abort retain the same exclusive writer ownership.
+type researchWriterReservation struct {
+	once sync.Once
+	held chan struct{}
+}
+
+func (l *researchWriterReservation) LockContext(ctx context.Context) error {
+	l.once.Do(func() { l.held = make(chan struct{}, 1) })
+	select {
+	case l.held <- struct{}{}:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+func (l *researchWriterReservation) Lock() { _ = l.LockContext(context.Background()) }
+func (l *researchWriterReservation) Unlock() {
+	select {
+	case <-l.held:
+	default:
+		panic("unlock of unreserved research writer")
+	}
+}
+
+type researchMerge struct {
+	source           *researchGeneration
+	watermark, fence uint64
+	ctx              context.Context
+	cancel           context.CancelFunc
+	done             chan struct{}
+	built            chan struct{}
+	hook             func(context.Context) error
+}
+type researchAsync struct {
+	owner                         *researchOverlay
+	root                          context.Context
+	cancel                        context.CancelFunc
+	workers                       sync.WaitGroup
+	sequence, fence               uint64
+	stamps                        map[string]uint64
+	job                           *researchMerge
+	failure, closeError           error
+	beforeBuild                   func(context.Context) error // Deterministic test hook, nil in serving.
+	merges, waits, rejected, bulk uint64
+}
+
+func newResearchAsyncOverlay(config *HNSWConfig, capacity int) (*researchOverlay, error) {
+	w, err := newResearchOverlay(config, capacity)
+	if err != nil {
+		return nil, err
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	w.async = &researchAsync{owner: w, root: ctx, cancel: cancel, stamps: map[string]uint64{}}
+	return w, nil
+}
+func researchCanonical(g *researchGeneration) map[string]*VectorEntry {
+	entries := make(map[string]*VectorEntry, g.size)
+	for id, e := range g.records {
+		entries[id] = e
+	}
+	for id, e := range g.overlay {
+		if e == nil {
+			delete(entries, id)
+		} else {
+			entries[id] = e
+		}
+	}
+	return entries
+}
+func researchOrdinals(entries map[string]*VectorEntry) map[uint32]string {
+	result := make(map[uint32]string, len(entries))
+	for id, e := range entries {
+		result[e.Ordinal] = id
+	}
+	return result
+}
+func (a *researchAsync) build(ctx context.Context, entries map[string]*VectorEntry) (Index, []uint32, error) {
+	select {
+	case researchBuildToken <- struct{}{}:
+	case <-ctx.Done():
+		return nil, nil, ctx.Err()
+	}
+	defer func() { <-researchBuildToken }()
+	return a.owner.build(ctx, entries)
+}
+
+func (a *researchAsync) prepare(ctx context.Context, puts []*VectorEntry, deletes []string) (PreparedMutation, error) {
+	w := a.owner
+	// Own the input even when this call subsequently waits behind compaction.
+	owned := make([]*VectorEntry, len(puts))
+	ids := map[string]bool{}
+	for i, e := range puts {
+		if e == nil || e.ID == "" {
+			return nil, errors.New("invalid overlay entry")
+		}
+		if err := w.validateVector(e.Vector); err != nil {
+			return nil, err
+		}
+		c := *e
+		c.Vector = append([]float32(nil), e.Vector...)
+		c.Metadata = nil
+		owned[i] = &c
+		ids[e.ID] = true
+	}
+	for _, id := range deletes {
+		if id == "" {
+			return nil, errors.New("empty delete ID")
+		}
+		ids[id] = true
+	}
+	for {
+		if err := w.mutations.LockContext(ctx); err != nil {
+			return nil, err
+		}
+		w.mu.Lock()
+		if w.closed {
+			w.mu.Unlock()
+			w.mutations.Unlock()
+			return nil, errors.New("overlay closed")
+		}
+		if a.failure != nil {
+			err := a.failure
+			w.mu.Unlock()
+			w.mutations.Unlock()
+			return nil, err
+		}
+		if a.sequence == math.MaxUint64 {
+			w.mu.Unlock()
+			w.mutations.Unlock()
+			return nil, errors.New("mutation sequence exhausted")
+		}
+		g, job, sequence := w.g, a.job, a.sequence+1
+		stamps := make(map[string]uint64, len(a.stamps)+len(ids))
+		for id, s := range a.stamps {
+			stamps[id] = s
+		}
+		w.mu.Unlock()
+		fail := func(err error) (PreparedMutation, error) { w.mutations.Unlock(); return nil, err }
+		if err := ctx.Err(); err != nil {
+			return fail(err)
+		}
+		changed := make(map[string]*VectorEntry, len(g.overlay)+len(ids))
+		for id, e := range g.overlay {
+			changed[id] = e
+		}
+		for _, id := range deletes {
+			changed[id] = nil
+			stamps[id] = sequence
+		}
+		for _, e := range owned {
+			changed[e.ID] = e
+			stamps[e.ID] = sequence
+		}
+		seen := map[uint32]string{}
+		for id, e := range changed {
+			if e == nil {
+				continue
+			}
+			if previous, ok := seen[e.Ordinal]; ok && previous != id {
+				return fail(errors.New("duplicate overlay ordinal"))
+			}
+			seen[e.Ordinal] = id
+			if previous, ok := g.ordinals[e.Ordinal]; ok && previous != id {
+				replacement, shadowed := changed[previous]
+				if !shadowed || (replacement != nil && replacement.Ordinal == e.Ordinal) {
+					return fail(errors.New("duplicate base ordinal"))
+				}
+			}
+		}
+		if job != nil {
+			tail := 0
+			for _, s := range stamps {
+				if s > job.watermark {
+					tail++
+				}
+			}
+			if job.fence != a.fence || tail > w.cap || len(ids) > w.cap {
+				w.mu.Lock()
+				a.waits++
+				w.mu.Unlock()
+				w.mutations.Unlock()
+				select {
+				case <-job.done:
+					continue
+				case <-ctx.Done():
+					return nil, ctx.Err()
+				}
+			}
+		}
+		size := len(g.records)
+		for id, e := range changed {
+			_, was := g.records[id]
+			if was && e == nil {
+				size--
+			}
+			if !was && e != nil {
+				size++
+			}
+		}
+		next := &researchGeneration{base: g.base, physicalOrdinals: g.physicalOrdinals, records: g.records, ordinals: g.ordinals, overlay: changed, size: size}
+		reserved := false
+		if job == nil && len(changed) > w.cap {
+			entries := researchCanonical(next)
+			base, physical, err := a.build(ctx, entries)
+			if err != nil {
+				return fail(err)
+			}
+			next = &researchGeneration{base: base, physicalOrdinals: physical, records: entries, ordinals: researchOrdinals(entries), overlay: map[string]*VectorEntry{}, size: len(entries)}
+			stamps = map[string]uint64{}
+		} else if job == nil && len(changed) >= w.cap {
+			select {
+			case researchJobSlots <- struct{}{}:
+				reserved = true
+			default:
+				w.mu.Lock()
+				a.rejected++
+				w.mu.Unlock()
+				return fail(errResearchJobCapacity)
+			}
+		}
+		if err := ctx.Err(); err != nil {
+			if reserved {
+				<-researchJobSlots
+			}
+			if next.base != g.base {
+				_ = next.base.Close()
+			}
+			return fail(err)
+		}
+		return &researchAsyncPrepared{owner: a, next: next, stamps: stamps, sequence: sequence, reserved: reserved, bulk: next.base != g.base}, nil
+	}
+}
+
+type researchAsyncPrepared struct {
+	mu                   sync.Mutex
+	owner                *researchAsync
+	next                 *researchGeneration
+	stamps               map[string]uint64
+	sequence             uint64
+	reserved, bulk, done bool
+}
+
+func (p *researchAsyncPrepared) Commit() error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.done {
+		return errors.New("prepared generation already terminal")
+	}
+	a, w := p.owner, p.owner.owner
+	w.mu.Lock()
+	old := w.g.base
+	w.g = p.next
+	a.stamps = p.stamps
+	a.sequence = p.sequence
+	p.done = true
+	if p.bulk {
+		a.bulk++
+		if old != p.next.base {
+			if err := old.Close(); err != nil {
+				a.failure = err
+			}
+		}
+	}
+	if p.reserved {
+		job := a.newJobLocked()
+		a.workers.Add(1)
+		go a.run(job)
+	}
+	w.mu.Unlock()
+	w.mutations.Unlock()
+	return nil
+}
+func (p *researchAsyncPrepared) Abort() error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.done {
+		return nil
+	}
+	p.done = true
+	if p.reserved {
+		<-researchJobSlots
+	}
+	if p.next.base != p.owner.owner.g.base {
+		_ = p.next.base.Close()
+	}
+	p.owner.owner.mutations.Unlock()
+	return nil
+}
+func (a *researchAsync) newJobLocked() *researchMerge {
+	ctx, cancel := context.WithCancel(a.root)
+	job := &researchMerge{source: a.owner.g, watermark: a.sequence, fence: a.fence, ctx: ctx, cancel: cancel, done: make(chan struct{}), built: make(chan struct{}), hook: a.beforeBuild}
+	a.job = job
+	return job
+}
+func (a *researchAsync) finishLocked(job *researchMerge, err error) {
+	if a.job == job {
+		a.job = nil
+		if err != nil && job.fence == a.fence && !a.owner.closed {
+			a.failure = err
+		}
+	}
+	job.cancel()
+	close(job.done)
+}
+func (a *researchAsync) run(job *researchMerge) {
+	defer a.workers.Done()
+	defer func() { <-researchJobSlots }()
+	w := a.owner
+	for {
+		var base Index
+		var physical []uint32
+		var err error
+		if job.hook != nil {
+			err = job.hook(job.ctx)
+		}
+		entries := researchCanonical(job.source)
+		if err == nil {
+			base, physical, err = a.build(job.ctx, entries)
+		}
+		if err != nil {
+			w.mu.Lock()
+			a.finishLocked(job, err)
+			w.mu.Unlock()
+			return
+		}
+		close(job.built)
+		// The builder token is already released: never wait for publication while
+		// owning a global resource that another reserved transaction needs to build.
+		w.mutations.Lock()
+		w.mu.Lock()
+		if w.closed || job.fence != a.fence || job.ctx.Err() != nil || a.job != job {
+			_ = base.Close()
+			a.finishLocked(job, nil)
+			w.mu.Unlock()
+			w.mutations.Unlock()
+			return
+		}
+		tail := map[string]*VectorEntry{}
+		stamps := map[string]uint64{}
+		for id, e := range w.g.overlay {
+			if a.stamps[id] > job.watermark {
+				tail[id] = e
+				stamps[id] = a.stamps[id]
+			}
+		}
+		next := &researchGeneration{base: base, physicalOrdinals: physical, records: entries, ordinals: researchOrdinals(entries), overlay: tail, size: w.g.size}
+		old := w.g.base
+		w.g = next
+		a.stamps = stamps
+		a.merges++
+		// Publication has drained all RW reader leases. Closing is charged here,
+		// not hidden behind an unbounded retired-generation collection.
+		if err := old.Close(); err != nil {
+			a.failure = err
+		}
+		a.finishLocked(job, nil)
+		if len(tail) >= w.cap && a.failure == nil {
+			job = a.newJobLocked()
+			w.mu.Unlock()
+			w.mutations.Unlock()
+			continue
+		}
+		w.mu.Unlock()
+		w.mutations.Unlock()
+		return
+	}
+}
+func (a *researchAsync) close() error {
+	w := a.owner
+	w.mutations.Lock()
+	w.mu.Lock()
+	if !w.closed {
+		w.closed = true
+		a.cancel()
+		if a.job != nil {
+			a.job.cancel()
+		}
+		a.closeError = w.g.base.Close()
+		if w.retired != nil {
+			if e := w.retired.Close(); a.closeError == nil {
+				a.closeError = e
+			}
+		}
+		w.g = nil
+		w.retired = nil
+	}
+	err := a.closeError
+	w.mu.Unlock()
+	w.mutations.Unlock()
+	// A worker may be waiting for the writer reservation: join AFTER unlocking.
+	a.workers.Wait()
+	return err
+}
+func (a *researchAsync) restore(ctx context.Context, data []byte) error {
+	w := a.owner
+	if len(data) < 38 || !bytes.Equal(data[:6], []byte("EFOV01")) {
+		return errors.New("unsupported overlay snapshot")
+	}
+	sum := sha256.Sum256(data[38:])
+	if !bytes.Equal(sum[:], data[6:38]) {
+		return errors.New("overlay snapshot checksum")
+	}
+	var saved struct {
+		Dimension int
+		Entries   map[string]*VectorEntry
+	}
+	if err := json.Unmarshal(data[38:], &saved); err != nil {
+		return err
+	}
+	if saved.Dimension != w.config.Dimension {
+		return errors.New("overlay snapshot dimension")
+	}
+	ordinals := map[uint32]string{}
+	for id, e := range saved.Entries {
+		if e == nil || e.ID != id {
+			return errors.New("overlay snapshot identity")
+		}
+		if err := w.validateVector(e.Vector); err != nil {
+			return err
+		}
+		if _, ok := ordinals[e.Ordinal]; ok {
+			return errors.New("overlay snapshot ordinal")
+		}
+		ordinals[e.Ordinal] = id
+		e.Metadata = nil
+	}
+	if err := w.mutations.LockContext(ctx); err != nil {
+		return err
+	}
+	defer w.mutations.Unlock()
+	w.mu.Lock()
+	if w.closed {
+		w.mu.Unlock()
+		return errors.New("overlay closed")
+	}
+	if a.sequence == math.MaxUint64 || a.fence == math.MaxUint64 {
+		w.mu.Unlock()
+		return errors.New("restore sequence exhausted")
+	}
+	a.fence++
+	if a.job != nil {
+		a.job.cancel()
+	}
+	w.mu.Unlock()
+	base, physical, err := a.build(ctx, saved.Entries)
+	if err != nil {
+		return err
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	old := w.g.base
+	w.g = &researchGeneration{base: base, physicalOrdinals: physical, records: saved.Entries, ordinals: ordinals, overlay: map[string]*VectorEntry{}, size: len(saved.Entries)}
+	a.sequence++
+	a.stamps = map[string]uint64{}
+	a.failure = nil
+	return old.Close()
+}

@@ -1,0 +1,25 @@
+=== RUN   TestResearchCaptureReceiptPathLatch
+--- PASS: TestResearchCaptureReceiptPathLatch (0.09s)
+=== RUN   TestResearchCaptureCommitReceiptClasses
+=== RUN   TestResearchCaptureCommitReceiptClasses/begin-canceled
+=== RUN   TestResearchCaptureCommitReceiptClasses/callback-abort
+=== RUN   TestResearchCaptureCommitReceiptClasses/clean
+=== RUN   TestResearchCaptureCommitReceiptClasses/error-after-receipt
+=== NAME  TestResearchCaptureCommitReceiptClasses
+    research_capture_receipt_test.go:118: four receipt cases elapsed: 14.827542ms (fixture, not a serving benchmark)
+--- PASS: TestResearchCaptureCommitReceiptClasses (0.07s)
+    --- PASS: TestResearchCaptureCommitReceiptClasses/begin-canceled (0.00s)
+    --- PASS: TestResearchCaptureCommitReceiptClasses/callback-abort (0.00s)
+    --- PASS: TestResearchCaptureCommitReceiptClasses/clean (0.01s)
+    --- PASS: TestResearchCaptureCommitReceiptClasses/error-after-receipt (0.01s)
+=== RUN   TestResearchNamedWriter
+EF_WRITER_RECEIPT capture-write 1795299041814301 1795299041832632 1 9224 1 1795299041832626
+EF_WRITER_RECEIPT capture-write 1795299041876786 1795299041890212 1 7685 1 0
+EF_WRITER_RECEIPT capture-write 1795299041946886 1795299041961291 0 8529 1 1795299041961272
+EF_WRITER_RECEIPT capture-write 1795299041961337 1795299042060816 0 99310 15 1795299041969083
+EF_LOCK snapshot-read 1795299041969108 1795299042060839 1795299042060841
+EF_LOCK graph-read 1795299041969135 1795299042060848 1795299042061103
+EF_LOCK search-event 1795299041969117 1795299042060823 1795299042061866
+--- PASS: TestResearchNamedWriter (0.19s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/store/libravdbstore	1.650s

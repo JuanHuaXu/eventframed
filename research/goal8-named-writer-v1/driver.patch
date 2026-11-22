@@ -1,0 +1,39 @@
+--- a/driver.mjs
++++ b/driver.mjs
+@@ -114,7 +114,8 @@
+ const rewrite = process.env.EVENTFRAMED_LAB_REWRITE;
+ assert.equal(rewrite, lease === 'maintenance' ? 'wal' : 'none');
+ const batchMode = process.env.EVENTFRAMED_LAB_DURABLE_BATCH;
+-assert(['direct', 'journal'].includes(batchMode) && burstProbe === '0');
++assert(['direct', 'journal'].includes(batchMode));
++assert(burstProbe === '0' || (batchMode === 'direct' && journalPartitions === 1));
+ const gapMs = lease === 'continuous' ? 0 : 1000;
+ const segmentOffers = 30 * 120;
+ const prefillArg = process.env.EVENTFRAMED_LAB_JOURNAL_PREFILL;
+@@ -259,8 +260,10 @@
+       if (startup) state.startup[startup[1]] = Number(startup[2]) / 1e6;
+       const lock = /^EF_LOCK ([a-z-]+) (\d+) (\d+) (\d+)$/.exec(line);
+       if (lock) state.locks.push([lock[1], ...lock.slice(2).map(Number)]);
+-      const writer = /^EF_WRITER ([a-z-]+) (\d+) (\d+) (\d+) (\d+) (\d+)$/.exec(line);
++      const writer = /^EF_WRITER_RECEIPT ([a-z-]+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)$/.exec(line);
+       if (writer) state.writers.push([writer[1], ...writer.slice(2).map(Number)]);
++      const traceLoss = /^EF_WRITER_TRACE_LOSS (\d+)$/.exec(line);
++      if (traceLoss) state.traceLoss = Number(traceLoss[1]);
+       const tx = /^EF_TX ([a-z-]+) (\d+) (\d+)$/.exec(line);
+       if (tx) state.tx.push([tx[1], ...tx.slice(2).map(Number)]);
+       const sched = /^EF_SCHED (\d+) (\d+) (\d+)$/.exec(line);
+@@ -682,10 +685,12 @@
+   const relativeUs = us => us / 1000 - performance.timeOrigin - base;
+   const burstTrace = burstProbe === undefined ? undefined : {
+     enabled: burstProbe === '1',
++    reportedDrops: active.traceLoss ?? 0,
+     recordedLocks: active.locks.length + active.writers.length,
+     locks: active.locks.map(([label, ...times]) => [label, ...times.map(relativeUs)]).filter(([, , , end]) => end >= 0),
+-    writers: active.writers.map(([label, start, end, ...durations]) =>
+-      [label, relativeUs(start), relativeUs(end), ...durations.map(value => value / 1000)]).filter(([, , end]) => end >= 0),
++    writers: active.writers.map(([label, start, end, eventWait, transaction, publication, receipt]) =>
++      [label, relativeUs(start), relativeUs(end), eventWait / 1000, transaction / 1000, publication / 1000,
++        receipt ? relativeUs(receipt) : null]).filter(([, , end]) => end >= 0),
+     tx: active.tx.map(([label, start, end]) => [label, relativeUs(start), relativeUs(end)]).filter(([, , end]) => end >= 0),
+     sched: active.sched.map(([start, end, n]) => [relativeUs(start), relativeUs(end), n]).filter(([, end]) => end >= 0),
+   };

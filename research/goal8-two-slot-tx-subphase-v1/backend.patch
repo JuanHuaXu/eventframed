@@ -1,0 +1,110 @@
+--- a/libravdb/tx.go
++++ b/libravdb/tx.go
+@@ -1242,7 +1242,9 @@
+ 	}
+ 	for _, name := range names {
+ 		collection := collections[name]
++		wait := txprobe.StartSubphase("collection-lock")
+ 		collection.lockForTransaction()
++		wait()
+ 		if collection.closed {
+ 			collection.unlockForTransaction()
+ 			return ErrCollectionClosed
+@@ -1250,7 +1252,9 @@
+ 		locked = append(locked, collection)
+ 	}
+ 
++	snapshot := txprobe.StartSubphase("transaction-state")
+ 	state, err := buildTransactionState(ctx, collections, names, ops)
++	snapshot()
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -1262,7 +1266,9 @@
+ 		return err
+ 	}
+ 
++	prepare := txprobe.StartSubphase("storage-prepare")
+ 	preparedOps, err := engine.PrepareTx(ctx, state.storageOps())
++	prepare()
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -1298,7 +1304,9 @@
+ 		graphOps, innerGraphApplyFn = reserveGraphOps(reservedIDs)
+ 	}
+ 
++	delta := txprobe.StartSubphase("index-delta")
+ 	preparedDeltas, deltaCollections, err := state.prepareIndexDeltas(ctx, names)
++	delta()
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -1318,7 +1326,9 @@
+ 			rebuildNames = append(rebuildNames, name)
+ 		}
+ 	}
++	rebuild := txprobe.StartSubphase("index-rebuild")
+ 	newIndexes, err := state.buildIndexes(ctx, rebuildNames, db.logger)
++	rebuild()
+ 	if err != nil {
+ 		closeIndexes(newIndexes)
+ 		return err
+@@ -1337,7 +1347,9 @@
+ 	var commitLSN uint64
+ 	needExactLSN := receipt != nil || innerGraphApplyFn != nil || graphApplyFn != nil
+ 	if durableEngine, ok := engine.(storage.DurableTransactionalEngine); ok && needExactLSN {
++		durable := txprobe.StartSubphase("storage-commit")
+ 		durableReceipt, err := durableEngine.CommitTxDurable(ctx, combinedOps)
++		durable()
+ 		if err != nil {
+ 			if receipt != nil && durableReceipt.CommitLSN != 0 {
+ 				receipt.CommitLSN = durableReceipt.CommitLSN
+@@ -1352,13 +1364,17 @@
+ 		if receipt != nil {
+ 			return ErrTxReceiptUnsupported
+ 		}
+-		if err := engine.CommitTx(ctx, combinedOps); err != nil {
++		durable := txprobe.StartSubphase("storage-commit")
++		err := engine.CommitTx(ctx, combinedOps)
++		durable()
++		if err != nil {
+ 			return err
+ 		}
+ 	}
+ 	// Storage is durable at this point. Invalidate metadata posting lists even
+ 	// if a later index-publication step reports an error, otherwise a committed
+ 	// UPDATE/DELETE could remain visible through stale equality postings.
++	defer txprobe.StartSubphase("transaction-publish")()
+ 	for _, name := range names {
+ 		collection := collections[name]
+ 		if parentName, _, isShard := parseShardName(name); isShard {
+--- a/internal/txprobe/probe.go
++++ b/internal/txprobe/probe.go
+@@ -9,15 +9,25 @@
+ 
+ var enabled = os.Getenv("EVENTFRAMED_RESEARCH_BURST_PROBE") == "1"
+ var lines atomic.Uint64
++var subphaseLines atomic.Uint64
+ 
+ func Start(label string) func() {
++	return start(label, &lines)
++}
++
++// StartSubphase keeps the additional measurements out of the original trace budget.
++func StartSubphase(label string) func() {
++	return start(label, &subphaseLines)
++}
++
++func start(label string, budget *atomic.Uint64) func() {
+ 	if !enabled {
+ 		return func() {}
+ 	}
+ 	start := time.Now()
+ 	return func() {
+ 		end := time.Now()
+-		if duration := end.Sub(start); duration >= 20*time.Millisecond && lines.Add(1) <= 2048 {
++		if duration := end.Sub(start); duration >= 20*time.Millisecond && budget.Add(1) <= 2048 {
+ 			fmt.Fprintf(os.Stderr, "EF_TX %s %d %d\n", label, start.UnixMicro(), end.UnixMicro())
+ 		}
+ 	}

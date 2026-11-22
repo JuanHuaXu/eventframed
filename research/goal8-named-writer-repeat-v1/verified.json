@@ -1,0 +1,486 @@
+{
+  "ageUpperMs": [
+    100,
+    500,
+    1000,
+    2000,
+    4000,
+    8000,
+    null
+  ],
+  "byArm": [
+    {
+      "servingPass": false,
+      "auditFreshnessPass": true,
+      "checkpointCount": 1,
+      "missesOverlappingCheckpoint": 9,
+      "thresholdMiB": 16,
+      "peakBytes": 112930994,
+      "postDrainPrimaryBytes": 32117792,
+      "restartHealthMs": 234.68033400000422,
+      "budgetPass": false,
+      "probeCheckpoints": 0,
+      "intervalMs": 25,
+      "processCpuSeconds": 395.26,
+      "reclaimFloorMiB": 32,
+      "reclaim": [
+        {
+          "fileBytes": 81044892,
+          "compactBytes": 31405798,
+          "eligible": true,
+          "attempted": true,
+          "compacted": true,
+          "reclaimable": 49639094,
+          "elapsedMs": 179.307,
+          "relativeStartMs": 179517.25083982814,
+          "postCommitMs": 120.279
+        }
+      ],
+      "observedBudgetPass": false,
+      "auditLeases": [],
+      "maintenance": [
+        {
+          "afterSlot": 3599,
+          "openedMs": 30000.742000000002,
+          "maintenanceMs": 0,
+          "elapsedMs": 1.0471659999966505,
+          "beforeBytes": 36921126,
+          "afterBytes": 36921126,
+          "forecastBytes": 87252774,
+          "appendReserve": 16777216,
+          "checkpointReserve": 33554432,
+          "compacted": false
+        },
+        {
+          "afterSlot": 7199,
+          "openedMs": 61000.69325,
+          "maintenanceMs": 0,
+          "elapsedMs": 1.078125,
+          "beforeBytes": 39510504,
+          "afterBytes": 39510504,
+          "forecastBytes": 89842152,
+          "appendReserve": 16777216,
+          "checkpointReserve": 33554432,
+          "compacted": false
+        },
+        {
+          "afterSlot": 10799,
+          "openedMs": 92001.74141599999,
+          "maintenanceMs": 0,
+          "elapsedMs": 2.2364159999997355,
+          "beforeBytes": 42100920,
+          "afterBytes": 42100920,
+          "forecastBytes": 92432568,
+          "appendReserve": 16777216,
+          "checkpointReserve": 33554432,
+          "compacted": false
+        },
+        {
+          "afterSlot": 14399,
+          "openedMs": 122998.153875,
+          "maintenanceMs": 0,
+          "elapsedMs": -1.322041999985231,
+          "beforeBytes": 44694978,
+          "afterBytes": 44694978,
+          "forecastBytes": 95026626,
+          "appendReserve": 16777216,
+          "checkpointReserve": 33554432,
+          "compacted": false
+        },
+        {
+          "afterSlot": 17999,
+          "openedMs": 154000.706041,
+          "maintenanceMs": 0,
+          "elapsedMs": 1.0385410000162665,
+          "beforeBytes": 47289030,
+          "afterBytes": 47289030,
+          "forecastBytes": 97620678,
+          "appendReserve": 16777216,
+          "checkpointReserve": 33554432,
+          "compacted": false
+        }
+      ],
+      "leaseSpace": [],
+      "journalPartitions": 1,
+      "journalPeakBytes": [
+        85126840
+      ],
+      "largestJournalPeakBytes": 85126840,
+      "fullStoragePeakBytes": 196116458,
+      "fullStorageBudgetPass": false,
+      "endStorage": {
+        "primaryBytes": 32117792,
+        "rankBytes": 53376,
+        "journals": [
+          85126840
+        ],
+        "total": 117298008
+      },
+      "mode": "direct",
+      "walSyncs": null,
+      "bufferedFlushes": null,
+      "bufferedEntries": null,
+      "byRate": [
+        {
+          "rate": 60,
+          "offered": 3600,
+          "p99": {
+            "recall": 17.724874999999884,
+            "capture": 34.3097909999924,
+            "delete": 30.702041000011377
+          },
+          "misses": 9,
+          "rejected": 0
+        },
+        {
+          "rate": 120,
+          "offered": 7200,
+          "p99": {
+            "recall": 20.242416666675126,
+            "capture": 27.049333333357936,
+            "delete": 26.326541666669073
+          },
+          "misses": 0,
+          "rejected": 0
+        },
+        {
+          "rate": 180,
+          "offered": 10800,
+          "p99": {
+            "recall": 64.50416666668025,
+            "capture": 28.08429166667338,
+            "delete": 31.651708000019426
+          },
+          "misses": 80,
+          "rejected": 20
+        }
+      ],
+      "auditArm": "on",
+      "lease": "sham",
+      "audit": {
+        "accepted": 2713,
+        "completed": 2713,
+        "stale": 0,
+        "failed": 0,
+        "pending": 0,
+        "ageBins": [
+          2429,
+          283,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "withinOneSecond": 2713,
+        "capacityDrops": 11,
+        "deduplicated": 14540,
+        "successfulAgeBoundsMs": {
+          "p50": [
+            0,
+            100
+          ],
+          "p95": [
+            100,
+            500
+          ],
+          "p99": [
+            100,
+            500
+          ]
+        },
+        "pendingAtFirstPostLoadSample": 1,
+        "drainObservedMs": 27.666709000011906,
+        "phases": {
+          "queue": [
+            2447,
+            265,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "execution": [
+            2713,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "late": {
+            "wait_only_late": 0,
+            "execution_only_late": 0,
+            "both_late": 0,
+            "combined_only_late": 0
+          }
+        }
+      },
+      "entriesPerBufferedFlush": null,
+      "p99": {
+        "recall": 40.42445833332022,
+        "capture": 31.49933266665903,
+        "delete": 30.11370833334513
+      },
+      "hits": 16894,
+      "worstMissMs": 735.947804888885,
+      "misses": 89,
+      "rejected": 20,
+      "leaks": 0,
+      "errors": {
+        "harness outstanding limit": 20
+      },
+      "leasesPass": true,
+      "inlineCompactions": 1,
+      "restartDifferences": 0,
+      "leasePeakBytes": 0,
+      "restartHits": 15,
+      "retry": {
+        "status": 410,
+        "code": "event_deleted"
+      }
+    },
+    {
+      "servingPass": false,
+      "auditFreshnessPass": false,
+      "checkpointCount": 1,
+      "missesOverlappingCheckpoint": 25,
+      "thresholdMiB": 16,
+      "peakBytes": 81041232,
+      "postDrainPrimaryBytes": 32137531,
+      "restartHealthMs": 252.07033300001058,
+      "budgetPass": false,
+      "probeCheckpoints": 0,
+      "intervalMs": 25,
+      "processCpuSeconds": 391.84,
+      "reclaimFloorMiB": 32,
+      "reclaim": [
+        {
+          "fileBytes": 81041232,
+          "compactBytes": 31404367,
+          "eligible": true,
+          "attempted": true,
+          "compacted": true,
+          "reclaimable": 49636865,
+          "elapsedMs": 400.35,
+          "relativeStartMs": 179024.9558545,
+          "postCommitMs": 250.381
+        }
+      ],
+      "observedBudgetPass": false,
+      "auditLeases": [],
+      "maintenance": [
+        {
+          "afterSlot": 3599,
+          "openedMs": 30001.143417000003,
+          "maintenanceMs": 0,
+          "elapsedMs": 1.4067920000015874,
+          "beforeBytes": 36940507,
+          "afterBytes": 36940507,
+          "forecastBytes": 87272155,
+          "appendReserve": 16777216,
+          "checkpointReserve": 33554432,
+          "compacted": false
+        },
+        {
+          "afterSlot": 7199,
+          "openedMs": 61000.153458,
+          "maintenanceMs": 0,
+          "elapsedMs": 1.415208000005805,
+          "beforeBytes": 39529885,
+          "afterBytes": 39529885,
+          "forecastBytes": 89861533,
+          "appendReserve": 16777216,
+          "checkpointReserve": 33554432,
+          "compacted": false
+        },
+        {
+          "afterSlot": 10799,
+          "openedMs": 92000.37670800001,
+          "maintenanceMs": 0,
+          "elapsedMs": 0.7790420000092126,
+          "beforeBytes": 42120309,
+          "afterBytes": 42120309,
+          "forecastBytes": 92451957,
+          "appendReserve": 16777216,
+          "checkpointReserve": 33554432,
+          "compacted": false
+        },
+        {
+          "afterSlot": 14399,
+          "openedMs": 122999.63866699999,
+          "maintenanceMs": 0,
+          "elapsedMs": -0.04812500000116415,
+          "beforeBytes": 44714367,
+          "afterBytes": 44714367,
+          "forecastBytes": 95046015,
+          "appendReserve": 16777216,
+          "checkpointReserve": 33554432,
+          "compacted": false
+        },
+        {
+          "afterSlot": 17999,
+          "openedMs": 154003.551667,
+          "maintenanceMs": 0,
+          "elapsedMs": 3.8079169999982696,
+          "beforeBytes": 47308419,
+          "afterBytes": 47308419,
+          "forecastBytes": 97640067,
+          "appendReserve": 16777216,
+          "checkpointReserve": 33554432,
+          "compacted": false
+        }
+      ],
+      "leaseSpace": [],
+      "journalPartitions": 1,
+      "journalPeakBytes": [
+        84770584
+      ],
+      "largestJournalPeakBytes": 84770584,
+      "fullStoragePeakBytes": 164861672,
+      "fullStorageBudgetPass": false,
+      "endStorage": {
+        "primaryBytes": 32137531,
+        "rankBytes": 53376,
+        "journals": [
+          84770584
+        ],
+        "total": 116961491
+      },
+      "mode": "direct",
+      "walSyncs": null,
+      "bufferedFlushes": null,
+      "bufferedEntries": null,
+      "byRate": [
+        {
+          "rate": 60,
+          "offered": 3600,
+          "p99": {
+            "recall": 76.09358333333512,
+            "capture": 82.52983366667468,
+            "delete": 98.67700033335132
+          },
+          "misses": 31,
+          "rejected": 0
+        },
+        {
+          "rate": 120,
+          "offered": 7200,
+          "p99": {
+            "recall": 23.484542000005604,
+            "capture": 32.22454166665557,
+            "delete": 29.671583000017563
+          },
+          "misses": 13,
+          "rejected": 0
+        },
+        {
+          "rate": 180,
+          "offered": 10800,
+          "p99": {
+            "recall": 71.40270833333489,
+            "capture": 30.89102811111661,
+            "delete": 35.10547188889177
+          },
+          "misses": 58,
+          "rejected": 0
+        }
+      ],
+      "auditArm": "on",
+      "lease": "sham",
+      "audit": {
+        "accepted": 2724,
+        "completed": 2722,
+        "stale": 2,
+        "failed": 0,
+        "pending": 0,
+        "ageBins": [
+          2347,
+          375,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "withinOneSecond": 2722,
+        "capacityDrops": 3,
+        "deduplicated": 14553,
+        "successfulAgeBoundsMs": {
+          "p50": [
+            0,
+            100
+          ],
+          "p95": [
+            100,
+            500
+          ],
+          "p99": [
+            100,
+            500
+          ]
+        },
+        "pendingAtFirstPostLoadSample": 1,
+        "drainObservedMs": 26.39870799999335,
+        "phases": {
+          "queue": [
+            2375,
+            347,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "execution": [
+            2722,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "late": {
+            "wait_only_late": 0,
+            "execution_only_late": 0,
+            "both_late": 0,
+            "combined_only_late": 0
+          }
+        }
+      },
+      "entriesPerBufferedFlush": null,
+      "p99": {
+        "recall": 64.06884755557985,
+        "capture": 34.86493088887073,
+        "delete": 34.27091633333475
+      },
+      "hits": 16910,
+      "worstMissMs": 533.5923753333336,
+      "misses": 102,
+      "rejected": 0,
+      "leaks": 0,
+      "errors": {},
+      "leasesPass": true,
+      "inlineCompactions": 1,
+      "restartDifferences": 0,
+      "leasePeakBytes": 0,
+      "restartHits": 15,
+      "retry": {
+        "status": 410,
+        "code": "event_deleted"
+      }
+    }
+  ],
+  "parityPass": false,
+  "parity": [
+    {
+      "common": 17264,
+      "mismatches": 0,
+      "gainedHits": [],
+      "lostHits": []
+    }
+  ]
+}

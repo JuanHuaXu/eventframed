@@ -1,0 +1,11 @@
+--- a/driver.mjs
++++ b/driver.mjs
+@@ -195,6 +195,8 @@
+       ['-background-fuzz-certainty=1', `-background-fuzz-interval-ms=${auditIntervalMs}`,
+         `-background-fuzz-queue=${queueCap}`] : [])], { cwd: root,
+     env: { HOME: root, PATH: process.env.PATH,
++      EVENTFRAMED_RESEARCH_ASYNC_HNSW: process.env.EVENTFRAMED_LAB_ASYNC_HNSW === '1' ? '1' : '0',
++      EVENTFRAMED_RESEARCH_ASYNC_DEFER_FULL: process.env.EVENTFRAMED_LAB_ASYNC_DEFER_FULL === '1' ? '1' : '0',
+       EVENTFRAMED_RESEARCH_FUZZ_NEWEST: newest ? '1' : '0',
+       EVENTFRAMED_RESEARCH_FUZZ_READSET: readset ? '1' : '0',
+       EVENTFRAMED_RESEARCH_FUZZ_LAZY_BUNDLES: lazyBundles ? '1' : '0',

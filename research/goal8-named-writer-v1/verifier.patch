@@ -1,0 +1,39 @@
+--- a/verify.mjs
++++ b/verify.mjs
+@@ -9,7 +9,8 @@
+ const spacingReplay = files[0] === '--audit-spacing' || spacing25Replay;
+ const reentryReplay = files[0] === '--audit-reentry';
+ const auditPopulationReplay = files[0] === '--audit-snapshot-population';
+-const partitionReplay = files[0] === '--partitioned-journal';
++const namedWriter = files[0] === '--named-writer';
++const partitionReplay = files[0] === '--partitioned-journal' || namedWriter;
+ const auditPreflightReplay = files[0] === '--audit-maintenance-preflight' || auditPopulationReplay;
+ const auditLeaseSoak = files[0] === '--audit-maintenance-lease-soak' || auditPreflightReplay || partitionReplay;
+ const auditLeaseReplay = files[0] === '--audit-maintenance-lease' || auditLeaseSoak;
+@@ -137,7 +138,7 @@
+   }
+   assert.equal(r.captureReceipt, true);
+   assert.equal(r.index, 'hnsw');
+-  assert.equal(r.burstTrace.enabled, false);
++  assert.equal(r.burstTrace.enabled, namedWriter && i === 1);
+   if (sham) {
+     assert.equal(r.counts, null);
+   } else {
+@@ -328,7 +329,7 @@
+         Object.assign(storage, { snapshotPopulations: data.snapshotPopulations });
+       }
+       if (partitionReplay) {
+-        const journalPartitions = i === 0 ? 1 : 4;
++        const journalPartitions = namedWriter || i === 0 ? 1 : 4;
+         assert.equal(data.journalPartitions, journalPartitions);
+         const peaks = data.journalPeakBytes, end = data.endStorage;
+         assert.equal(peaks.length, journalPartitions);
+@@ -373,7 +374,7 @@
+       candidatePass: parityPass && leaseComponentPass &&
+       candidates.every(r => r.servingPass && r.auditFreshnessPass) };
+   }
+-  if (partitionReplay) {
++  if (partitionReplay && !namedWriter) {
+     const [control, candidate] = byArm;
+     const smallerJournalUnit = candidate.largestJournalPeakBytes < control.largestJournalPeakBytes;
+     spacing = { smallerJournalUnit, candidatePass: smallerJournalUnit && parityPass &&

@@ -1,0 +1,98 @@
+--- a/internal/index/interfaces.go
++++ b/internal/index/interfaces.go
+@@ -286,6 +286,18 @@
+ 
+ // NewHNSW creates a new HNSW index
+ func NewHNSW(config *HNSWConfig) (Index, error) {
++	if os.Getenv("EVENTFRAMED_RESEARCH_ASYNC_HNSW") == "1" && config.Metric == util.CosineDistance {
++		w, err := newResearchAsyncOverlay(config, 64)
++		if err != nil {
++			return nil, err
++		}
++		w.async.deferWhenFull = os.Getenv("EVENTFRAMED_RESEARCH_ASYNC_DEFER_FULL") == "1"
++		return w, nil
++	}
++	return newPlainHNSW(config)
++}
++
++func newPlainHNSW(config *HNSWConfig) (Index, error) {
+ 	// Convert to internal HNSW config
+ 	hnswConfig := &hnsw.Config{
+ 		Dimension:            config.Dimension,
+--- a/internal/index/research_async.go
++++ b/internal/index/research_async.go
+@@ -60,6 +60,7 @@
+ 	job                           *researchMerge
+ 	failure, closeError           error
+ 	beforeBuild                   func(context.Context) error // Deterministic test hook, nil in serving.
++	deferWhenFull                 bool
+ 	merges, waits, rejected, bulk uint64
+ }
+ 
+@@ -231,10 +232,14 @@
+ 			case researchJobSlots <- struct{}{}:
+ 				reserved = true
+ 			default:
+-				w.mu.Lock()
+-				a.rejected++
+-				w.mu.Unlock()
+-				return fail(errResearchJobCapacity)
++				if !a.deferWhenFull {
++					w.mu.Lock()
++					a.rejected++
++					w.mu.Unlock()
++					return fail(errResearchJobCapacity)
++				}
++				// At cap the overlay can publish without a job. Growth past
++				// cap still requires the synchronous build before WAL.
+ 			}
+ 		}
+ 		if err := ctx.Err(); err != nil {
+--- a/internal/index/research_async_test.go
++++ b/internal/index/research_async_test.go
+@@ -306,7 +306,45 @@
+ 	}
+ 	if len(researchJobSlots) != 0 {
+ 		t.Fatal("Close did not drain reservation")
++	}
++}
++
++func TestResearchAsyncDeferAtGlobalCapacity(t *testing.T) {
++	w := asyncFixture(t)
++	w.async.deferWhenFull = true
++	if len(researchJobSlots) != 0 {
++		t.Fatal("previous worker leaked a reservation")
++	}
++	for i := 0; i < cap(researchJobSlots); i++ {
++		researchJobSlots <- struct{}{}
++	}
++	t.Cleanup(func() {
++		for i := 0; i < cap(researchJobSlots); i++ {
++			<-researchJobSlots
++		}
++	})
++	want := map[string]*VectorEntry{}
++	for i := 0; i < 4; i++ {
++		asyncPut(t, w, want, asyncEntry(i))
+ 	}
++	if len(w.g.overlay) != w.cap || w.async.job != nil {
++		t.Fatal("admission changed the job or overlay bound")
++	}
++	// The next distinct entry needs the existing bounded synchronous path.
++	researchBuildToken <- struct{}{}
++	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
++	err := w.Insert(ctx, asyncEntry(4))
++	cancel()
++	<-researchBuildToken
++	if !errors.Is(err, context.DeadlineExceeded) {
++		t.Fatalf("full overlay admitted growth without a build: %v", err)
++	}
++	asyncGolden(t, w, want)
++	asyncPut(t, w, want, asyncEntry(4))
++	if len(w.g.overlay) != 0 || w.async.bulk != 1 || len(researchJobSlots) != cap(researchJobSlots) {
++		t.Fatal("growth did not use the bounded synchronous path")
++	}
++	asyncGolden(t, w, want)
+ }
+ func TestResearchAsyncRestoreFence(t *testing.T) {
+ 	source := asyncFixture(t)

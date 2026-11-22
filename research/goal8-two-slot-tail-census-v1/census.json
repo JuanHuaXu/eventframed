@@ -1,0 +1,1178 @@
+[
+  {
+    "path": "research/goal8-two-slot-audit-toggle-v1/off.json.gz",
+    "auditArm": "off",
+    "checkpoint": {
+      "count": 8,
+      "handlerOver100": 8,
+      "lateRangeMs": [
+        104.8121243333444,
+        205.15899933333276
+      ],
+      "remainderAtMost100": {
+        "primaryEventWait": 6,
+        "primaryWriteWait": 2,
+        "journalAdmissionWait": 1
+      },
+      "phaseRangeMs": {
+        "primaryEventWait": [
+          0.000042,
+          161.7305
+        ],
+        "primaryWriteWait": [
+          0.000292,
+          96.26375
+        ],
+        "journalAdmissionWait": [
+          0,
+          15.619708
+        ]
+      }
+    },
+    "offCheckpoint": {
+      "count": 0,
+      "handlerOver100": 0,
+      "lateRangeMs": null,
+      "remainderAtMost100": {
+        "primaryEventWait": 0,
+        "primaryWriteWait": 0,
+        "journalAdmissionWait": 0
+      },
+      "phaseRangeMs": {
+        "primaryEventWait": null,
+        "primaryWriteWait": null,
+        "journalAdmissionWait": null
+      }
+    },
+    "byRoute": {
+      "recall": {
+        "checkpoint": {
+          "count": 6,
+          "handlerOver100": 6,
+          "lateRangeMs": [
+            104.8121243333444,
+            205.15899933333276
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 6,
+            "primaryWriteWait": 1,
+            "journalAdmissionWait": 1
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              62.925167,
+              161.7305
+            ],
+            "primaryWriteWait": [
+              18.655834,
+              36.012001
+            ],
+            "journalAdmissionWait": [
+              0.334625,
+              15.619708
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 0,
+          "handlerOver100": 0,
+          "lateRangeMs": null,
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": null,
+            "primaryWriteWait": null,
+            "journalAdmissionWait": null
+          }
+        }
+      },
+      "capture": {
+        "checkpoint": {
+          "count": 1,
+          "handlerOver100": 1,
+          "lateRangeMs": [
+            180.91687499999534,
+            180.91687499999534
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              0.000042,
+              0.000042
+            ],
+            "primaryWriteWait": [
+              0.000292,
+              0.000292
+            ],
+            "journalAdmissionWait": [
+              0,
+              0
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 0,
+          "handlerOver100": 0,
+          "lateRangeMs": null,
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": null,
+            "primaryWriteWait": null,
+            "journalAdmissionWait": null
+          }
+        }
+      },
+      "delete": {
+        "checkpoint": {
+          "count": 1,
+          "handlerOver100": 1,
+          "lateRangeMs": [
+            120.5222496666538,
+            120.5222496666538
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 1,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              4.140125,
+              4.140125
+            ],
+            "primaryWriteWait": [
+              96.26375,
+              96.26375
+            ],
+            "journalAdmissionWait": [
+              0,
+              0
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 0,
+          "handlerOver100": 0,
+          "lateRangeMs": null,
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": null,
+            "primaryWriteWait": null,
+            "journalAdmissionWait": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "research/goal8-two-slot-audit-toggle-v1/on.json.gz",
+    "auditArm": "on",
+    "checkpoint": {
+      "count": 8,
+      "handlerOver100": 8,
+      "lateRangeMs": [
+        108.35129133332521,
+        208.47645833334536
+      ],
+      "remainderAtMost100": {
+        "primaryEventWait": 6,
+        "primaryWriteWait": 3,
+        "journalAdmissionWait": 0
+      },
+      "phaseRangeMs": {
+        "primaryEventWait": [
+          0.000083,
+          162.278166
+        ],
+        "primaryWriteWait": [
+          0.000209,
+          100.928708
+        ],
+        "journalAdmissionWait": [
+          0,
+          14.928292
+        ]
+      }
+    },
+    "offCheckpoint": {
+      "count": 1,
+      "handlerOver100": 0,
+      "lateRangeMs": [
+        103.39781977777602,
+        103.39781977777602
+      ],
+      "remainderAtMost100": {
+        "primaryEventWait": 1,
+        "primaryWriteWait": 1,
+        "journalAdmissionWait": 1
+      },
+      "phaseRangeMs": {
+        "primaryEventWait": [
+          8.627458,
+          8.627458
+        ],
+        "primaryWriteWait": [
+          70.334042,
+          70.334042
+        ],
+        "journalAdmissionWait": [
+          9.985791,
+          9.985791
+        ]
+      }
+    },
+    "byRoute": {
+      "recall": {
+        "checkpoint": {
+          "count": 6,
+          "handlerOver100": 6,
+          "lateRangeMs": [
+            108.35129133332521,
+            208.47645833334536
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 6,
+            "primaryWriteWait": 2,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              68.492709,
+              162.278166
+            ],
+            "primaryWriteWait": [
+              17.738042,
+              33.031666
+            ],
+            "journalAdmissionWait": [
+              0.000166,
+              14.928292
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 1,
+          "handlerOver100": 0,
+          "lateRangeMs": [
+            103.39781977777602,
+            103.39781977777602
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 1,
+            "primaryWriteWait": 1,
+            "journalAdmissionWait": 1
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              8.627458,
+              8.627458
+            ],
+            "primaryWriteWait": [
+              70.334042,
+              70.334042
+            ],
+            "journalAdmissionWait": [
+              9.985791,
+              9.985791
+            ]
+          }
+        }
+      },
+      "capture": {
+        "checkpoint": {
+          "count": 1,
+          "handlerOver100": 1,
+          "lateRangeMs": [
+            186.23945799999638,
+            186.23945799999638
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              0.000083,
+              0.000083
+            ],
+            "primaryWriteWait": [
+              0.000209,
+              0.000209
+            ],
+            "journalAdmissionWait": [
+              0,
+              0
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 0,
+          "handlerOver100": 0,
+          "lateRangeMs": null,
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": null,
+            "primaryWriteWait": null,
+            "journalAdmissionWait": null
+          }
+        }
+      },
+      "delete": {
+        "checkpoint": {
+          "count": 1,
+          "handlerOver100": 1,
+          "lateRangeMs": [
+            125.06745866665733,
+            125.06745866665733
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 1,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              4.607417,
+              4.607417
+            ],
+            "primaryWriteWait": [
+              100.928708,
+              100.928708
+            ],
+            "journalAdmissionWait": [
+              0,
+              0
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 0,
+          "handlerOver100": 0,
+          "lateRangeMs": null,
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": null,
+            "primaryWriteWait": null,
+            "journalAdmissionWait": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "research/goal8-two-slot-audit-rerun-v1/run.json.gz",
+    "auditArm": "on",
+    "checkpoint": {
+      "count": 7,
+      "handlerOver100": 7,
+      "lateRangeMs": [
+        106.43395866666106,
+        189.07041633332847
+      ],
+      "remainderAtMost100": {
+        "primaryEventWait": 5,
+        "primaryWriteWait": 2,
+        "journalAdmissionWait": 1
+      },
+      "phaseRangeMs": {
+        "primaryEventWait": [
+          0.000042,
+          145.8045
+        ],
+        "primaryWriteWait": [
+          0.000125,
+          83.867334
+        ],
+        "journalAdmissionWait": [
+          0,
+          14.824958
+        ]
+      }
+    },
+    "offCheckpoint": {
+      "count": 0,
+      "handlerOver100": 0,
+      "lateRangeMs": null,
+      "remainderAtMost100": {
+        "primaryEventWait": 0,
+        "primaryWriteWait": 0,
+        "journalAdmissionWait": 0
+      },
+      "phaseRangeMs": {
+        "primaryEventWait": null,
+        "primaryWriteWait": null,
+        "journalAdmissionWait": null
+      }
+    },
+    "byRoute": {
+      "recall": {
+        "checkpoint": {
+          "count": 5,
+          "handlerOver100": 5,
+          "lateRangeMs": [
+            106.52720799998497,
+            189.07041633332847
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 5,
+            "primaryWriteWait": 1,
+            "journalAdmissionWait": 1
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              66.834125,
+              145.8045
+            ],
+            "primaryWriteWait": [
+              18.513208,
+              34.585667
+            ],
+            "journalAdmissionWait": [
+              0.000167,
+              14.824958
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 0,
+          "handlerOver100": 0,
+          "lateRangeMs": null,
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": null,
+            "primaryWriteWait": null,
+            "journalAdmissionWait": null
+          }
+        }
+      },
+      "capture": {
+        "checkpoint": {
+          "count": 1,
+          "handlerOver100": 1,
+          "lateRangeMs": [
+            168.37145800000872,
+            168.37145800000872
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              0.000042,
+              0.000042
+            ],
+            "primaryWriteWait": [
+              0.000125,
+              0.000125
+            ],
+            "journalAdmissionWait": [
+              0,
+              0
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 0,
+          "handlerOver100": 0,
+          "lateRangeMs": null,
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": null,
+            "primaryWriteWait": null,
+            "journalAdmissionWait": null
+          }
+        }
+      },
+      "delete": {
+        "checkpoint": {
+          "count": 1,
+          "handlerOver100": 1,
+          "lateRangeMs": [
+            106.43395866666106,
+            106.43395866666106
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 1,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              2.466333,
+              2.466333
+            ],
+            "primaryWriteWait": [
+              83.867334,
+              83.867334
+            ],
+            "journalAdmissionWait": [
+              0,
+              0
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 0,
+          "handlerOver100": 0,
+          "lateRangeMs": null,
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": null,
+            "primaryWriteWait": null,
+            "journalAdmissionWait": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "research/goal8-two-slot-audit-followup-v1/run.json.gz",
+    "auditArm": "on",
+    "checkpoint": {
+      "count": 7,
+      "handlerOver100": 7,
+      "lateRangeMs": [
+        107.41779233334819,
+        192.2248336666671
+      ],
+      "remainderAtMost100": {
+        "primaryEventWait": 5,
+        "primaryWriteWait": 2,
+        "journalAdmissionWait": 1
+      },
+      "phaseRangeMs": {
+        "primaryEventWait": [
+          0.000042,
+          156.0015
+        ],
+        "primaryWriteWait": [
+          0.000208,
+          88.880625
+        ],
+        "journalAdmissionWait": [
+          0,
+          13.906208
+        ]
+      }
+    },
+    "offCheckpoint": {
+      "count": 134,
+      "handlerOver100": 133,
+      "lateRangeMs": [
+        100.46761111111118,
+        867.00920866667
+      ],
+      "remainderAtMost100": {
+        "primaryEventWait": 10,
+        "primaryWriteWait": 33,
+        "journalAdmissionWait": 20
+      },
+      "phaseRangeMs": {
+        "primaryEventWait": [
+          0.000042,
+          260.1175
+        ],
+        "primaryWriteWait": [
+          0.000042,
+          494.22975
+        ],
+        "journalAdmissionWait": [
+          0,
+          417.486542
+        ]
+      }
+    },
+    "byRoute": {
+      "recall": {
+        "checkpoint": {
+          "count": 5,
+          "handlerOver100": 5,
+          "lateRangeMs": [
+            107.41779233334819,
+            192.2248336666671
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 5,
+            "primaryWriteWait": 1,
+            "journalAdmissionWait": 1
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              73.493917,
+              156.0015
+            ],
+            "primaryWriteWait": [
+              12.442043,
+              27.200335
+            ],
+            "journalAdmissionWait": [
+              0.000167,
+              13.906208
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 110,
+          "handlerOver100": 109,
+          "lateRangeMs": [
+            100.46761111111118,
+            867.00920866667
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 10,
+            "primaryWriteWait": 15,
+            "journalAdmissionWait": 20
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              7.531376,
+              260.1175
+            ],
+            "primaryWriteWait": [
+              10.029999,
+              494.22975
+            ],
+            "journalAdmissionWait": [
+              0.000167,
+              417.486542
+            ]
+          }
+        }
+      },
+      "capture": {
+        "checkpoint": {
+          "count": 1,
+          "handlerOver100": 1,
+          "lateRangeMs": [
+            174.81270833336748,
+            174.81270833336748
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              0.000042,
+              0.000042
+            ],
+            "primaryWriteWait": [
+              0.000208,
+              0.000208
+            ],
+            "journalAdmissionWait": [
+              0,
+              0
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 12,
+          "handlerOver100": 12,
+          "lateRangeMs": [
+            119.51787533333118,
+            451.8815003333293
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 9,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              0.000042,
+              24.692625
+            ],
+            "primaryWriteWait": [
+              0.000125,
+              400.88075
+            ],
+            "journalAdmissionWait": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "delete": {
+        "checkpoint": {
+          "count": 1,
+          "handlerOver100": 1,
+          "lateRangeMs": [
+            108.47641699999804,
+            108.47641699999804
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 1,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              4.195084,
+              4.195084
+            ],
+            "primaryWriteWait": [
+              88.880625,
+              88.880625
+            ],
+            "journalAdmissionWait": [
+              0,
+              0
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 12,
+          "handlerOver100": 12,
+          "lateRangeMs": [
+            103.15579200000502,
+            444.2224586666707
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 9,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              0.000125,
+              22.17325
+            ],
+            "primaryWriteWait": [
+              0.000042,
+              410.224375
+            ],
+            "journalAdmissionWait": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "research/goal8-two-slot-user-replay-v1/run.json.gz",
+    "auditArm": "on",
+    "checkpoint": {
+      "count": 8,
+      "handlerOver100": 8,
+      "lateRangeMs": [
+        117.0462923333398,
+        219.31387533334782
+      ],
+      "remainderAtMost100": {
+        "primaryEventWait": 6,
+        "primaryWriteWait": 2,
+        "journalAdmissionWait": 0
+      },
+      "phaseRangeMs": {
+        "primaryEventWait": [
+          0.000167,
+          172.322542
+        ],
+        "primaryWriteWait": [
+          0.000583,
+          107.247916
+        ],
+        "journalAdmissionWait": [
+          0,
+          16.558334
+        ]
+      }
+    },
+    "offCheckpoint": {
+      "count": 0,
+      "handlerOver100": 0,
+      "lateRangeMs": null,
+      "remainderAtMost100": {
+        "primaryEventWait": 0,
+        "primaryWriteWait": 0,
+        "journalAdmissionWait": 0
+      },
+      "phaseRangeMs": {
+        "primaryEventWait": null,
+        "primaryWriteWait": null,
+        "journalAdmissionWait": null
+      }
+    },
+    "byRoute": {
+      "recall": {
+        "checkpoint": {
+          "count": 6,
+          "handlerOver100": 6,
+          "lateRangeMs": [
+            117.0462923333398,
+            219.31387533334782
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 6,
+            "primaryWriteWait": 1,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              74.695292,
+              172.322542
+            ],
+            "primaryWriteWait": [
+              21.748875,
+              23.059749
+            ],
+            "journalAdmissionWait": [
+              14.388084,
+              16.558334
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 0,
+          "handlerOver100": 0,
+          "lateRangeMs": null,
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": null,
+            "primaryWriteWait": null,
+            "journalAdmissionWait": null
+          }
+        }
+      },
+      "capture": {
+        "checkpoint": {
+          "count": 1,
+          "handlerOver100": 1,
+          "lateRangeMs": [
+            192.26645900000585,
+            192.26645900000585
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              0.000167,
+              0.000167
+            ],
+            "primaryWriteWait": [
+              0.000583,
+              0.000583
+            ],
+            "journalAdmissionWait": [
+              0,
+              0
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 0,
+          "handlerOver100": 0,
+          "lateRangeMs": null,
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": null,
+            "primaryWriteWait": null,
+            "journalAdmissionWait": null
+          }
+        }
+      },
+      "delete": {
+        "checkpoint": {
+          "count": 1,
+          "handlerOver100": 1,
+          "lateRangeMs": [
+            133.85416666665697,
+            133.85416666665697
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 1,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              2.882792,
+              2.882792
+            ],
+            "primaryWriteWait": [
+              107.247916,
+              107.247916
+            ],
+            "journalAdmissionWait": [
+              0,
+              0
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 0,
+          "handlerOver100": 0,
+          "lateRangeMs": null,
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": null,
+            "primaryWriteWait": null,
+            "journalAdmissionWait": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "research/goal8-two-slot-user-replay-v2/run.json.gz",
+    "auditArm": "on",
+    "checkpoint": {
+      "count": 11,
+      "handlerOver100": 11,
+      "lateRangeMs": [
+        106.32604133334826,
+        279.29558333335444
+      ],
+      "remainderAtMost100": {
+        "primaryEventWait": 8,
+        "primaryWriteWait": 2,
+        "journalAdmissionWait": 0
+      },
+      "phaseRangeMs": {
+        "primaryEventWait": [
+          0.000083,
+          211.118334
+        ],
+        "primaryWriteWait": [
+          0.000125,
+          147.678125
+        ],
+        "journalAdmissionWait": [
+          0,
+          28.871666
+        ]
+      }
+    },
+    "offCheckpoint": {
+      "count": 14,
+      "handlerOver100": 10,
+      "lateRangeMs": [
+        101.6002083333442,
+        148.22498577777878
+      ],
+      "remainderAtMost100": {
+        "primaryEventWait": 10,
+        "primaryWriteWait": 14,
+        "journalAdmissionWait": 5
+      },
+      "phaseRangeMs": {
+        "primaryEventWait": [
+          0.000334,
+          58.434917
+        ],
+        "primaryWriteWait": [
+          26.300125,
+          95.754667
+        ],
+        "journalAdmissionWait": [
+          0.000125,
+          32.621875
+        ]
+      }
+    },
+    "byRoute": {
+      "recall": {
+        "checkpoint": {
+          "count": 8,
+          "handlerOver100": 8,
+          "lateRangeMs": [
+            144.59204200000386,
+            279.29558333335444
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 8,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              80.781042,
+              211.118334
+            ],
+            "primaryWriteWait": [
+              18.990541,
+              34.798082
+            ],
+            "journalAdmissionWait": [
+              0.000125,
+              28.871666
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 14,
+          "handlerOver100": 10,
+          "lateRangeMs": [
+            101.6002083333442,
+            148.22498577777878
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 10,
+            "primaryWriteWait": 14,
+            "journalAdmissionWait": 5
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              0.000334,
+              58.434917
+            ],
+            "primaryWriteWait": [
+              26.300125,
+              95.754667
+            ],
+            "journalAdmissionWait": [
+              0.000125,
+              32.621875
+            ]
+          }
+        }
+      },
+      "capture": {
+        "checkpoint": {
+          "count": 2,
+          "handlerOver100": 2,
+          "lateRangeMs": [
+            106.32604133334826,
+            233.3217500000028
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 1,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              0.000083,
+              0.000208
+            ],
+            "primaryWriteWait": [
+              0.000125,
+              90.739458
+            ],
+            "journalAdmissionWait": [
+              0,
+              0
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 0,
+          "handlerOver100": 0,
+          "lateRangeMs": null,
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": null,
+            "primaryWriteWait": null,
+            "journalAdmissionWait": null
+          }
+        }
+      },
+      "delete": {
+        "checkpoint": {
+          "count": 1,
+          "handlerOver100": 1,
+          "lateRangeMs": [
+            174.9207086666429,
+            174.9207086666429
+          ],
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 1,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": [
+              5.701833,
+              5.701833
+            ],
+            "primaryWriteWait": [
+              147.678125,
+              147.678125
+            ],
+            "journalAdmissionWait": [
+              0,
+              0
+            ]
+          }
+        },
+        "offCheckpoint": {
+          "count": 0,
+          "handlerOver100": 0,
+          "lateRangeMs": null,
+          "remainderAtMost100": {
+            "primaryEventWait": 0,
+            "primaryWriteWait": 0,
+            "journalAdmissionWait": 0
+          },
+          "phaseRangeMs": {
+            "primaryEventWait": null,
+            "primaryWriteWait": null,
+            "journalAdmissionWait": null
+          }
+        }
+      }
+    }
+  }
+]

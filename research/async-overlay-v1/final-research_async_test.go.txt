@@ -1,0 +1,471 @@
+package index
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/xDarkicex/libravdb/internal/util"
+	"math/rand"
+	"reflect"
+	"sync"
+	"testing"
+	"time"
+)
+
+func asyncFixture(t *testing.T) *researchOverlay {
+	t.Helper()
+	w, err := newResearchAsyncOverlay(&HNSWConfig{Dimension: 32, M: 16, EfConstruction: 100, EfSearch: 100, ML: .36, Metric: util.CosineDistance, RawVectorStore: "slabby", RawStoreCap: 4096, IDMapCapacity: 4096}, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := w.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	return w
+}
+func asyncEntry(i int) *VectorEntry {
+	e := overlayEntry(i)
+	e.ID = fmt.Sprintf("async-%04d", i)
+	e.Ordinal = uint32(101 + i*3)
+	return e
+}
+func asyncBarrier(t *testing.T, w *researchOverlay) (<-chan struct{}, chan struct{}) {
+	t.Helper()
+	entered, release := make(chan struct{}), make(chan struct{})
+	var once sync.Once
+	w.mu.Lock()
+	w.async.beforeBuild = func(ctx context.Context) error {
+		once.Do(func() { close(entered) })
+		select {
+		case <-release:
+			return nil
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	w.mu.Unlock()
+	return entered, release
+}
+func asyncAwait(t *testing.T, ch <-chan struct{}) {
+	t.Helper()
+	select {
+	case <-ch:
+	case <-time.After(2 * time.Second):
+		t.Fatal("bounded async test wait timed out")
+	}
+}
+func asyncIdle(t *testing.T, w *researchOverlay) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	for {
+		w.mu.RLock()
+		job, err := w.async.job, w.async.failure
+		w.mu.RUnlock()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if job == nil {
+			return
+		}
+		select {
+		case <-job.done:
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		}
+	}
+}
+func asyncGolden(t *testing.T, w *researchOverlay, want map[string]*VectorEntry) {
+	t.Helper()
+	b, err := w.SerializeToBytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var saved struct{ Entries map[string]*VectorEntry }
+	if err := json.Unmarshal(b[38:], &saved); err != nil {
+		t.Fatal(err)
+	}
+	if len(saved.Entries) != len(want) || w.Size() != len(want) {
+		t.Fatalf("cardinality stored=%d index=%d want=%d", len(saved.Entries), w.Size(), len(want))
+	}
+	for id, e := range want {
+		got := saved.Entries[id]
+		if got == nil || got.Ordinal != e.Ordinal || !reflect.DeepEqual(got.Vector, e.Vector) {
+			t.Fatal("canonical model mismatch", id)
+		}
+	}
+	for _, filter := range []GraphFilter{nil, overlayEvenFilter{}} {
+		rows, err := w.Search(context.Background(), asyncEntry(0).Vector, 1000, filter)
+		if err != nil {
+			t.Fatal(err)
+		}
+		seen := map[string]bool{}
+		expected := 0
+		for _, e := range want {
+			if filter == nil || (filter.Test(uint64(e.Ordinal)) && 1-util.CosineDistance_func(asyncEntry(0).Vector, e.Vector) >= .75) {
+				expected++
+			}
+		}
+		for _, row := range rows {
+			e := want[row.ID]
+			if e == nil || seen[row.ID] || row.Ordinal != e.Ordinal || !reflect.DeepEqual(row.Vector, e.Vector) {
+				t.Fatal("search identity/ownership mismatch", row.ID)
+			}
+			if filter != nil && (!filter.Test(uint64(row.Ordinal)) || 1-row.Score < .75) {
+				t.Fatal("filter bypass", row.ID)
+			}
+			seen[row.ID] = true
+		}
+		if len(rows) != expected {
+			t.Fatal("search model cardinality", len(rows), expected)
+		}
+	}
+}
+func asyncPut(t *testing.T, w *researchOverlay, want map[string]*VectorEntry, e *VectorEntry) {
+	t.Helper()
+	if err := w.Insert(context.Background(), e); err != nil {
+		t.Fatal(err)
+	}
+	c := *e
+	c.Vector = append([]float32(nil), e.Vector...)
+	want[e.ID] = &c
+}
+func asyncDelete(t *testing.T, w *researchOverlay, want map[string]*VectorEntry, id string) {
+	t.Helper()
+	if err := w.Delete(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	delete(want, id)
+}
+
+func TestResearchAsyncFactory(t *testing.T) {
+	idx := overlayFixture(t).(*researchOverlay)
+	if idx.async == nil {
+		t.Fatal("factory did not wire asynchronous implementation")
+	}
+}
+func TestResearchAsyncWatermarkRebase(t *testing.T) {
+	w := asyncFixture(t)
+	entered, release := asyncBarrier(t, w)
+	want := map[string]*VectorEntry{}
+	for i := 0; i < 4; i++ {
+		asyncPut(t, w, want, asyncEntry(i))
+	}
+	asyncAwait(t, entered)
+	asyncGolden(t, w, want)
+	asyncPut(t, w, want, asyncEntry(4))
+	asyncDelete(t, w, want, asyncEntry(0).ID)
+	replacement := asyncEntry(0)
+	replacement.Ordinal = 9001
+	replacement.Vector = asyncEntry(2).Vector
+	asyncPut(t, w, want, replacement)
+	asyncDelete(t, w, want, replacement.ID)
+	asyncDelete(t, w, want, asyncEntry(1).ID)
+	reuse := asyncEntry(10)
+	reuse.Ordinal = asyncEntry(1).Ordinal
+	asyncPut(t, w, want, reuse)
+	asyncGolden(t, w, want)
+	before, err := w.SerializeToBytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	close(release)
+	asyncIdle(t, w)
+	asyncGolden(t, w, want)
+	reopened := asyncFixture(t)
+	if err := reopened.DeserializeFromBytes(context.Background(), before); err != nil {
+		t.Fatal(err)
+	}
+	asyncGolden(t, reopened, want)
+	w.mu.RLock()
+	merges := w.async.merges
+	w.mu.RUnlock()
+	if merges < 2 {
+		t.Fatal("tail was not compacted after rebase", merges)
+	}
+}
+func TestResearchAsyncPreparedReservation(t *testing.T) {
+	w := asyncFixture(t)
+	entered, release := asyncBarrier(t, w)
+	want := map[string]*VectorEntry{}
+	for i := 0; i < 4; i++ {
+		asyncPut(t, w, want, asyncEntry(i))
+	}
+	asyncAwait(t, entered)
+	p, err := w.PrepareMutations(context.Background(), []*VectorEntry{asyncEntry(4)}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.mu.RLock()
+	job := w.async.job
+	w.mu.RUnlock()
+	close(release)
+	asyncAwait(t, job.built)
+	// Maintenance cannot publish through a prepared transaction reservation, and
+	// serializing the committed snapshot must not deadlock behind that reservation.
+	asyncGolden(t, w, want)
+	if err := p.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	want[asyncEntry(4).ID] = asyncEntry(4)
+	asyncIdle(t, w)
+	asyncGolden(t, w, want)
+}
+func TestResearchAsyncPressureCancellation(t *testing.T) {
+	w := asyncFixture(t)
+	entered, release := asyncBarrier(t, w)
+	want := map[string]*VectorEntry{}
+	for i := 0; i < 4; i++ {
+		asyncPut(t, w, want, asyncEntry(i))
+	}
+	asyncAwait(t, entered)
+	for i := 4; i < 8; i++ {
+		asyncPut(t, w, want, asyncEntry(i))
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	if err := w.Insert(ctx, asyncEntry(8)); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatal("pressure did not respect deadline", err)
+	}
+	asyncGolden(t, w, want)
+	close(release)
+	asyncIdle(t, w)
+	asyncPut(t, w, want, asyncEntry(8))
+	asyncGolden(t, w, want)
+}
+func TestResearchAsyncAbortCapacity(t *testing.T) {
+	w := asyncFixture(t)
+	entries := []*VectorEntry{asyncEntry(0), asyncEntry(1), asyncEntry(2), asyncEntry(3)}
+	before := len(researchJobSlots)
+	p, err := w.PrepareMutations(context.Background(), entries, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(researchJobSlots) != before+1 {
+		p.Abort()
+		t.Fatal("no pre-WAL capacity reservation")
+	}
+	asyncGolden(t, w, map[string]*VectorEntry{})
+	if err := p.Abort(); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.Abort(); err != nil {
+		t.Fatal(err)
+	}
+	if len(researchJobSlots) != before {
+		t.Fatal("aborted reservation leaked")
+	}
+	asyncGolden(t, w, map[string]*VectorEntry{})
+}
+func TestResearchAsyncGlobalCapacity(t *testing.T) {
+	if len(researchJobSlots) != 0 {
+		t.Fatal("previous worker leaked a reservation")
+	}
+	for i := 0; i < cap(researchJobSlots); i++ {
+		researchJobSlots <- struct{}{}
+	}
+	defer func() {
+		for i := 0; i < cap(researchJobSlots); i++ {
+			<-researchJobSlots
+		}
+	}()
+	w := asyncFixture(t)
+	want := map[string]*VectorEntry{}
+	for i := 0; i < 3; i++ {
+		asyncPut(t, w, want, asyncEntry(i))
+	}
+	if err := w.Insert(context.Background(), asyncEntry(3)); !errors.Is(err, errResearchJobCapacity) {
+		t.Fatal("global capacity failure not explicit", err)
+	}
+	asyncGolden(t, w, want)
+}
+func TestResearchAsyncCloseCancellation(t *testing.T) {
+	w := asyncFixture(t)
+	entered, _ := asyncBarrier(t, w)
+	for i := 0; i < 4; i++ {
+		if err := w.Insert(context.Background(), asyncEntry(i)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	asyncAwait(t, entered)
+	done := make(chan error, 1)
+	go func() { done <- w.Close() }()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("Close waited while owning worker locks")
+	}
+	if _, err := w.Search(context.Background(), asyncEntry(0).Vector, 1, nil); err == nil {
+		t.Fatal("closed search succeeded")
+	}
+	if len(researchJobSlots) != 0 {
+		t.Fatal("Close did not drain reservation")
+	}
+}
+func TestResearchAsyncRestoreFence(t *testing.T) {
+	source := asyncFixture(t)
+	want := map[string]*VectorEntry{}
+	asyncPut(t, source, want, asyncEntry(200))
+	asyncPut(t, source, want, asyncEntry(201))
+	blob, err := source.SerializeToBytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := asyncFixture(t)
+	entered, _ := asyncBarrier(t, w)
+	for i := 0; i < 4; i++ {
+		if err := w.Insert(context.Background(), asyncEntry(i)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	asyncAwait(t, entered)
+	if err := w.DeserializeFromBytes(context.Background(), blob); err != nil {
+		t.Fatal(err)
+	}
+	asyncIdle(t, w)
+	asyncGolden(t, w, want)
+	asyncPut(t, w, want, asyncEntry(202))
+	asyncGolden(t, w, want)
+}
+func TestResearchAsyncFailureRetainsCommittedData(t *testing.T) {
+	w := asyncFixture(t)
+	injected := errors.New("injected merge failure")
+	w.mu.Lock()
+	w.async.beforeBuild = func(context.Context) error { return injected }
+	w.mu.Unlock()
+	want := map[string]*VectorEntry{}
+	for i := 0; i < 4; i++ {
+		asyncPut(t, w, want, asyncEntry(i))
+	}
+	w.mu.RLock()
+	job := w.async.job
+	w.mu.RUnlock()
+	if job != nil {
+		asyncAwait(t, job.done)
+	}
+	asyncGolden(t, w, want)
+	if err := w.Insert(context.Background(), asyncEntry(4)); !errors.Is(err, injected) {
+		t.Fatal("maintenance failure hidden", err)
+	}
+}
+func TestResearchAsyncBulkAndProfile(t *testing.T) {
+	w := asyncFixture(t)
+	want := map[string]*VectorEntry{}
+	entries := make([]*VectorEntry, 5)
+	for i := range entries {
+		entries[i] = asyncEntry(i)
+		want[entries[i].ID] = entries[i]
+	}
+	if err := w.BatchInsert(context.Background(), entries); err != nil {
+		t.Fatal(err)
+	}
+	asyncGolden(t, w, want)
+	p := w.RawVectorStoreProfile()
+	if p["synchronous_bulk_builds"] != uint64(1) || p["merge_active"] != false || p["inflight_index_bytes_complete"] != false {
+		t.Fatal("bulk/inflight cost incorrectly represented", p)
+	}
+}
+
+func TestResearchAsyncAggregateBoundary(t *testing.T) {
+	w := asyncFixture(t)
+	_, release := asyncBarrier(t, w)
+	want := map[string]*VectorEntry{}
+	for i := 0; i < 3; i++ {
+		asyncPut(t, w, want, asyncEntry(i))
+	}
+	if err := w.BatchInsert(context.Background(), []*VectorEntry{asyncEntry(3), asyncEntry(4)}); err != nil {
+		t.Fatal(err)
+	}
+	want[asyncEntry(3).ID], want[asyncEntry(4).ID] = asyncEntry(3), asyncEntry(4)
+	w.mu.RLock()
+	job := w.async.job
+	frozen := 0
+	if job != nil {
+		frozen = len(job.source.overlay)
+	}
+	w.mu.RUnlock()
+	close(release)
+	if frozen > w.cap {
+		t.Fatalf("frozen delta cap exceeded: %d > %d", frozen, w.cap)
+	}
+	asyncIdle(t, w)
+	asyncGolden(t, w, want)
+}
+
+func TestResearchAsyncReservationDeadline(t *testing.T) {
+	w := asyncFixture(t)
+	p, err := w.PrepareMutations(context.Background(), []*VectorEntry{asyncEntry(0)}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- w.Insert(ctx, asyncEntry(1)) }()
+	select {
+	case err := <-done:
+		p.Abort()
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatal(err)
+		}
+	case <-time.After(200 * time.Millisecond):
+		p.Abort()
+		<-done
+		t.Fatal("cancelled writer stayed blocked behind prepared reservation")
+	}
+	asyncGolden(t, w, map[string]*VectorEntry{})
+}
+
+func TestResearchAsyncModelReplay(t *testing.T) {
+	for _, seed := range []int64{982451653, 67867967} {
+		t.Run(fmt.Sprint(seed), func(t *testing.T) {
+			w := asyncFixture(t)
+			want := map[string]*VectorEntry{}
+			rng := rand.New(rand.NewSource(seed))
+			for step := 0; step < 250; step++ {
+				e := asyncEntry(rng.Intn(30))
+				e.Vector = make([]float32, 32)
+				e.Vector[rng.Intn(32)] = 1
+				switch rng.Intn(4) {
+				case 0:
+					asyncDelete(t, w, want, e.ID)
+				case 1:
+					p, err := w.PrepareMutations(context.Background(), []*VectorEntry{e}, nil)
+					if err != nil {
+						t.Fatal(err)
+					}
+					asyncGolden(t, w, want)
+					if err := p.Abort(); err != nil {
+						t.Fatal(err)
+					}
+				default:
+					asyncPut(t, w, want, e)
+					e.Vector[0] = 4 // Mutating caller storage must not mutate admitted data.
+				}
+				asyncGolden(t, w, want)
+				if step%37 == 0 {
+					blob, err := w.SerializeToBytes()
+					if err != nil {
+						t.Fatal(err)
+					}
+					other := asyncFixture(t)
+					if err := other.DeserializeFromBytes(context.Background(), blob); err != nil {
+						t.Fatal(err)
+					}
+					asyncGolden(t, other, want)
+					if err := other.Close(); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			asyncIdle(t, w)
+			asyncGolden(t, w, want)
+		})
+	}
+}
