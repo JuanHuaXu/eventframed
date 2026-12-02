@@ -1,0 +1,51 @@
+package service
+
+import (
+	"encoding/json"
+	"math"
+
+	"github.com/JuanHuaXu/eventframed/internal/model"
+	"github.com/JuanHuaXu/eventframed/internal/retrieval"
+)
+
+func rankShortcutSafe(r retrieval.CandidateRanker, candidates []model.Candidate, recallK int) bool {
+	if _, ok := r.(retrieval.PassthroughRanker); !ok || recallK < 0 {
+		return false
+	}
+	seen := make(map[string]struct{}, len(candidates))
+	for _, c := range candidates {
+		if _, ok := seen[c.Event.ID]; ok {
+			return false
+		}
+		seen[c.Event.ID] = struct{}{}
+		if math.IsNaN(c.Event.Priority) || math.IsInf(c.Event.Priority, 0) {
+			return false
+		}
+		if len(c.RetrievalMetadata) > 0 {
+			var metadata map[string]any
+			if json.Unmarshal(c.RetrievalMetadata, &metadata) != nil {
+				return false
+			}
+			if collection, _ := metadata["collection"].(string); collection == "" {
+				return false
+			}
+		}
+		for _, k := range []string{"authored", "authority", "salience", "access_count", "compaction_confidence", "summary_confidence", "tier"} {
+			if raw, ok := c.Event.Attributes[k]; ok {
+				if f, ok := parseRetrievalAttribute(raw).(float64); ok && (math.IsNaN(f) || math.IsInf(f, 0)) {
+					return false
+				}
+			}
+		}
+	}
+	return true
+}
+
+func rankPassthrough(candidates []model.Candidate) []model.Candidate {
+	out := append([]model.Candidate(nil), candidates...)
+	for i := range out {
+		out[i].RetrievalScore = contractBaseScore(out[i])
+		out[i].Score = out[i].RetrievalScore
+	}
+	return out
+}
