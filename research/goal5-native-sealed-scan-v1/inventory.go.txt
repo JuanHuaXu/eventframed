@@ -1,0 +1,87 @@
+func archiveInventoryEnabled(ctx context.Context)bool{
+ if mode,ok:=ctx.Value(archiveInventoryKey{}).(bool);ok{return mode}
+ return os.Getenv("EF_ARCHIVE_SEALED_SCAN")=="1"
+}
+
+func archiveVerifyInventory(ctx context.Context,h *Store,rows []laneProbeRow)([]time.Time,error){
+ col,err:=h.collection(ctx,"a")
+ if err!=nil{return nil,err}
+ return archiveVerifyRecords(ctx,h.config.EmbeddingModel,h.config.Dimension,rows,col.Iterate)
+}
+
+// Only sealed archives with fixed receipt inventory use the streaming proof.
+// The callback checks the same decoded event and hydrated vector as Get.
+func archiveVerifyRecords(ctx context.Context,representation string,dim int,rows []laneProbeRow,
+ iterate func(context.Context,func(libravdb.Record)error)error)([]time.Time,error){
+ type expected struct{ pos int; payload laneProbePayload }
+ inventory:=make(map[string]expected,len(rows))
+ times:=make([]time.Time,len(rows))
+ for i,r:=range rows{
+  var want laneProbePayload
+  if len(r.Payload)>16384||r.Digest!=laneProbeDigest(r.Payload)||json.Unmarshal(r.Payload,&want)!=nil||
+    want.Event.ID!=r.ID||want.Event.TenantID!="a"||len(want.Vector)!=8||want.Event.AvailableAt.After(laneProbeCutoff){
+   return nil,fmt.Errorf("invalid sealed receipt %d",i)
+  }
+  if _,exists:=inventory[r.ID];exists{return nil,fmt.Errorf("duplicate sealed receipt %d",i)}
+  inventory[r.ID]=expected{i,want}
+ }
+ err:=iterate(ctx,func(record libravdb.Record)error{
+  item,ok:=inventory[record.ID]
+  if !ok{return fmt.Errorf("unknown or duplicated sealed record")}
+  want:=item.payload
+  event,err:=decodeStoredEvent(record.Metadata,true)
+  if err!=nil||event.ID!=record.ID||event.TenantID!="a"||event.AvailableAt.After(laneProbeCutoff)||
+    len(record.Vector)!=dim||!slices.Equal(record.Vector,want.Vector){
+   return fmt.Errorf("sealed record identity, vector or cutoff differs")
+  }
+  event.EmbeddingModel=representation
+  original,err:=json.Marshal(want.Event)
+  if err!=nil{return err}
+  actual,err:=json.Marshal(event)
+  if err!=nil||!bytes.Equal(actual,original){return fmt.Errorf("sealed record event differs")}
+  times[item.pos]=event.AvailableAt
+  delete(inventory,record.ID)
+  return nil
+ })
+ if err!=nil{return nil,err}
+ if len(inventory)!=0{return nil,fmt.Errorf("missing sealed records")}
+ return times,nil
+}
+
+func testArchiveInventoryRecords(t *testing.T){
+ ctx:=context.Background()
+ p:=laneProbeInput(1)
+ payload,err:=json.Marshal(p)
+ if err!=nil{t.Fatal(err)}
+ receipt:=laneProbeRow{ID:p.Event.ID,Payload:payload,Digest:laneProbeDigest(payload),Ready:true}
+ makeRecord:=func()libravdb.Record{
+  encoded,err:=encodeStoredEvent(p.Event)
+  if err!=nil{t.Fatal(err)}
+  return libravdb.Record{ID:p.Event.ID,Vector:slices.Clone(p.Vector),Metadata:map[string]interface{}{
+   "event_json":string(encoded),"corpus_text":p.Event.FrameText(),"raw_content":p.Event.Content}}
+ }
+ check:=func(rows []laneProbeRow,records ...libravdb.Record)bool{
+  ts,err:=archiveVerifyRecords(ctx,p.Event.EmbeddingModel,8,rows,
+   func(_ context.Context,callback func(libravdb.Record)error)error{
+    for _,r:=range records{if err:=callback(r);err!=nil{return err}}
+    return nil
+   })
+  return err==nil&&len(ts)==1&&ts[0].Equal(p.Event.AvailableAt)
+ }
+ rr:=[]laneProbeRow{receipt}
+ if !check(rr,makeRecord()){t.Fatal("intact inventory failed")}
+ if check(rr)||check(rr,makeRecord(),makeRecord())||check([]laneProbeRow{receipt,receipt},makeRecord()){
+  t.Fatal("missing or duplicate inventory accepted")
+ }
+ for _,mutate:=range []func(*libravdb.Record){
+  func(r *libravdb.Record){r.ID="unexpected"},
+  func(r *libravdb.Record){r.Vector[0]=0.25},
+  func(r *libravdb.Record){r.Metadata["raw_content"]="changed"},
+  func(r *libravdb.Record){r.Metadata["corpus_text"]="changed"},
+  func(r *libravdb.Record){event:=p.Event;event.TenantID="different";body,_:=encodeStoredEvent(event);r.Metadata["event_json"]=string(body)},
+  func(r *libravdb.Record){event:=p.Event;event.AvailableAt=laneProbeCutoff.Add(time.Second);body,_:=encodeStoredEvent(event);r.Metadata["event_json"]=string(body)},
+ }{
+  r:=makeRecord();mutate(&r)
+  if check(rr,r){t.Fatal("changed sealed record accepted")}
+ }
+}

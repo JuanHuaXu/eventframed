@@ -1,0 +1,88 @@
+func readyCutJournal(s handlerArchiveStore,ctx context.Context,i int)model.BayesianJournalEntry{
+ return model.BayesianJournalEntry{ID:fmt.Sprintf("ready-cut-%d",i),TenantID:"a",
+  AsOf:arcHandlerTurn(1).Turn.AvailableAt,Snapshot:s.snap(ctx,1)}
+}
+func archiveReadyCutChild(t *testing.T,root,stage string){
+ ctx,cancel:=context.WithTimeout(context.Background(),10*time.Second)
+ defer cancel()
+ h,err:=openArchiveHTTP(ctx,root,true)
+ if err!=nil{t.Fatal(err)}
+ defer h.close()
+ arcHandlerCapture(t,ctx,h,1,false)
+ arcHandlerCapture(t,ctx,h,2,false)
+ b:=h.adapter.batch
+ if b==nil{t.Fatal("worker not enabled")}
+ cut:=func(){
+  fmt.Println("READY_BATCH_CUT",stage,"rows=3")
+  if err:=syscall.Kill(os.Getpid(),syscall.SIGKILL);err!=nil{panic(err)}
+  select{}
+ }
+ switch stage{
+ case "staged":b.beforeCommit=func(rows uint64)error{
+  if rows!=3{return errors.New("expected exactly three staged rows")}
+  cut();return nil
+ }
+ case "committed":b.afterCommit=func(rows uint64){if rows==3{cut()}}
+ case "acknowledged":
+ default:t.Fatal("unknown phase")
+ }
+ // Hold publication until all three real offers are outstanding.
+ h.a.mu.Lock()
+ replies:=make(chan error,3)
+ for i:=range 3{
+  j:=readyCutJournal(h.adapter,ctx,i)
+  go func(){replies<-h.adapter.PutBayesianJournal(ctx,j)}()
+ }
+ for b.offers.Load()<3&&ctx.Err()==nil{time.Sleep(time.Millisecond)}
+ b.mu.Lock()
+ b.mu.Unlock()
+ h.a.mu.Unlock()
+ if b.offers.Load()!=3||ctx.Err()!=nil{t.Fatal("offers not established")}
+ for range 3{if err:=<-replies;err!=nil{t.Fatal(err)}}
+ if b.committed.Load()!=3||b.groups.Load()!=1||b.peak.Load()!=3{t.Fatal("did not use one three-row batch")}
+ if stage!="acknowledged"{t.Fatal("unexpected replies before crash")}
+ cut()
+}
+
+func testArchiveReadyCuts(t *testing.T){
+ exe,err:=os.Executable()
+ if err!=nil{t.Fatal(err)}
+ for _,stage:=range []string{"staged","committed","acknowledged"}{
+  for attempt:=range 4{
+   ctx,cancel:=context.WithTimeout(context.Background(),12*time.Second)
+   root:=t.TempDir()
+   c:=exec.CommandContext(ctx,exe,"-test.run=^TestResearchArchiveHandlerLoad$")
+   c.Env=append(os.Environ(),"EF_READY_CUT_ROOT="+root,"EF_READY_CUT_STAGE="+stage,"EF_ARCHIVE_JOURNAL_BATCH=1","EF_ARCHIVE_JOURNAL_SUFFIX=1")
+   raw,err:=c.CombinedOutput()
+   var death *exec.ExitError
+   if !errors.As(err,&death)||death.Sys().(syscall.WaitStatus).Signal()!=syscall.SIGKILL||
+    !strings.Contains(string(raw),"READY_BATCH_CUT "+stage+" rows=3"){cancel();t.Fatalf("unexpected cut %s: %v %s",stage,err,raw)}
+   h,err:=openArchiveHTTP(ctx,root,false)
+   if err!=nil{cancel();t.Fatal(err)}
+   if len(h.a.rows)!=2{t.Fatal("capture receipt changed")}
+   arcHandlerCapture(t,ctx,h,1,true)
+   arcHandlerCapture(t,ctx,h,2,true)
+   persisted:=0
+   for i:=range 3{
+    j:=readyCutJournal(h.adapter,ctx,i)
+    got,err:=h.adapter.GetBayesianJournal(ctx,"a",j.ID)
+    if stage=="staged"{
+     if !errors.Is(err,store.ErrJournalNotFound){t.Fatalf("uncommitted row visible: %v",err)}
+    }else{
+     if err!=nil{t.Fatal(err)}
+     a,_:=json.Marshal(j);b,_:=json.Marshal(got)
+     if !bytes.Equal(a,b){t.Fatal("committed body changed")}
+     persisted++
+    }
+    if err=h.adapter.PutBayesianJournal(ctx,j);err!=nil{t.Fatalf("exact retry rejected: %v",err)}
+    j.AsOf=j.AsOf.Add(-time.Second)
+    if err=h.adapter.PutBayesianJournal(ctx,j);!errors.Is(err,store.ErrJournalConflict){t.Fatalf("changed retry: %v",err)}
+   }
+   var rows int
+   if err=h.a.db.QueryRowContext(ctx,"SELECT count(*) FROM handler_journal").Scan(&rows);err!=nil||rows!=3{t.Fatalf("retry duplicated rows: %d %v",rows,err)}
+   if err=h.close();err!=nil{t.Fatal(err)}
+   cancel()
+   t.Logf("READY_CUT_CHECK %s %d %d %d",stage,attempt,persisted,rows)
+  }
+ }
+}

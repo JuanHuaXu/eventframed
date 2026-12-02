@@ -1,0 +1,171 @@
+var archiveReadyJournalEnabled=os.Getenv("EF_ARCHIVE_JOURNAL_BATCH")=="1"
+
+type archiveJournalSQL interface {
+ QueryRowContext(context.Context,string,...any)*sql.Row
+ ExecContext(context.Context,string,...any)(sql.Result,error)
+}
+type countedArchiveJournalSQL struct { archiveJournalSQL; rows uint64 }
+func(s *countedArchiveJournalSQL) ExecContext(ctx context.Context,query string,args ...any)(sql.Result,error){
+ r,err:=s.archiveJournalSQL.ExecContext(ctx,query,args...)
+ if err==nil{s.rows++}
+ return r,err
+}
+type archiveJournalJob struct{
+ ctx context.Context
+ entry model.BayesianJournalEntry
+ data []byte
+ entered time.Time
+ done chan error
+}
+type archiveReadyJournal struct{
+ store handlerArchiveStore
+ mu sync.Mutex
+ closed bool
+ jobs chan archiveJournalJob
+ done chan struct{}
+ offers,groups,multi,writes,committed,ok,refused,peak atomic.Uint64
+}
+func newArchiveReadyJournal(s handlerArchiveStore)*archiveReadyJournal{
+ b:=&archiveReadyJournal{store:s,jobs:make(chan archiveJournalJob,8),done:make(chan struct{})}
+ go b.run()
+ return b
+}
+func(b *archiveReadyJournal) close(){
+ b.mu.Lock()
+ if !b.closed{b.closed=true;close(b.jobs)}
+ b.mu.Unlock()
+ <-b.done
+}
+func(b *archiveReadyJournal) offer(ctx context.Context,j model.BayesianJournalEntry,data []byte,entered time.Time)error{
+ if err:=ctx.Err();err!=nil{return err}
+ job:=archiveJournalJob{ctx,j,data,entered,make(chan error,1)}
+ b.mu.Lock()
+ b.offers.Add(1)
+ if b.closed{b.refused.Add(1);b.mu.Unlock();return retrieval.ErrContractCircuitOpen}
+ select{
+ case b.jobs<-job:
+  b.mu.Unlock()
+ default:
+  b.refused.Add(1);b.mu.Unlock();return retrieval.ErrContractCircuitOpen
+ }
+ // The worker owns this request's scoped trace until it sends a result.
+ // Cancellation before staging is checked by the worker.
+ return <-job.done
+}
+func(b *archiveReadyJournal) run(){
+ defer close(b.done)
+ for first:=range b.jobs{
+  lockStart:=time.Now()
+  b.store.a.mu.Lock()
+  locked:=time.Now()
+  jobs:=[4]archiveJournalJob{first}
+  n:=1
+ drain:
+  for n<len(jobs){
+   select{
+   case next,ok:=<-b.jobs:
+    if !ok{break drain}
+    jobs[n]=next;n++
+   default:break drain
+   }
+  }
+  for _,job:=range jobs[:n]{
+   start:=lockStart
+   if job.entered.After(start){start=job.entered}
+   scopedprobe.AddMicros(job.ctx,"journalWait",max(0,locked.Sub(start)))
+   scopedprobe.AddMicros(job.ctx,"journalBatchQueue",max(0,lockStart.Sub(job.entered)))
+  }
+  sqlCtx,cancel:=context.WithTimeout(context.Background(),2*time.Second)
+  replies,rows:=b.store.archiveCommitReady(sqlCtx,jobs[:n],lockStart,locked,nil)
+  cancel()
+  b.store.a.mu.Unlock()
+  b.groups.Add(1)
+  if n>1{b.multi.Add(1)}
+  if uint64(n)>b.peak.Load(){b.peak.Store(uint64(n))}
+  if rows>0{b.writes.Add(1)}
+  b.committed.Add(rows)
+  for i,job:=range jobs[:n]{
+   if replies[i]==nil{b.ok.Add(1)}
+   job.done<-replies[i]
+  }
+ }
+}
+
+// Caller holds the same mutex as receipt publication. The transaction is
+// read-your-writes, so in-group duplicate behavior matches serial inserts.
+func(s handlerArchiveStore) archiveCommitReady(ctx context.Context,jobs []archiveJournalJob,lockStart,locked time.Time,afterStage func()error)(status [4]error,rows uint64){
+ if len(jobs)==1{
+  job:=jobs[0]
+  if err:=job.ctx.Err();err!=nil{status[0]=err;return}
+  counted:=countedArchiveJournalSQL{archiveJournalSQL:s.a.db}
+  status[0]=s.archiveWriteJournal(job.ctx,ctx,&counted,job.entry,job.data,job.entered,lockStart,locked)
+  return status,counted.rows
+ }
+ tx,err:=s.a.db.BeginTx(ctx,nil)
+ if err!=nil{for i:=range jobs{status[i]=err};return}
+ defer func(){_ =tx.Rollback()}()
+ counted:=countedArchiveJournalSQL{archiveJournalSQL:tx}
+ for i,job:=range jobs{
+  if err:=job.ctx.Err();err!=nil{status[i]=err;continue}
+  status[i]=s.archiveWriteJournal(job.ctx,ctx,&counted,job.entry,job.data,job.entered,lockStart,locked)
+  x:=status[i]
+  if x!=nil&&!errors.Is(x,store.ErrJournalConflict)&&!errors.Is(x,store.ErrStaleSnapshot)&&!errors.Is(x,retrieval.ErrContractCircuitOpen){
+   err=x
+   break
+  }
+ }
+ if err==nil&&afterStage!=nil{err=afterStage()}
+ if err==nil{err=tx.Commit()}
+ if err!=nil{
+  for i:=range jobs{if status[i]==nil{status[i]=err}}
+  return status,0
+ }
+ return status,counted.rows
+}
+
+func testArchiveReadyJournal(t *testing.T){
+ ctx,cancel:=context.WithTimeout(context.Background(),10*time.Second)
+ defer cancel()
+ h,err:=openArchiveHTTP(ctx,t.TempDir(),true)
+ if err!=nil{t.Fatal(err)}
+ defer h.close()
+ arcHandlerCapture(t,ctx,h,1,false)
+ captured:=h.adapter.Snapshot(ctx)
+ at:=arcHandlerTurn(1).Turn.AvailableAt
+ arcHandlerCapture(t,ctx,h,2,false)
+ mk:=func(id string,cut time.Time)archiveJournalJob{
+  j:=model.BayesianJournalEntry{ID:id,TenantID:"a",AsOf:cut,Snapshot:captured}
+  data,err:=json.Marshal(j)
+  if err!=nil{t.Fatal(err)}
+  return archiveJournalJob{ctx:ctx,entry:j,data:data,entered:time.Now()}
+ }
+ apply:=func(jobs []archiveJournalJob,abort func()error)([4]error,uint64){
+  h.a.mu.Lock()
+  defer h.a.mu.Unlock()
+  now:=time.Now()
+  return h.adapter.archiveCommitReady(ctx,jobs,now,now,abort)
+ }
+ j:=mk("eligible",at)
+ same:=j
+ changed:=mk("eligible",at.Add(-time.Second))
+ stale:=mk("stale",arcHandlerTurn(2).Turn.AvailableAt)
+ abort:=errors.New("injected before commit")
+ status,n:=apply([]archiveJournalJob{j,same,changed,stale},func()error{return abort})
+ if n!=0||!errors.Is(status[0],abort)||!errors.Is(status[1],abort)||!errors.Is(status[2],store.ErrJournalConflict)||!errors.Is(status[3],store.ErrStaleSnapshot){t.Fatalf("batch rollback: %d %v",n,status)}
+ if _,err=h.adapter.GetBayesianJournal(ctx,"a",j.entry.ID);!errors.Is(err,store.ErrJournalNotFound){t.Fatalf("rollback leaked: %v",err)}
+ status,n=apply([]archiveJournalJob{j,same,changed,stale},nil)
+ if n!=1||status[0]!=nil||status[1]!=nil||!errors.Is(status[2],store.ErrJournalConflict)||!errors.Is(status[3],store.ErrStaleSnapshot){t.Fatalf("batch commit: %d %v",n,status)}
+ if _,err=h.adapter.GetBayesianJournal(ctx,"a",j.entry.ID);err!=nil{t.Fatal(err)}
+ b:=newArchiveReadyJournal(h.adapter)
+ extra:=mk("close-race",at)
+ var wg sync.WaitGroup
+ var result error
+ wg.Go(func(){result=b.offer(ctx,extra.entry,extra.data,extra.entered)})
+ b.close()
+ wg.Wait()
+ _,readErr:=h.adapter.GetBayesianJournal(ctx,"a",extra.entry.ID)
+ if result==nil&&readErr!=nil||errors.Is(result,retrieval.ErrContractCircuitOpen)&&!errors.Is(readErr,store.ErrJournalNotFound)||result!=nil&&!errors.Is(result,retrieval.ErrContractCircuitOpen){
+  t.Fatalf("close disposition: %v / %v",result,readErr)
+ }
+ if err=b.offer(ctx,extra.entry,extra.data,extra.entered);!errors.Is(err,retrieval.ErrContractCircuitOpen){t.Fatal("post-close admission")}
+}

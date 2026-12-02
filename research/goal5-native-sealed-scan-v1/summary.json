@@ -1,0 +1,1924 @@
+{
+  "pairs": [
+    {
+      "build": "ordinary",
+      "seed": 2903,
+      "arms": [
+        {
+          "width": 4,
+          "scan": false,
+          "startup": {
+            "scanRows": 0,
+            "enter": 13563,
+            "open": 12739,
+            "archive": 11809,
+            "verify": 6271,
+            "readyToAck": 6733
+          },
+          "captureTimely": 160,
+          "liveTimely": 400,
+          "historyTimely": 400,
+          "busy": 0,
+          "conflicts": 0,
+          "readyUS": 26306,
+          "ackUS": 33039,
+          "recallP99": 14568,
+          "captureP99": 26063,
+          "timelyAudits": 313,
+          "expired": 0,
+          "slotRefused": 2,
+          "history": {
+            "dispatch": {
+              "n": 400,
+              "median": 65,
+              "p99": 1025
+            },
+            "handler": {
+              "n": 400,
+              "median": 1268,
+              "p99": 10769
+            },
+            "pin": {
+              "n": 400,
+              "median": 7,
+              "p99": 5095
+            },
+            "nomination": {
+              "n": 400,
+              "median": 119,
+              "p99": 638
+            },
+            "journal": {
+              "n": 400,
+              "median": 210,
+              "p99": 5855
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 3796
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 133,
+              "p99": 5764
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 0
+            },
+            "lateBeforeDispatch": 0
+          },
+          "live": {
+            "dispatch": {
+              "n": 400,
+              "median": 58,
+              "p99": 753
+            },
+            "handler": {
+              "n": 400,
+              "median": 2385,
+              "p99": 17617
+            },
+            "pin": {
+              "n": 400,
+              "median": 8,
+              "p99": 5102
+            },
+            "nomination": {
+              "n": 400,
+              "median": 746,
+              "p99": 5378
+            },
+            "journal": {
+              "n": 400,
+              "median": 403,
+              "p99": 9552
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 4587
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 198,
+              "p99": 5895
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 6202
+            },
+            "lateBeforeDispatch": 0
+          },
+          "late": {
+            "dispatch": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "handler": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "pin": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "nomination": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journal": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalWait": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalInsert": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "staleWork": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "lateBeforeDispatch": 0
+          }
+        },
+        {
+          "width": 4,
+          "scan": true,
+          "startup": {
+            "scanRows": 96,
+            "enter": 13416,
+            "open": 12445,
+            "archive": 11502,
+            "verify": 6230,
+            "readyToAck": 6772
+          },
+          "captureTimely": 160,
+          "liveTimely": 400,
+          "historyTimely": 400,
+          "busy": 0,
+          "conflicts": 0,
+          "readyUS": 25824,
+          "ackUS": 32596,
+          "recallP99": 17460,
+          "captureP99": 32070,
+          "timelyAudits": 305,
+          "expired": 1,
+          "slotRefused": 1,
+          "history": {
+            "dispatch": {
+              "n": 400,
+              "median": 72,
+              "p99": 4096
+            },
+            "handler": {
+              "n": 400,
+              "median": 1450,
+              "p99": 16607
+            },
+            "pin": {
+              "n": 400,
+              "median": 8,
+              "p99": 8973
+            },
+            "nomination": {
+              "n": 400,
+              "median": 127,
+              "p99": 507
+            },
+            "journal": {
+              "n": 400,
+              "median": 290,
+              "p99": 8835
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 5557
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 157,
+              "p99": 5790
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 0
+            },
+            "lateBeforeDispatch": 0
+          },
+          "live": {
+            "dispatch": {
+              "n": 400,
+              "median": 56,
+              "p99": 3233
+            },
+            "handler": {
+              "n": 400,
+              "median": 3283,
+              "p99": 19100
+            },
+            "pin": {
+              "n": 400,
+              "median": 9,
+              "p99": 7141
+            },
+            "nomination": {
+              "n": 400,
+              "median": 777,
+              "p99": 6077
+            },
+            "journal": {
+              "n": 400,
+              "median": 788,
+              "p99": 9951
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 4663
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 216,
+              "p99": 5769
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 6284
+            },
+            "lateBeforeDispatch": 0
+          },
+          "late": {
+            "dispatch": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "handler": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "pin": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "nomination": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journal": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalWait": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalInsert": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "staleWork": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "lateBeforeDispatch": 0
+          }
+        }
+      ],
+      "gates": [
+        {
+          "scan": true,
+          "absolute": true,
+          "relative": false,
+          "pass": false
+        }
+      ]
+    },
+    {
+      "build": "ordinary",
+      "seed": 2917,
+      "arms": [
+        {
+          "width": 4,
+          "scan": false,
+          "startup": {
+            "scanRows": 0,
+            "enter": 14460,
+            "open": 13511,
+            "archive": 12450,
+            "verify": 6589,
+            "readyToAck": 7185
+          },
+          "captureTimely": 160,
+          "liveTimely": 400,
+          "historyTimely": 400,
+          "busy": 0,
+          "conflicts": 0,
+          "readyUS": 27959,
+          "ackUS": 35144,
+          "recallP99": 16677,
+          "captureP99": 30179,
+          "timelyAudits": 301,
+          "expired": 0,
+          "slotRefused": 3,
+          "history": {
+            "dispatch": {
+              "n": 400,
+              "median": 71,
+              "p99": 2126
+            },
+            "handler": {
+              "n": 400,
+              "median": 1299,
+              "p99": 13279
+            },
+            "pin": {
+              "n": 400,
+              "median": 8,
+              "p99": 4828
+            },
+            "nomination": {
+              "n": 400,
+              "median": 122,
+              "p99": 520
+            },
+            "journal": {
+              "n": 400,
+              "median": 212,
+              "p99": 5920
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 4903
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 135,
+              "p99": 5736
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 0
+            },
+            "lateBeforeDispatch": 0
+          },
+          "live": {
+            "dispatch": {
+              "n": 400,
+              "median": 73,
+              "p99": 2156
+            },
+            "handler": {
+              "n": 400,
+              "median": 2676,
+              "p99": 19282
+            },
+            "pin": {
+              "n": 400,
+              "median": 8,
+              "p99": 6001
+            },
+            "nomination": {
+              "n": 400,
+              "median": 746,
+              "p99": 5237
+            },
+            "journal": {
+              "n": 400,
+              "median": 448,
+              "p99": 13761
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 4896
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 194,
+              "p99": 5791
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 5968
+            },
+            "lateBeforeDispatch": 0
+          },
+          "late": {
+            "dispatch": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "handler": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "pin": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "nomination": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journal": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalWait": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalInsert": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "staleWork": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "lateBeforeDispatch": 0
+          }
+        },
+        {
+          "width": 4,
+          "scan": true,
+          "startup": {
+            "scanRows": 96,
+            "enter": 14718,
+            "open": 14069,
+            "archive": 13064,
+            "verify": 7504,
+            "readyToAck": 6948
+          },
+          "captureTimely": 160,
+          "liveTimely": 400,
+          "historyTimely": 400,
+          "busy": 0,
+          "conflicts": 0,
+          "readyUS": 28782,
+          "ackUS": 35730,
+          "recallP99": 15247,
+          "captureP99": 28365,
+          "timelyAudits": 307,
+          "expired": 0,
+          "slotRefused": 2,
+          "history": {
+            "dispatch": {
+              "n": 400,
+              "median": 26,
+              "p99": 3768
+            },
+            "handler": {
+              "n": 400,
+              "median": 857,
+              "p99": 12979
+            },
+            "pin": {
+              "n": 400,
+              "median": 7,
+              "p99": 7706
+            },
+            "nomination": {
+              "n": 400,
+              "median": 113,
+              "p99": 425
+            },
+            "journal": {
+              "n": 400,
+              "median": 224,
+              "p99": 5882
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 5282
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 139,
+              "p99": 5689
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 0
+            },
+            "lateBeforeDispatch": 0
+          },
+          "live": {
+            "dispatch": {
+              "n": 400,
+              "median": 18,
+              "p99": 2879
+            },
+            "handler": {
+              "n": 400,
+              "median": 2172,
+              "p99": 18929
+            },
+            "pin": {
+              "n": 400,
+              "median": 7,
+              "p99": 5190
+            },
+            "nomination": {
+              "n": 400,
+              "median": 700,
+              "p99": 5280
+            },
+            "journal": {
+              "n": 400,
+              "median": 457,
+              "p99": 12389
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 4750
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 190,
+              "p99": 7079
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 5756
+            },
+            "lateBeforeDispatch": 0
+          },
+          "late": {
+            "dispatch": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "handler": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "pin": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "nomination": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journal": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalWait": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalInsert": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "staleWork": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "lateBeforeDispatch": 0
+          }
+        }
+      ],
+      "gates": [
+        {
+          "scan": true,
+          "absolute": true,
+          "relative": true,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "build": "ordinary",
+      "seed": 2927,
+      "arms": [
+        {
+          "width": 4,
+          "scan": false,
+          "startup": {
+            "scanRows": 0,
+            "enter": 14170,
+            "open": 14216,
+            "archive": 13151,
+            "verify": 7136,
+            "readyToAck": 8249
+          },
+          "captureTimely": 160,
+          "liveTimely": 400,
+          "historyTimely": 400,
+          "busy": 0,
+          "conflicts": 0,
+          "readyUS": 28381,
+          "ackUS": 36630,
+          "recallP99": 17255,
+          "captureP99": 28520,
+          "timelyAudits": 313,
+          "expired": 0,
+          "slotRefused": 0,
+          "history": {
+            "dispatch": {
+              "n": 400,
+              "median": 61,
+              "p99": 2626
+            },
+            "handler": {
+              "n": 400,
+              "median": 1446,
+              "p99": 12593
+            },
+            "pin": {
+              "n": 400,
+              "median": 7,
+              "p99": 6322
+            },
+            "nomination": {
+              "n": 400,
+              "median": 124,
+              "p99": 553
+            },
+            "journal": {
+              "n": 400,
+              "median": 225,
+              "p99": 5894
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 270
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 145,
+              "p99": 5759
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 0
+            },
+            "lateBeforeDispatch": 0
+          },
+          "live": {
+            "dispatch": {
+              "n": 400,
+              "median": 45,
+              "p99": 2298
+            },
+            "handler": {
+              "n": 400,
+              "median": 2894,
+              "p99": 17577
+            },
+            "pin": {
+              "n": 400,
+              "median": 8,
+              "p99": 6497
+            },
+            "nomination": {
+              "n": 400,
+              "median": 762,
+              "p99": 5055
+            },
+            "journal": {
+              "n": 400,
+              "median": 447,
+              "p99": 9844
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 4724
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 218,
+              "p99": 5778
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 5853
+            },
+            "lateBeforeDispatch": 0
+          },
+          "late": {
+            "dispatch": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "handler": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "pin": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "nomination": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journal": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalWait": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalInsert": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "staleWork": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "lateBeforeDispatch": 0
+          }
+        },
+        {
+          "width": 4,
+          "scan": true,
+          "startup": {
+            "scanRows": 96,
+            "enter": 14331,
+            "open": 12849,
+            "archive": 11841,
+            "verify": 6355,
+            "readyToAck": 8792
+          },
+          "captureTimely": 160,
+          "liveTimely": 400,
+          "historyTimely": 400,
+          "busy": 0,
+          "conflicts": 0,
+          "readyUS": 27169,
+          "ackUS": 35961,
+          "recallP99": 16492,
+          "captureP99": 27094,
+          "timelyAudits": 306,
+          "expired": 0,
+          "slotRefused": 1,
+          "history": {
+            "dispatch": {
+              "n": 400,
+              "median": 80,
+              "p99": 3934
+            },
+            "handler": {
+              "n": 400,
+              "median": 1480,
+              "p99": 13645
+            },
+            "pin": {
+              "n": 400,
+              "median": 8,
+              "p99": 4989
+            },
+            "nomination": {
+              "n": 400,
+              "median": 129,
+              "p99": 580
+            },
+            "journal": {
+              "n": 400,
+              "median": 243,
+              "p99": 6684
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 3530
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 155,
+              "p99": 5825
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 0
+            },
+            "lateBeforeDispatch": 0
+          },
+          "live": {
+            "dispatch": {
+              "n": 400,
+              "median": 78,
+              "p99": 2046
+            },
+            "handler": {
+              "n": 400,
+              "median": 3240,
+              "p99": 16321
+            },
+            "pin": {
+              "n": 400,
+              "median": 9,
+              "p99": 4933
+            },
+            "nomination": {
+              "n": 400,
+              "median": 826,
+              "p99": 5280
+            },
+            "journal": {
+              "n": 400,
+              "median": 609,
+              "p99": 9898
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 4646
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 219,
+              "p99": 5677
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 5997
+            },
+            "lateBeforeDispatch": 0
+          },
+          "late": {
+            "dispatch": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "handler": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "pin": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "nomination": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journal": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalWait": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalInsert": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "staleWork": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "lateBeforeDispatch": 0
+          }
+        }
+      ],
+      "gates": [
+        {
+          "scan": true,
+          "absolute": true,
+          "relative": true,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "build": "race",
+      "seed": 2903,
+      "arms": [
+        {
+          "width": 4,
+          "scan": false,
+          "startup": {
+            "scanRows": 0,
+            "enter": 38256,
+            "open": 52815,
+            "archive": 50449,
+            "verify": 26996,
+            "readyToAck": 11682
+          },
+          "captureTimely": 160,
+          "liveTimely": 396,
+          "historyTimely": 400,
+          "busy": 0,
+          "conflicts": 3,
+          "readyUS": 91075,
+          "ackUS": 102757,
+          "recallP99": 87579,
+          "captureP99": 42099,
+          "timelyAudits": 166,
+          "expired": 3,
+          "slotRefused": 55,
+          "history": {
+            "dispatch": {
+              "n": 400,
+              "median": 14001,
+              "p99": 57020
+            },
+            "handler": {
+              "n": 400,
+              "median": 9351,
+              "p99": 29696
+            },
+            "pin": {
+              "n": 400,
+              "median": 41,
+              "p99": 11306
+            },
+            "nomination": {
+              "n": 400,
+              "median": 1405,
+              "p99": 3109
+            },
+            "journal": {
+              "n": 400,
+              "median": 1775,
+              "p99": 12921
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 5037
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 343,
+              "p99": 6073
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 0
+            },
+            "lateBeforeDispatch": 0
+          },
+          "live": {
+            "dispatch": {
+              "n": 397,
+              "median": 14118,
+              "p99": 54753
+            },
+            "handler": {
+              "n": 397,
+              "median": 22776,
+              "p99": 64547
+            },
+            "pin": {
+              "n": 397,
+              "median": 97,
+              "p99": 12080
+            },
+            "nomination": {
+              "n": 397,
+              "median": 7247,
+              "p99": 23163
+            },
+            "journal": {
+              "n": 397,
+              "median": 4103,
+              "p99": 26012
+            },
+            "journalWait": {
+              "n": 397,
+              "median": 0,
+              "p99": 8253
+            },
+            "journalInsert": {
+              "n": 397,
+              "median": 416,
+              "p99": 6105
+            },
+            "staleWork": {
+              "n": 397,
+              "median": 0,
+              "p99": 31451
+            },
+            "lateBeforeDispatch": 0
+          },
+          "late": {
+            "dispatch": {
+              "n": 1,
+              "median": 36621,
+              "p99": 36621
+            },
+            "handler": {
+              "n": 1,
+              "median": 64547,
+              "p99": 64547
+            },
+            "pin": {
+              "n": 1,
+              "median": 4550,
+              "p99": 4550
+            },
+            "nomination": {
+              "n": 1,
+              "median": 20720,
+              "p99": 20720
+            },
+            "journal": {
+              "n": 1,
+              "median": 21461,
+              "p99": 21461
+            },
+            "journalWait": {
+              "n": 1,
+              "median": 7803,
+              "p99": 7803
+            },
+            "journalInsert": {
+              "n": 1,
+              "median": 5467,
+              "p99": 5467
+            },
+            "staleWork": {
+              "n": 1,
+              "median": 35188,
+              "p99": 35188
+            },
+            "lateBeforeDispatch": 0
+          }
+        },
+        {
+          "width": 4,
+          "scan": true,
+          "startup": {
+            "scanRows": 96,
+            "enter": 38391,
+            "open": 50430,
+            "archive": 48050,
+            "verify": 25260,
+            "readyToAck": 10912
+          },
+          "captureTimely": 160,
+          "liveTimely": 397,
+          "historyTimely": 400,
+          "busy": 0,
+          "conflicts": 3,
+          "readyUS": 88818,
+          "ackUS": 99730,
+          "recallP99": 76851,
+          "captureP99": 58186,
+          "timelyAudits": 165,
+          "expired": 3,
+          "slotRefused": 43,
+          "history": {
+            "dispatch": {
+              "n": 400,
+              "median": 10889,
+              "p99": 47187
+            },
+            "handler": {
+              "n": 400,
+              "median": 8524,
+              "p99": 34556
+            },
+            "pin": {
+              "n": 400,
+              "median": 43,
+              "p99": 12129
+            },
+            "nomination": {
+              "n": 400,
+              "median": 1385,
+              "p99": 4767
+            },
+            "journal": {
+              "n": 400,
+              "median": 1610,
+              "p99": 14846
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 5458
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 344,
+              "p99": 8035
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 0
+            },
+            "lateBeforeDispatch": 0
+          },
+          "live": {
+            "dispatch": {
+              "n": 397,
+              "median": 12581,
+              "p99": 44044
+            },
+            "handler": {
+              "n": 397,
+              "median": 22430,
+              "p99": 60839
+            },
+            "pin": {
+              "n": 397,
+              "median": 82,
+              "p99": 12406
+            },
+            "nomination": {
+              "n": 397,
+              "median": 6914,
+              "p99": 27228
+            },
+            "journal": {
+              "n": 397,
+              "median": 4008,
+              "p99": 23881
+            },
+            "journalWait": {
+              "n": 397,
+              "median": 0,
+              "p99": 8239
+            },
+            "journalInsert": {
+              "n": 397,
+              "median": 422,
+              "p99": 5860
+            },
+            "staleWork": {
+              "n": 397,
+              "median": 0,
+              "p99": 29835
+            },
+            "lateBeforeDispatch": 0
+          },
+          "late": {
+            "dispatch": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "handler": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "pin": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "nomination": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journal": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalWait": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalInsert": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "staleWork": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "lateBeforeDispatch": 0
+          }
+        }
+      ],
+      "gates": [
+        {
+          "scan": true,
+          "absolute": false,
+          "relative": false,
+          "pass": false
+        }
+      ]
+    },
+    {
+      "build": "race",
+      "seed": 2917,
+      "arms": [
+        {
+          "width": 4,
+          "scan": false,
+          "startup": {
+            "scanRows": 0,
+            "enter": 38607,
+            "open": 52411,
+            "archive": 50060,
+            "verify": 26196,
+            "readyToAck": 9623
+          },
+          "captureTimely": 160,
+          "liveTimely": 397,
+          "historyTimely": 400,
+          "busy": 0,
+          "conflicts": 3,
+          "readyUS": 91034,
+          "ackUS": 100657,
+          "recallP99": 81545,
+          "captureP99": 57617,
+          "timelyAudits": 157,
+          "expired": 4,
+          "slotRefused": 65,
+          "history": {
+            "dispatch": {
+              "n": 400,
+              "median": 6478,
+              "p99": 51387
+            },
+            "handler": {
+              "n": 400,
+              "median": 9262,
+              "p99": 31035
+            },
+            "pin": {
+              "n": 400,
+              "median": 43,
+              "p99": 11712
+            },
+            "nomination": {
+              "n": 400,
+              "median": 1398,
+              "p99": 4058
+            },
+            "journal": {
+              "n": 400,
+              "median": 1780,
+              "p99": 12037
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 5634
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 346,
+              "p99": 5956
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 0
+            },
+            "lateBeforeDispatch": 0
+          },
+          "live": {
+            "dispatch": {
+              "n": 397,
+              "median": 7051,
+              "p99": 51589
+            },
+            "handler": {
+              "n": 397,
+              "median": 22049,
+              "p99": 58360
+            },
+            "pin": {
+              "n": 397,
+              "median": 76,
+              "p99": 10803
+            },
+            "nomination": {
+              "n": 397,
+              "median": 6909,
+              "p99": 24660
+            },
+            "journal": {
+              "n": 397,
+              "median": 4176,
+              "p99": 21436
+            },
+            "journalWait": {
+              "n": 397,
+              "median": 0,
+              "p99": 6070
+            },
+            "journalInsert": {
+              "n": 397,
+              "median": 423,
+              "p99": 5780
+            },
+            "staleWork": {
+              "n": 397,
+              "median": 0,
+              "p99": 32036
+            },
+            "lateBeforeDispatch": 0
+          },
+          "late": {
+            "dispatch": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "handler": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "pin": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "nomination": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journal": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalWait": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalInsert": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "staleWork": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "lateBeforeDispatch": 0
+          }
+        },
+        {
+          "width": 4,
+          "scan": true,
+          "startup": {
+            "scanRows": 96,
+            "enter": 38410,
+            "open": 51863,
+            "archive": 49527,
+            "verify": 25785,
+            "readyToAck": 12023
+          },
+          "captureTimely": 160,
+          "liveTimely": 399,
+          "historyTimely": 400,
+          "busy": 0,
+          "conflicts": 1,
+          "readyUS": 90273,
+          "ackUS": 102296,
+          "recallP99": 66421,
+          "captureP99": 42978,
+          "timelyAudits": 151,
+          "expired": 5,
+          "slotRefused": 69,
+          "history": {
+            "dispatch": {
+              "n": 400,
+              "median": 3102,
+              "p99": 38095
+            },
+            "handler": {
+              "n": 400,
+              "median": 8984,
+              "p99": 29354
+            },
+            "pin": {
+              "n": 400,
+              "median": 43,
+              "p99": 11349
+            },
+            "nomination": {
+              "n": 400,
+              "median": 1391,
+              "p99": 2805
+            },
+            "journal": {
+              "n": 400,
+              "median": 1777,
+              "p99": 12720
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 4811
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 344,
+              "p99": 5924
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 0
+            },
+            "lateBeforeDispatch": 0
+          },
+          "live": {
+            "dispatch": {
+              "n": 399,
+              "median": 3574,
+              "p99": 40814
+            },
+            "handler": {
+              "n": 399,
+              "median": 22486,
+              "p99": 54014
+            },
+            "pin": {
+              "n": 399,
+              "median": 84,
+              "p99": 10392
+            },
+            "nomination": {
+              "n": 399,
+              "median": 6695,
+              "p99": 20754
+            },
+            "journal": {
+              "n": 399,
+              "median": 4568,
+              "p99": 18572
+            },
+            "journalWait": {
+              "n": 399,
+              "median": 0,
+              "p99": 7101
+            },
+            "journalInsert": {
+              "n": 399,
+              "median": 424,
+              "p99": 6214
+            },
+            "staleWork": {
+              "n": 399,
+              "median": 0,
+              "p99": 28244
+            },
+            "lateBeforeDispatch": 0
+          },
+          "late": {
+            "dispatch": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "handler": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "pin": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "nomination": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journal": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalWait": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalInsert": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "staleWork": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "lateBeforeDispatch": 0
+          }
+        }
+      ],
+      "gates": [
+        {
+          "scan": true,
+          "absolute": false,
+          "relative": true,
+          "pass": false
+        }
+      ]
+    },
+    {
+      "build": "race",
+      "seed": 2927,
+      "arms": [
+        {
+          "width": 4,
+          "scan": false,
+          "startup": {
+            "scanRows": 0,
+            "enter": 38809,
+            "open": 52535,
+            "archive": 50198,
+            "verify": 26099,
+            "readyToAck": 10458
+          },
+          "captureTimely": 160,
+          "liveTimely": 394,
+          "historyTimely": 400,
+          "busy": 0,
+          "conflicts": 6,
+          "readyUS": 91340,
+          "ackUS": 101798,
+          "recallP99": 65120,
+          "captureP99": 46575,
+          "timelyAudits": 162,
+          "expired": 1,
+          "slotRefused": 43,
+          "history": {
+            "dispatch": {
+              "n": 400,
+              "median": 7574,
+              "p99": 43427
+            },
+            "handler": {
+              "n": 400,
+              "median": 8762,
+              "p99": 28122
+            },
+            "pin": {
+              "n": 400,
+              "median": 42,
+              "p99": 10509
+            },
+            "nomination": {
+              "n": 400,
+              "median": 1412,
+              "p99": 5414
+            },
+            "journal": {
+              "n": 400,
+              "median": 1643,
+              "p99": 11157
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 4350
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 348,
+              "p99": 5947
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 0
+            },
+            "lateBeforeDispatch": 0
+          },
+          "live": {
+            "dispatch": {
+              "n": 394,
+              "median": 6976,
+              "p99": 42033
+            },
+            "handler": {
+              "n": 394,
+              "median": 22497,
+              "p99": 55478
+            },
+            "pin": {
+              "n": 394,
+              "median": 100,
+              "p99": 10635
+            },
+            "nomination": {
+              "n": 394,
+              "median": 6962,
+              "p99": 23806
+            },
+            "journal": {
+              "n": 394,
+              "median": 4266,
+              "p99": 17255
+            },
+            "journalWait": {
+              "n": 394,
+              "median": 0,
+              "p99": 6895
+            },
+            "journalInsert": {
+              "n": 394,
+              "median": 417,
+              "p99": 6071
+            },
+            "staleWork": {
+              "n": 394,
+              "median": 0,
+              "p99": 27544
+            },
+            "lateBeforeDispatch": 0
+          },
+          "late": {
+            "dispatch": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "handler": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "pin": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "nomination": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journal": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalWait": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalInsert": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "staleWork": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "lateBeforeDispatch": 0
+          }
+        },
+        {
+          "width": 4,
+          "scan": true,
+          "startup": {
+            "scanRows": 96,
+            "enter": 38859,
+            "open": 51234,
+            "archive": 48909,
+            "verify": 25970,
+            "readyToAck": 9875
+          },
+          "captureTimely": 160,
+          "liveTimely": 396,
+          "historyTimely": 400,
+          "busy": 0,
+          "conflicts": 4,
+          "readyUS": 90102,
+          "ackUS": 99977,
+          "recallP99": 73624,
+          "captureP99": 42945,
+          "timelyAudits": 161,
+          "expired": 3,
+          "slotRefused": 71,
+          "history": {
+            "dispatch": {
+              "n": 400,
+              "median": 777,
+              "p99": 40579
+            },
+            "handler": {
+              "n": 400,
+              "median": 8235,
+              "p99": 25381
+            },
+            "pin": {
+              "n": 400,
+              "median": 41,
+              "p99": 12724
+            },
+            "nomination": {
+              "n": 400,
+              "median": 1384,
+              "p99": 3464
+            },
+            "journal": {
+              "n": 400,
+              "median": 1480,
+              "p99": 10622
+            },
+            "journalWait": {
+              "n": 400,
+              "median": 0,
+              "p99": 3505
+            },
+            "journalInsert": {
+              "n": 400,
+              "median": 354,
+              "p99": 6165
+            },
+            "staleWork": {
+              "n": 400,
+              "median": 0,
+              "p99": 0
+            },
+            "lateBeforeDispatch": 0
+          },
+          "live": {
+            "dispatch": {
+              "n": 396,
+              "median": 332,
+              "p99": 45040
+            },
+            "handler": {
+              "n": 396,
+              "median": 21621,
+              "p99": 56286
+            },
+            "pin": {
+              "n": 396,
+              "median": 73,
+              "p99": 11509
+            },
+            "nomination": {
+              "n": 396,
+              "median": 7131,
+              "p99": 22994
+            },
+            "journal": {
+              "n": 396,
+              "median": 3753,
+              "p99": 22166
+            },
+            "journalWait": {
+              "n": 396,
+              "median": 0,
+              "p99": 5578
+            },
+            "journalInsert": {
+              "n": 396,
+              "median": 424,
+              "p99": 6115
+            },
+            "staleWork": {
+              "n": 396,
+              "median": 0,
+              "p99": 29184
+            },
+            "lateBeforeDispatch": 0
+          },
+          "late": {
+            "dispatch": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "handler": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "pin": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "nomination": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journal": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalWait": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "journalInsert": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "staleWork": {
+              "n": 0,
+              "median": null,
+              "p99": null
+            },
+            "lateBeforeDispatch": 0
+          }
+        }
+      ],
+      "gates": [
+        {
+          "scan": true,
+          "absolute": false,
+          "relative": false,
+          "pass": false
+        }
+      ]
+    }
+  ]
+}
