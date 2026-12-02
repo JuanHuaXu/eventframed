@@ -1,0 +1,168 @@
+package libravdbstore
+
+import (
+ "context"
+ "encoding/json"
+ "errors"
+ "fmt"
+ "os"
+ "sync"
+ "testing"
+ "time"
+)
+
+type arcOffer struct{ n int; due time.Time }
+type arcReply struct{ US int64; Busy bool; Err error; Skipped int }
+type arcLoad struct{
+ Mode string
+ CaptureUS,RecallUS,AuditUS,CycleUS []int64
+ Cycles []arcCycle
+ BusyCapture,BusyRecall,AuditDemand,AcceptedAudits,Rows,Archives,PeakPaths int
+ SkippedPaths int
+ ReopenUS int64
+}
+type arcWorkerResult struct{ times []arcCycle; wall []int64; err error }
+
+func TestResearchRepeatedArchiveLoad(t *testing.T){
+ modes:=[]string{"serial","batch","both","both","batch","serial"}
+ if os.Getenv("EF_REPEAT_ARCHIVE_CUTOFF")=="1"{modes=[]string{"both","cutoff","cutoff","both"}}
+ for block,mode:=range modes{
+  t.Run(fmt.Sprintf("%s-%d",mode,block),func(t *testing.T){
+   ctx,cancel:=context.WithTimeout(context.Background(),18*time.Second)
+   defer cancel()
+   root:=t.TempDir()
+   a,err:=openArcLab(ctx,root,mode,true)
+   if err!=nil{t.Fatal(err)}
+   defer func(){if a!=nil{_ =a.close()}}()
+   for i:=1;i<=8;i++{if err=a.capture(ctx,i);err!=nil{t.Fatal(err)}}
+   if err=a.countPaths();err!=nil{t.Fatal(err)}
+   captureJobs,recallJobs:=make(chan arcOffer,8),make(chan arcOffer,16)
+   auditJobs:=make(chan arcOffer,2)
+   captures,recalls,audits:=make(chan arcReply,160),make(chan arcReply,400),make(chan arcReply,50)
+   start:=time.Now().Add(30*time.Millisecond)
+   stop:=make(chan struct{})
+   maintenance:=make(chan arcWorkerResult,1)
+   go func(){
+    var r arcWorkerResult
+    defer func(){maintenance<-r}()
+    time.Sleep(time.Until(start))
+    for{
+     begin:=time.Now()
+     cycle,ran,e:=a.maintain(ctx)
+     if e!=nil{r.err=e;return}
+     if ran{
+      r.times=append(r.times,cycle)
+      r.wall=append(r.wall,time.Since(begin).Microseconds())
+      continue
+     }
+     select{case <-ctx.Done():r.err=ctx.Err();return;case <-stop:return;case <-time.After(time.Millisecond):}
+    }
+   }()
+   go func(){
+    defer close(captureJobs)
+    for i:=0;i<160;i++{
+     due:=start.Add(time.Duration(i)*25*time.Millisecond)
+     time.Sleep(time.Until(due))
+     select{case captureJobs<-arcOffer{9+i,due}:default:captures<-arcReply{Busy:true}}
+    }
+   }()
+   go func(){
+    for x:=range captureJobs{
+     var r arcReply
+     for{
+      if time.Since(x.due)>=100*time.Millisecond{r.Busy=true;break}
+      err:=a.capture(ctx,x.n)
+      if !errors.Is(err,laneProbeFull){r.Err=err;break}
+      time.Sleep(time.Millisecond)
+     }
+     r.US=time.Since(x.due).Microseconds()
+     captures<-r
+    }
+   }()
+   accepted:=make(chan int,1)
+   go func(){
+    defer close(recallJobs)
+    defer close(auditJobs)
+    count:=0
+    for i:=0;i<400;i++{
+     due:=start.Add(time.Duration(i)*10*time.Millisecond)
+     time.Sleep(time.Until(due))
+     select{case recallJobs<-arcOffer{i,due}:default:recalls<-arcReply{Busy:true}}
+     if i%8==0{
+      select{case auditJobs<-arcOffer{i,due}:count++;default:}
+     }
+    }
+    accepted<-count
+   }()
+   var readers sync.WaitGroup
+   for range 3{
+    readers.Add(1)
+    go func(){
+     defer readers.Done()
+     for x:=range recallJobs{
+      v,e:=a.pin()
+      skipped:=0
+      if e==nil{
+       cutoff:=laneProbeCutoff
+       if x.n%4!=0{cutoff=laneProbeInput(8).Event.AvailableAt}
+       skipped,e=v.search(ctx,cutoff)
+       v.release()
+      }
+      recalls<-arcReply{US:time.Since(x.due).Microseconds(),Err:e,Skipped:skipped}
+     }
+    }()
+   }
+   go func(){
+    for x:=range auditJobs{
+     v,e:=a.pin()
+     if e==nil{
+      selected:=v.rows[x.n%len(v.rows)]
+      _,e=recycleExact(ctx,v.files[selected.file],selected.laneProbeRow,laneProbeCutoff)
+      v.release()
+     }
+     audits<-arcReply{US:time.Since(x.due).Microseconds(),Err:e}
+    }
+   }()
+   r:=arcLoad{Mode:mode,AuditDemand:50}
+   take:=func(ch <-chan arcReply,n int,times *[]int64,busy *int){
+    for range n{
+     x:=<-ch
+     r.SkippedPaths+=x.Skipped
+     if x.Err!=nil{t.Error(x.Err)}
+     if x.Busy{(*busy)++}else if x.Err==nil{*times=append(*times,x.US)}
+    }
+   }
+   take(captures,160,&r.CaptureUS,&r.BusyCapture)
+   take(recalls,400,&r.RecallUS,&r.BusyRecall)
+   readers.Wait()
+   r.AcceptedAudits=<-accepted
+   none:=0
+   take(audits,r.AcceptedAudits,&r.AuditUS,&none)
+   close(stop)
+   worker:=<-maintenance
+   if worker.err!=nil{t.Fatal(worker.err)}
+   r.Cycles,r.CycleUS=worker.times,worker.wall
+   r.Rows,r.Archives,r.PeakPaths=len(a.rows),a.nextArchive-arcArchiveBase,a.peakPaths
+   if len(r.Cycles)<2||r.Rows!=8+len(r.CaptureUS)||r.Archives!=len(r.Cycles){t.Fatal("repeated evidence or receipt accounting missing")}
+   before:=append([]arcRow(nil),a.rows...)
+   if err=a.close();err!=nil{t.Fatal(err)}
+   a=nil
+   begin:=time.Now()
+   a,err=openArcLab(ctx,root,mode,false)
+   r.ReopenUS=time.Since(begin).Microseconds()
+   if err!=nil{t.Fatal(err)}
+   if len(a.rows)!=len(before){t.Fatal("reopen lost rows")}
+   for i,row:=range a.rows{
+    orig:=before[i]
+    if row.ID!=orig.ID||row.Digest!=orig.Digest||row.Revision!=orig.Revision||row.file!=orig.file||!row.Ready{
+     t.Fatal("reopen changed receipt",row.ID)
+    }
+   }
+   // A duplicate through the public lab entry cannot consume a slot.
+   if err=a.capture(ctx,1);err!=nil||len(a.rows)!=len(before){t.Fatal("duplicate replay changed ledger",err)}
+   raw,err:=json.Marshal(r)
+   if err!=nil{t.Fatal(err)}
+   t.Log("REPEATED_ARCHIVE_LOAD",string(raw))
+  })
+ }
+}

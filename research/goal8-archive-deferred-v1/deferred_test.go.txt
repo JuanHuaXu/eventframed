@@ -1,0 +1,150 @@
+package libravdbstore
+
+import (
+ "context"
+ "errors"
+ "fmt"
+ "os"
+ "os/exec"
+ "strings"
+ "syscall"
+ "testing"
+ "time"
+)
+
+func archiveKill(stage string){
+ fmt.Println("DEFERRED_KILL",stage)
+ if err:=syscall.Kill(os.Getpid(),syscall.SIGKILL);err!=nil{panic(err)}
+ select{}
+}
+func deferredDrain(ctx context.Context,a *arcLab)error{
+ for len(a.deferred)>0{
+  if _,_,err:=a.maintain(ctx);err!=nil{return err}
+  if len(a.deferred)==0{return nil}
+  select{case <-ctx.Done():return ctx.Err();case <-time.After(time.Millisecond):}
+ }
+ return nil
+}
+func requireDeferredReceipts(t *testing.T,ctx context.Context,a *arcLab,n int){
+ t.Helper()
+ if len(a.rows)!=n{t.Fatalf("recovered receipts=%d expected=%d",len(a.rows),n)}
+ for i,row:=range a.rows{
+  if row.Revision!=i+1||row.ID!=laneProbeInput(i+1).Event.ID||!row.Ready{t.Fatal("unexpected durable row",row.ID,row.Revision)}
+  if err:=a.capture(ctx,i+1);err!=nil{t.Fatal("receipt did not replay",i+1,err)}
+ }
+ if len(a.rows)!=n{t.Fatal("replay changed receipt count")}
+ v,err:=a.pin()
+ if err!=nil{t.Fatal(err)}
+ defer v.release()
+ _,proof,err:=v.search(ctx,laneProbeCutoff)
+ if err!=nil{t.Fatal(err)}
+ if err=proof.verify();err!=nil{t.Fatal(err)}
+}
+func TestResearchArchiveDeferredRecovery(t *testing.T){
+ ctx,cancel:=context.WithTimeout(context.Background(),12*time.Second)
+ defer cancel()
+ if root:=os.Getenv("EF_DEFERRED_ROOT");root!=""{
+  phase:=os.Getenv("EF_DEFERRED_STAGE")
+  a,err:=openArcLab(ctx,root,"cutoffStaged",phase=="seed")
+  if err!=nil{t.Fatal(err)}
+  defer a.close()
+  if phase=="seed"{
+   for i:=1;i<=24;i++{if err=a.capture(ctx,i);err!=nil{t.Fatal(err)}}
+   a.cutAfterCommit=func(){archiveKill("seed")}
+   _,_,err=a.maintain(ctx)
+   t.Fatal("did not reach seed cut",err)
+  }
+  if len(a.deferred)!=1||len(a.rows)!=24{t.Fatal("expected staged second owner")}
+  ack:=phase=="verified-spare"
+  if ack{
+   if err=a.capture(ctx,25);err!=nil{t.Fatal(err)}
+   fmt.Println("DEFERRED_FRESH_ACK 25")
+   a.allowDeferred=true
+  }
+  a.recycleHook=func(stage string)error{
+   if phase==stage{archiveKill(stage)}
+   return nil
+  }
+  t.Fatal("did not reach second cut",deferredDrain(ctx,a))
+ }
+ runChild:=func(t *testing.T,root,stage string)string{
+  t.Helper()
+  exe,err:=os.Executable()
+  if err!=nil{t.Fatal(err)}
+  cmd:=exec.CommandContext(ctx,exe,"-test.run=^TestResearchArchiveDeferredRecovery$")
+  cmd.Env=append(os.Environ(),"EF_DEFERRED_ROOT="+root,"EF_DEFERRED_STAGE="+stage)
+  out,err:=cmd.CombinedOutput()
+  var dead *exec.ExitError
+  if !errors.As(err,&dead)||dead.Sys().(syscall.WaitStatus).Signal()!=syscall.SIGKILL||
+   !strings.Contains(string(out),"DEFERRED_KILL "+stage){
+   t.Fatalf("missing process-death witness %s: %v\n%s",stage,err,out)
+  }
+  return string(out)
+ }
+ for _,stage:=range []string{"removed","verified-spare","committed-spare"}{
+  t.Run(stage,func(t *testing.T){
+   root:=t.TempDir()
+   runChild(t,root,"seed")
+   out:=runChild(t,root,stage)
+   want:=24
+   if stage=="verified-spare"{
+    if !strings.Contains(out,"DEFERRED_FRESH_ACK 25"){t.Fatal("missing witnessed fresh ACK")}
+    want=25
+   }
+   a,err:=openArcLab(ctx,root,"cutoffStaged",false)
+   if err!=nil{t.Fatal(err)}
+   defer a.close()
+   if len(a.deferred)!=0{t.Fatal("remaining lone retirement was not finished on restart")}
+   requireDeferredReceipts(t,ctx,a,want)
+   if err=a.capture(ctx,want+1);err!=nil||len(a.rows)!=want+1{t.Fatal("fresh capture after second crash",err)}
+   requireDeferredReceipts(t,ctx,a,want+1)
+   t.Logf("DEFERRED_DOUBLE_CRASH %s recovered=%d next_ack=%d",stage,want,want+1)
+  })
+ }
+ t.Run("idle",func(t *testing.T){
+  root:=t.TempDir()
+  runChild(t,root,"seed")
+  a,err:=openArcLab(ctx,root,"cutoffStaged",false)
+  if err!=nil{t.Fatal(err)}
+  defer a.close()
+  if len(a.deferred)!=1||len(a.rows)!=24{t.Fatal("invalid staged state")}
+  var unlinked time.Time
+  a.recycleHook=func(stage string)error{
+   if stage=="removed"{unlinked=time.Now()}
+   return nil
+  }
+  if err=deferredDrain(ctx,a);err!=nil{t.Fatal(err)}
+  if unlinked.IsZero()||unlinked.Before(a.deferredAt)||a.deferredBy!="idle"||len(a.rows)!=24{
+   t.Fatal("idle retirement used an early or nonexistent trigger")
+  }
+  requireDeferredReceipts(t,ctx,a,24)
+  t.Logf("DEFERRED_IDLE grace_us=%d start_lag_us=%d work_us=%d",arcIdleGrace.Microseconds(),
+   unlinked.Sub(a.deferredAt).Microseconds(),a.deferredUS)
+ })
+ t.Run("failure",func(t *testing.T){
+  root:=t.TempDir()
+  runChild(t,root,"seed")
+  a,err:=openArcLab(ctx,root,"cutoffStaged",false)
+  if err!=nil{t.Fatal(err)}
+  defer func(){if a!=nil{_ =a.close()}}()
+  fault:=errors.New("synthetic spare open failure")
+  if len(a.deferred)!=1{t.Fatal("missing deferred retirement")}
+  id:=a.deferred[0]
+  a.recycleHook=func(stage string)error{if stage=="removed"{return fault};return nil}
+  if err=deferredDrain(ctx,a);!errors.Is(err,fault)||!a.failed{t.Fatal("injected cleanup failure not latched",err)}
+  var role string
+  if err=a.db.QueryRowContext(ctx,"SELECT status FROM files WHERE id=?",id).Scan(&role);err!=nil||role!="retiring"{
+   t.Fatal("failed cleanup published a spare",role,err)
+  }
+  if _,err=a.pin();!errors.Is(err,laneProbeUnavailable){t.Fatal("failure did not fence new view",err)}
+  if err=a.capture(ctx,25);!errors.Is(err,laneProbeUnavailable){t.Fatal("failure did not fence admission",err)}
+  if err=a.close();err!=nil{t.Fatal(err)}
+  a=nil
+  // Reopen only once the failed owner is fully closed.
+  restarted,err:=openArcLab(ctx,root,"cutoffStaged",false)
+  if err!=nil{t.Fatal(err)}
+  defer restarted.close()
+  requireDeferredReceipts(t,ctx,restarted,24)
+  t.Log("DEFERRED_FAILURE fail_closed=true retained=24")
+ })
+}

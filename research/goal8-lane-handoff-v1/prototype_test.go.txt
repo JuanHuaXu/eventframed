@@ -1,0 +1,249 @@
+package libravdbstore
+
+import (
+ "context"
+ "crypto/sha256"
+ "database/sql"
+ "encoding/json"
+ "errors"
+ "fmt"
+ "os"
+ "path/filepath"
+ "slices"
+ "sync"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/model"
+ "github.com/JuanHuaXu/eventframed/internal/store"
+ "github.com/JuanHuaXu/eventframed/internal/testutil"
+ libra "github.com/xDarkicex/libravdb/libravdb"
+ _ "modernc.org/sqlite"
+)
+
+const laneProbeWidth = 8
+var laneProbeFull = errors.New("lab durable lane cap reached")
+var laneProbeUnavailable = errors.New("lab lane owner requires recovery")
+
+// One owner, two precreated files and at most one transition. The old lane
+// remains readable and consumes physical capacity; this is not early credit.
+type laneProbe struct {
+ mu sync.RWMutex
+ db *sql.DB
+ lanes [2]*Store
+ policy string
+ unavailable bool
+ cut func(string)
+}
+type laneProbePayload struct {
+ Event model.Event
+ Vector []float32
+}
+type laneProbeRow struct {
+ ID string
+ Revision, Lane int
+ Payload []byte
+ Digest string
+ Ready bool
+}
+const laneProbeRowFields = "id,revision,lane,payload,digest,ready"
+
+func openLaneProbe(ctx context.Context,root,policy string,fresh bool)(p *laneProbe,retErr error){
+ if policy!="one8"&&policy!="one16"&&policy!="two8"{return nil,errors.New("unknown lane policy")}
+ manifest:=filepath.Join(root,"manifest.sqlite")
+ if !fresh{if _,err:=os.Stat(manifest);err!=nil{return nil,err}}
+ db,err:=sql.Open("sqlite",manifest)
+ if err!=nil{return nil,err}
+ p=&laneProbe{db:db,policy:policy}
+ opened:=p
+ defer func(){if retErr!=nil{retErr=errors.Join(retErr,opened.close())}}()
+ db.SetMaxOpenConns(1)
+ var journal string
+ if err=db.QueryRowContext(ctx,"PRAGMA journal_mode=WAL").Scan(&journal);err!=nil||journal!="wal"{
+  return nil,fmt.Errorf("manifest WAL: %s %v",journal,err)
+ }
+ if _,err=db.ExecContext(ctx,"PRAGMA synchronous=FULL");err!=nil{return nil,err}
+ if fresh{
+  _,err=db.ExecContext(ctx,`CREATE TABLE lane_state(singleton INTEGER PRIMARY KEY CHECK(singleton=1), policy TEXT NOT NULL, active INTEGER NOT NULL CHECK(active IN (0,1)));
+   CREATE TABLE receipts(id TEXT PRIMARY KEY, revision INTEGER UNIQUE NOT NULL, lane INTEGER NOT NULL CHECK(lane IN (0,1)), payload BLOB NOT NULL, digest TEXT NOT NULL, ready INTEGER NOT NULL CHECK(ready IN (0,1)));`)
+  if err!=nil{return nil,err}
+ }
+ count:=1
+ if policy=="two8"{count=2}
+ for i:=0;i<count;i++{
+  path:=filepath.Join(root,fmt.Sprintf("lane-%d.libravdb",i))
+  if !fresh{if _,err=os.Stat(path);err!=nil{return nil,err}}
+  p.lanes[i],err=Open(Config{Path:path,Dimension:8,EmbeddingModel:"lane-probe",Quantization:"none"})
+  if err!=nil{return nil,err}
+  if fresh{if _,err=p.lanes[i].collection(ctx,"a");err!=nil{return nil,err}}
+ }
+ if fresh{
+  if _,err=db.ExecContext(ctx,"INSERT INTO lane_state VALUES(1,?,0)",policy);err!=nil{return nil,err}
+ }
+ if err=p.recover(ctx);err!=nil{return nil,err}
+ return p,nil
+}
+func(p *laneProbe)close()error{
+ var out error
+ for _,lane:=range p.lanes{if lane!=nil{out=errors.Join(out,lane.Close())}}
+ return errors.Join(out,p.db.Close())
+}
+func(p *laneProbe)hook(label string){if p.cut!=nil{p.cut(label)}}
+func(p *laneProbe)active(ctx context.Context)(int,error){
+ var lane int
+ var policy string
+ err:=p.db.QueryRowContext(ctx,"SELECT policy,active FROM lane_state WHERE singleton=1").Scan(&policy,&lane)
+ if err==nil&&(policy!=p.policy||lane<0||lane>1||p.lanes[lane]==nil){
+  err=errors.New("manifest lane does not match the configured files")
+ }
+ return lane,err
+}
+func(p *laneProbe)cap()int{if p.policy=="one16"{return 2*laneProbeWidth};return laneProbeWidth}
+func laneProbeInput(n int)laneProbePayload{
+ id:=fmt.Sprintf("offer-%03d",n)
+ e:=testutil.Event(id,id,time.Unix(1700000000,int64(n)).UTC())
+ e.TenantID,e.EmbeddingModel="a","lane-probe"
+ vector:=[]float32{1,0,0,0,0,0,0,0}
+ vector[n%7+1]=float32(n%5)/10
+ return laneProbePayload{e,vector}
+}
+func laneProbeDigest(raw []byte)string{return fmt.Sprintf("%x",sha256.Sum256(raw))}
+func scanLaneProbe(s interface{Scan(...any)error})(r laneProbeRow,err error){
+ err=s.Scan(&r.ID,&r.Revision,&r.Lane,&r.Payload,&r.Digest,&r.Ready)
+ return
+}
+func(p *laneProbe)exact(ctx context.Context,r laneProbeRow,cutoff time.Time)(model.Event,error){
+ var wanted laneProbePayload
+ if r.Lane<0||r.Lane>1||p.lanes[r.Lane]==nil||len(r.Payload)>16384||r.Digest!=laneProbeDigest(r.Payload)||json.Unmarshal(r.Payload,&wanted)!=nil||
+  wanted.Event.ID!=r.ID||wanted.Event.TenantID!="a"||len(wanted.Vector)!=8{return model.Event{},errors.New("invalid durable intent")}
+ if wanted.Event.AvailableAt.After(cutoff){return model.Event{},store.ErrEventNotFound}
+ rows,err:=p.lanes[r.Lane].GetEventsWithVectors(ctx,"a",[]string{r.ID},cutoff)
+ if err!=nil{return model.Event{},err}
+ if len(rows)!=1||!slices.Equal(rows[0].Embedding,wanted.Vector){return model.Event{},errors.New("native payload/vector mismatch")}
+ row:=rows[0]
+ row.Embedding=nil
+ original,err:=json.Marshal(wanted.Event)
+ if err!=nil{return model.Event{},err}
+ actual,err:=json.Marshal(row)
+ if err!=nil||!slices.Equal(actual,original){return model.Event{},errors.New("native event differs from intent")}
+ return rows[0],nil
+}
+func mustAffect(result sql.Result,err error)error{
+ if err!=nil{return err}
+ n,err:=result.RowsAffected()
+ if err!=nil||n!=1{return fmt.Errorf("unexpected manifest row count: %d %v",n,err)}
+ return nil
+}
+func(p *laneProbe)recover(ctx context.Context)error{
+ active,err:=p.active(ctx)
+ if err!=nil{return err}
+ rows,err:=p.db.QueryContext(ctx,"SELECT "+laneProbeRowFields+" FROM receipts ORDER BY revision LIMIT 17")
+ if err!=nil{return err}
+ var receipts []laneProbeRow
+ for rows.Next(){
+  r,e:=scanLaneProbe(rows)
+  if e!=nil{_ =rows.Close();return e}
+  receipts=append(receipts,r)
+ }
+ if err=errors.Join(rows.Err(),rows.Close());err!=nil{return err}
+ if len(receipts)>16{return errors.New("manifest exceeds physical bound")}
+ counts:=[2]int{}
+ var pending *laneProbeRow
+ pendingExists:=false
+ for i,r:=range receipts{
+  if r.Revision!=i+1||r.Lane<0||r.Lane>active||p.lanes[r.Lane]==nil||
+   (p.policy=="two8"&&r.Lane!=(r.Revision-1)/laneProbeWidth)||(!r.Ready&&(i!=len(receipts)-1||r.Lane!=active)){
+   return errors.New("invalid frontier or receipt sequence")
+  }
+  _,err=p.exact(ctx,r,laneProbeCutoff)
+  if !r.Ready&&errors.Is(err,store.ErrEventNotFound){
+   // A failed decode is also reported as not found. Require native absence.
+   col,e:=p.lanes[r.Lane].collection(ctx,"a")
+   if e!=nil{return e}
+   if _,e=col.Get(ctx,r.ID);!errors.Is(e,libra.ErrRecordNotFound){return fmt.Errorf("ambiguous pending record: %v",e)}
+   pending=&r
+   continue
+  }
+  if err!=nil{return err}
+  counts[r.Lane]++
+  if !r.Ready{
+   pending,pendingExists=&r,true
+  }
+ }
+ if (active==1&&counts[0]!=laneProbeWidth)||counts[0]>p.cap()||counts[1]>laneProbeWidth{return errors.New("lane cap or frozen frontier invalid")}
+ for i,lane:=range p.lanes{
+  if lane==nil{continue}
+  col,err:=lane.collection(ctx,"a")
+  if err!=nil{return err}
+  native,err:=col.ListAll(ctx)
+  if err!=nil||len(native)!=counts[i]{return fmt.Errorf("native row count lane %d: %d != %d: %v",i,len(native),counts[i],err)}
+ }
+ // Do not publish even one pending row until the entire bounded frontier
+ // has passed validation.
+ if pending!=nil{
+  q:="DELETE FROM receipts WHERE id=? AND ready=0"
+  if pendingExists{q="UPDATE receipts SET ready=1 WHERE id=? AND ready=0"}
+  return mustAffect(p.db.ExecContext(ctx,q,pending.ID))
+ }
+ return nil
+}
+var laneProbeCutoff=time.Unix(1800000000,0).UTC()
+
+func(p *laneProbe)flip(ctx context.Context)error{
+ tx,err:=p.db.BeginTx(ctx,nil)
+ if err!=nil{return err}
+ defer tx.Rollback()
+ err=mustAffect(tx.ExecContext(ctx,`UPDATE lane_state SET active=1 WHERE singleton=1 AND active=0 AND policy='two8'
+  AND (SELECT count(*) FROM receipts WHERE lane=0 AND ready=1)=8
+  AND NOT EXISTS(SELECT 1 FROM receipts WHERE ready=0 OR lane=1)`))
+ if err!=nil{return err}
+ p.hook("flip-uncommitted")
+ return tx.Commit()
+}
+func(p *laneProbe)capture(ctx context.Context,input laneProbePayload)(rev int,dup bool,retErr error){
+ p.mu.Lock()
+ defer p.mu.Unlock()
+ if p.unavailable{return 0,false,laneProbeUnavailable}
+ raw,err:=json.Marshal(input)
+ if err!=nil{return 0,false,err}
+ if len(raw)>16384{return 0,false,errors.New("intent exceeds fixture byte limit")}
+ digest:=laneProbeDigest(raw)
+ id:=input.Event.ID
+ r,err:=scanLaneProbe(p.db.QueryRowContext(ctx,"SELECT "+laneProbeRowFields+" FROM receipts WHERE id=?",id))
+ if err==nil{
+  if !r.Ready{return 0,false,laneProbeUnavailable}
+  if r.Digest!=digest{return 0,false,store.ErrIdempotencyConflict}
+  return r.Revision,true,nil
+ }
+ if !errors.Is(err,sql.ErrNoRows){return 0,false,err}
+ lane,err:=p.active(ctx)
+ if err!=nil{return 0,false,err}
+ n:=0
+ if err=p.db.QueryRowContext(ctx,"SELECT count(*) FROM receipts WHERE lane=?",lane).Scan(&n);err!=nil{return 0,false,err}
+ if n>=p.cap(){
+  if p.policy!="two8"||lane!=0{return 0,false,laneProbeFull}
+  p.hook("before-flip")
+  if err=p.flip(ctx);err!=nil{p.unavailable=true;return 0,false,err}
+  p.hook("after-flip")
+  lane=1
+ }
+ // If an intent or native write returns ambiguously, admit nothing until
+ // reopen can prove which record exists, rather than retry in the old lane.
+ defer func(){if retErr!=nil{p.unavailable=true}}()
+ if err=p.db.QueryRowContext(ctx,"SELECT coalesce(max(revision),0)+1 FROM receipts").Scan(&rev);err!=nil{return 0,false,err}
+ if _,err=p.db.ExecContext(ctx,"INSERT INTO receipts VALUES(?,?,?,?,?,0)",id,rev,lane,raw,digest);err!=nil{return 0,false,err}
+ p.hook("after-intent")
+ put,err:=p.lanes[lane].Put(ctx,input.Event,input.Vector,digest)
+ if err!=nil||put.Duplicate{return 0,false,fmt.Errorf("new intent was not newly stored: %v",err)}
+ p.hook("after-native")
+ if err=mustAffect(p.db.ExecContext(ctx,"UPDATE receipts SET ready=1 WHERE id=? AND ready=0",id));err!=nil{return 0,false,err}
+ p.hook("after-receipt")
+ return rev,false,nil
+}
+func(p *laneProbe)recall(ctx context.Context,id string,cutoff time.Time)(model.Event,error){
+ p.mu.RLock()
+ defer p.mu.RUnlock()
+ r,err:=scanLaneProbe(p.db.QueryRowContext(ctx,"SELECT "+laneProbeRowFields+" FROM receipts WHERE id=? AND ready=1",id))
+ if errors.Is(err,sql.ErrNoRows){return model.Event{},store.ErrEventNotFound}
+ if err!=nil{return model.Event{},err}
+ return p.exact(ctx,r,cutoff)
+}

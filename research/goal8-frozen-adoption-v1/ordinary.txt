@@ -1,0 +1,19 @@
+=== RUN   TestResearchFrozenAdoptLifecycle
+    research_frozen_lifecycle_test.go:162: FROZEN_LIFECYCLE rows=32 rotations=3 adoptions=2 cap=true pinned=true successor_us=6940 paused_total_us=7871 second_adopt_us=537 reopen_us=10900
+--- PASS: TestResearchFrozenAdoptLifecycle (0.41s)
+=== RUN   TestResearchFrozenAdoptCrash
+=== RUN   TestResearchFrozenAdoptCrash/verified
+    research_frozen_lifecycle_test.go:232: FROZEN_CRASH verified archives_at_reopen=0 rows=17 reopen_us=11540
+=== RUN   TestResearchFrozenAdoptCrash/uncommitted
+    research_frozen_lifecycle_test.go:232: FROZEN_CRASH uncommitted archives_at_reopen=0 rows=17 reopen_us=15565
+=== RUN   TestResearchFrozenAdoptCrash/committed
+    research_frozen_lifecycle_test.go:232: FROZEN_CRASH committed archives_at_reopen=1 rows=17 reopen_us=13988
+--- PASS: TestResearchFrozenAdoptCrash (0.89s)
+    --- PASS: TestResearchFrozenAdoptCrash/verified (0.30s)
+    --- PASS: TestResearchFrozenAdoptCrash/uncommitted (0.30s)
+    --- PASS: TestResearchFrozenAdoptCrash/committed (0.30s)
+=== RUN   TestResearchFrozenAdoptBadProof
+    research_frozen_lifecycle_test.go:266: FROZEN_BAD_PROOF retained_frozen=true blocked_rotation=true
+--- PASS: TestResearchFrozenAdoptBadProof (0.29s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/store/libravdbstore	1.804s

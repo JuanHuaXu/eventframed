@@ -1,0 +1,240 @@
+package libravdbstore
+
+import (
+ "bytes"
+ "context"
+ "database/sql"
+ "encoding/json"
+ "errors"
+ "io"
+ "log/slog"
+ "net/http"
+ "os"
+ "path/filepath"
+ "sort"
+ "syscall"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/api"
+ "github.com/JuanHuaXu/eventframed/internal/embed"
+ "github.com/JuanHuaXu/eventframed/internal/model"
+ "github.com/JuanHuaXu/eventframed/internal/retrieval"
+ "github.com/JuanHuaXu/eventframed/internal/service"
+ "github.com/JuanHuaXu/eventframed/internal/store"
+)
+
+func archiveHandlerModel()string{return embed.BindRepresentation("feature-hash-v1:d8")}
+type handlerArchiveViewKey struct{}
+type handlerArchiveAckKey struct{}
+type handlerArchiveStore struct{
+ store.EventStore
+ a *arcLab
+}
+
+func(handlerArchiveStore) tenant(t string)error{
+ if t!="a"{return errors.New("tenant is outside this fixture")}
+ return nil
+}
+func(s handlerArchiveStore) snap(ctx context.Context,n int)model.Snapshot{
+ b:=s.EventStore.Snapshot(ctx)
+ b.RuntimeVersion+=uint64(n)
+ b.EvidenceEpoch+=uint64(n)
+ return b
+}
+func(s handlerArchiveStore) Snapshot(ctx context.Context)model.Snapshot{
+ if v,_:=ctx.Value(handlerArchiveViewKey{}).(*arcView);v!=nil{return s.snap(ctx,len(v.rows))}
+ s.a.mu.Lock();defer s.a.mu.Unlock()
+ return s.snap(ctx,len(s.a.rows))
+}
+func(s handlerArchiveStore) Stats(ctx context.Context)(store.Stats,error){
+ s.a.mu.Lock();defer s.a.mu.Unlock()
+ if s.a.failed{return store.Stats{},laneProbeUnavailable}
+ return store.Stats{Backend:"research-archive",Tenants:1,Events:len(s.a.rows)},nil
+}
+func(s handlerArchiveStore) Put(ctx context.Context,event model.Event,vec []float32,digest string)(store.PutResult,error){
+ if digest==""||event.EmbeddingModel!=archiveHandlerModel(){return store.PutResult{},errors.New("unbound archive capture")}
+ rev,dup,err:=s.a.handlerPut(ctx,laneProbePayload{Event:event,Vector:vec,RequestDigest:digest})
+ if errors.Is(err,laneProbeFull){return store.PutResult{},store.ErrLabCaptureCapacity}
+ if errors.Is(err,laneProbeUnavailable){return store.PutResult{},retrieval.ErrContractCircuitOpen}
+ if err!=nil{return store.PutResult{},err}
+ if flag,_:=ctx.Value(handlerArchiveAckKey{}).(*bool);flag!=nil&&!dup{*flag=true}
+ return store.PutResult{Duplicate:dup,Snapshot:s.snap(ctx,rev)},nil
+}
+func(s handlerArchiveStore) view(ctx context.Context)(*arcView,func(),error){
+ if v,_:=ctx.Value(handlerArchiveViewKey{}).(*arcView);v!=nil{return v,func(){},nil}
+ v,err:=s.a.pin()
+ if err!=nil{return nil,nil,retrieval.ErrContractCircuitOpen}
+ return v,v.release,nil
+}
+func(s handlerArchiveStore) Search(ctx context.Context,tenant string,vec []float32,cutoff time.Time,limit int)([]store.SearchResult,error){
+ if err:=s.tenant(tenant);err!=nil{return nil,err}
+ v,release,err:=s.view(ctx)
+ if err!=nil{return nil,err}
+ defer release()
+ route:=map[string]int{}
+ files:=map[int]bool{}
+ for _,r:=range v.rows{
+  if !r.available.After(cutoff){route[r.ID]=r.file;files[r.file]=true}
+ }
+ var result []store.SearchResult
+ seen:=map[string]bool{}
+ for id:=range files{
+  hits,err:=v.files[id].Search(ctx,tenant,vec,cutoff,16)
+  if err!=nil{return nil,err}
+  for _,x:=range hits{
+   if x.Event.AvailableAt.After(cutoff){return nil,errors.New("archive returned future event")}
+   file,ok:=route[x.Event.ID]
+   if !ok{continue}
+   if x.Event.TenantID!=tenant||file!=id||seen[x.Event.ID]{return nil,errors.New("unproved archive search route")}
+   seen[x.Event.ID]=true
+   result=append(result,x)
+  }
+ }
+ if len(seen)!=len(route){return nil,errors.New("incomplete bounded archive nomination")}
+ sort.Slice(result,func(i,j int)bool{
+  if result[i].Similarity==result[j].Similarity{return result[i].Event.ID<result[j].Event.ID}
+  return result[i].Similarity>result[j].Similarity
+ })
+ if len(result)>limit{result=result[:limit]}
+ return result,nil
+}
+func(s handlerArchiveStore) GetEventsWithVectors(ctx context.Context,tenant string,ids []string,cutoff time.Time)([]model.Event,error){
+ if err:=s.tenant(tenant);err!=nil{return nil,err}
+ v,release,err:=s.view(ctx)
+ if err!=nil{return nil,err}
+ defer release()
+ byID:=map[string]arcRow{}
+ for _,r:=range v.rows{byID[r.ID]=r}
+ out:=make([]model.Event,0,len(ids))
+ for _,id:=range ids{
+  r,ok:=byID[id]
+  if !ok{return nil,store.ErrEventNotFound}
+  event,err:=recycleExact(ctx,v.files[r.file],r.laneProbeRow,cutoff)
+  if err!=nil{return nil,err}
+  out=append(out,event)
+ }
+ return out,nil
+}
+func(s handlerArchiveStore) GetEvents(ctx context.Context,t string,ids []string,at time.Time)([]model.Event,error){
+ rows,err:=s.GetEventsWithVectors(ctx,t,ids,at)
+ for i:=range rows{rows[i].Embedding=nil}
+ return rows,err
+}
+func(s handlerArchiveStore) PutBayesianJournal(ctx context.Context,j model.BayesianJournalEntry)error{
+ if err:=s.tenant(j.TenantID);err!=nil{return err}
+ data,err:=json.Marshal(j)
+ if err!=nil||len(data)>262144{return errors.New("bounded journal payload rejected")}
+ s.a.mu.Lock();defer s.a.mu.Unlock()
+ var old []byte
+ err=s.a.db.QueryRowContext(ctx,"SELECT payload FROM handler_journal WHERE id=?",j.ID).Scan(&old)
+ if err==nil{
+  if !bytes.Equal(old,data){return store.ErrJournalConflict}
+  return nil
+ }
+ if !errors.Is(err,sql.ErrNoRows){return err}
+ base:=s.EventStore.Snapshot(ctx)
+ motion:=make(map[uint64]time.Time,len(s.a.rows))
+ for _,r:=range s.a.rows{motion[base.RuntimeVersion+uint64(r.Revision)]=r.available}
+ if !store.JournalSnapshotCompatible(j.Snapshot,s.snap(ctx,len(s.a.rows)),j.AsOf,motion){return store.ErrStaleSnapshot}
+ var n int
+ if err=s.a.db.QueryRowContext(ctx,"SELECT count(*) FROM handler_journal").Scan(&n);err!=nil{return err}
+ if n==2048{return retrieval.ErrContractCircuitOpen}
+ _,err=s.a.db.ExecContext(ctx,"INSERT INTO handler_journal VALUES(?,?)",j.ID,data)
+ return err
+}
+func(s handlerArchiveStore) GetBayesianJournal(ctx context.Context,tenant,id string)(j model.BayesianJournalEntry,err error){
+ if err=s.tenant(tenant);err!=nil{return}
+ var raw []byte
+ err=s.a.db.QueryRowContext(ctx,"SELECT payload FROM handler_journal WHERE id=?",id).Scan(&raw)
+ if errors.Is(err,sql.ErrNoRows){err=store.ErrJournalNotFound}
+ if err==nil{err=json.Unmarshal(raw,&j)}
+ return
+}
+
+var errArchiveOwned=errors.New("isolated archive owner lock already held")
+type archiveHTTP struct{
+ a *arcLab
+ runtime *service.Service
+ adapter handlerArchiveStore
+ handler http.Handler
+ lock *os.File
+ stop context.CancelFunc
+ done chan struct{}
+ failures chan error
+}
+func openArchiveHTTP(ctx context.Context,root string,fresh bool)(h *archiveHTTP,retErr error){
+ lock,err:=os.OpenFile(filepath.Join(root,"handler.lock"),os.O_CREATE|os.O_RDWR,0600)
+ if err!=nil{return nil,err}
+ if err=syscall.Flock(int(lock.Fd()),syscall.LOCK_EX|syscall.LOCK_NB);err!=nil{_ =lock.Close();return nil,errArchiveOwned}
+ h=&archiveHTTP{lock:lock,failures:make(chan error,1)}
+ owned:=h
+ defer func(){if retErr!=nil{retErr=errors.Join(retErr,owned.close())}}()
+ h.a,err=openArcLab(ctx,root,"cutoffStaged",fresh)
+ if err!=nil{return nil,err}
+ if fresh{
+  if _,err=h.a.db.ExecContext(ctx,"CREATE TABLE handler_journal(id TEXT PRIMARY KEY,payload BLOB NOT NULL)");err!=nil{return nil,err}
+ }
+ metaPath:=filepath.Join(root,"handler-meta.libravdb")
+ if !fresh{if _,err=os.Stat(metaPath);err!=nil{return nil,err}}
+ meta,err:=Open(Config{Path:metaPath,Dimension:8,EmbeddingModel:archiveHandlerModel(),Quantization:"none"})
+ if err!=nil{return nil,err}
+ h.adapter=handlerArchiveStore{EventStore:meta,a:h.a}
+ enc,err:=embed.NewHashEmbedder(8)
+ if err!=nil{_ =meta.Close();return nil,err}
+ cfg:=service.Config{DefaultRecallK:8,DefaultPackK:8,DefaultTokenBudget:2000,ResidualMode:service.ResidualModeDisabled,
+  BackgroundFuzz:service.BackgroundFuzzPolicy{Enabled:true,AnswerCertaintyThreshold:1,QueueCapacity:4,
+   WorkerInterval:time.Millisecond,JobTimeout:time.Second,MaxEvents:4,MaxPerturbations:2,MinTrials:1}}
+ h.runtime,err=service.New(h.adapter,enc,cfg)
+ if err!=nil{_ =meta.Close();return nil,err}
+ server:=api.NewServer(h.runtime,slog.New(slog.NewTextHandler(io.Discard,nil)))
+ server.SetLabRecall(func(ctx context.Context,q model.RecallRequest)(model.ContextPacket,error){
+  for range 3{
+   v,err:=h.a.pin()
+   if err!=nil{return model.ContextPacket{},retrieval.ErrContractCircuitOpen}
+   packet,err:=h.runtime.Recall(context.WithValue(ctx,handlerArchiveViewKey{},v),q)
+   v.release()
+   if !errors.Is(err,store.ErrStaleSnapshot)||ctx.Err()!=nil{return packet,err}
+  }
+  return model.ContextPacket{},store.ErrStaleSnapshot
+ })
+ inner:=server.Handler()
+ h.handler=http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
+  switch r.Method+" "+r.URL.Path{
+  case "POST /v1/turns:capture":
+   fresh:=false
+   status:=&archiveStatusWriter{ResponseWriter:w}
+   inner.ServeHTTP(status,r.WithContext(context.WithValue(r.Context(),handlerArchiveAckKey{},&fresh)))
+   if fresh&&status.code==200{h.a.mu.Lock();h.a.allowDeferred=true;h.a.mu.Unlock()}
+  case "POST /v1/context:recall","GET /v1/health","GET /v1/invariants:fuzz-queue":
+   inner.ServeHTTP(w,r)
+  default:http.NotFound(w,r)
+  }
+ })
+ if len(h.a.deferred)>0{h.a.deferredAt=time.Now().Add(arcIdleGrace)}
+ return h,nil
+}
+type archiveStatusWriter struct{ http.ResponseWriter; code int }
+func(w *archiveStatusWriter) WriteHeader(code int){w.code=code;w.ResponseWriter.WriteHeader(code)}
+func(h *archiveHTTP) start(ctx context.Context){
+ work,cancel:=context.WithCancel(ctx)
+ h.stop,h.done=cancel,make(chan struct{})
+ go func(){
+  defer close(h.done)
+  for work.Err()==nil{
+   if _,ran,err:=h.a.maintain(work);err!=nil{
+    if work.Err()!=nil{break}
+    h.a.mu.Lock();h.a.failed=true;h.a.mu.Unlock()
+    h.failures<-err
+    break
+   }else if ran{continue}
+   select{case <-work.Done():return;case <-time.After(time.Millisecond):}
+  }
+ }()
+}
+func(h *archiveHTTP) close()error{
+ if h.stop!=nil{h.stop();<-h.done;h.stop=nil}
+ var err error
+ if h.runtime!=nil{err=h.runtime.Close()}
+ if h.a!=nil{err=errors.Join(err,h.a.close())}
+ return errors.Join(err,h.lock.Close())
+}

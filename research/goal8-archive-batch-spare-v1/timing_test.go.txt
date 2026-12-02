@@ -1,0 +1,111 @@
+package libravdbstore
+
+import (
+ "context"
+ "encoding/json"
+ "errors"
+ "fmt"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/store"
+)
+
+type archiveBatchReport struct{
+ Mode string
+ PrepUS,MergeUS,RecycleUS int64
+ Adopted bool
+ CaptureUS,LookupUS []int64
+}
+type archiveTiming struct{ us int64; err error }
+
+func TestResearchArchiveBatchTiming(t *testing.T){
+ for i,mode:=range []string{"serial","batch","prepared","both","both","prepared","batch","serial"}{
+  t.Run(fmt.Sprintf("%s-%d",mode,i),func(t *testing.T){
+   ctx,cancel:=context.WithTimeout(context.Background(),12*time.Second)
+   defer cancel()
+   p,err:=newArchiveRecycle(ctx,t.TempDir(),true)
+   if err!=nil{t.Fatal(err)}
+   defer p.close()
+   p.useBatch=mode=="batch"||mode=="both"
+   p.usePrepared=mode=="prepared"||mode=="both"
+   r:=archiveBatchReport{Mode:mode}
+   if p.usePrepared{
+    prep:=time.Now()
+    if err=p.prepareSpare(ctx);err!=nil{t.Fatal(err)}
+    r.PrepUS=time.Since(prep).Microseconds()
+   }
+   active,err:=p.open(4,false)
+   if err!=nil{t.Fatal(err)}
+   defer active.Close()
+   if _,err=active.collection(ctx,"a");err!=nil{t.Fatal(err)}
+   start:=time.Now().Add(25*time.Millisecond)
+   caps,reads:=make(chan archiveTiming,16),make(chan archiveTiming,40)
+   go func(){
+    for i:=0;i<16;i++{
+     due:=start.Add(time.Duration(i)*25*time.Millisecond)
+     time.Sleep(time.Until(due))
+     x:=laneProbeInput(1000+i)
+     put,e:=active.Put(ctx,x.Event,x.Vector,x.Event.ID)
+     if put.Duplicate{e=errors.New("unexpected duplicate active write")}
+     caps<-archiveTiming{time.Since(due).Microseconds(),e}
+    }
+   }()
+   go func(){
+    for i:=0;i<40;i++{
+     due:=start.Add(time.Duration(i)*10*time.Millisecond)
+     time.Sleep(time.Until(due))
+     x:=laneProbeInput(i%16+1).Event
+     view,e:=p.pin(ctx)
+     if e==nil{
+      cutoff:=x.AvailableAt
+      if i%5==0{cutoff=cutoff.Add(-time.Nanosecond)}
+      row,readErr:=view.read(ctx,x.ID,cutoff)
+      view.release()
+      switch{
+      case i%5==0&&!errors.Is(readErr,store.ErrEventNotFound):
+       e=fmt.Errorf("cutoff leaked or failed: %v",readErr)
+      case i%5!=0&&(readErr!=nil||row.ID!=x.ID):
+       e=fmt.Errorf("bad archive lookup: %v",readErr)
+      }
+     }
+     reads<-archiveTiming{time.Since(due).Microseconds(),e}
+    }
+   }()
+   time.Sleep(time.Until(start.Add(75*time.Millisecond)))
+   begin:=time.Now()
+   maintenanceErr:=p.merge(ctx)
+   r.MergeUS=time.Since(begin).Microseconds()
+   begin=time.Now()
+   if maintenanceErr==nil{
+    for{
+     maintenanceErr=p.recycle(ctx)
+     if !errors.Is(maintenanceErr,errRecyclePinned)||ctx.Err()!=nil{break}
+     time.Sleep(100*time.Microsecond)
+    }
+   }
+   r.RecycleUS=time.Since(begin).Microseconds()
+   for range 16{
+    x:=<-caps
+    if x.err!=nil{t.Error(x.err)}
+    r.CaptureUS=append(r.CaptureUS,x.us)
+   }
+   for range 40{
+    x:=<-reads
+    if x.err!=nil{t.Error(x.err)}
+    r.LookupUS=append(r.LookupUS,x.us)
+   }
+   if maintenanceErr!=nil{t.Fatal(maintenanceErr)}
+   r.Adopted=p.preparedUsed
+   if r.Adopted!=p.usePrepared{t.Fatal("expected prepared spare path to be exercised")}
+   if dup,err:=p.writeNext(ctx);err!=nil||dup{t.Fatal("new write did not reach recycled path",err)}
+   v,err:=p.pin(ctx)
+   if err!=nil{t.Fatal(err)}
+   defer v.release()
+   recycleHistory(t,ctx,v,17)
+   encoded,err:=json.Marshal(r)
+   if err!=nil{t.Fatal(err)}
+   t.Log("ARCHIVE_BATCH_TIMING",string(encoded))
+  })
+ }
+}

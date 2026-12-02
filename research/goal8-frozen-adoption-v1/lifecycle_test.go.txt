@@ -1,0 +1,171 @@
+package libravdbstore
+
+import (
+ "context"
+ "errors"
+ "fmt"
+ "os"
+ "os/exec"
+ "strings"
+ "syscall"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/store"
+)
+
+func frozenWrite(ctx context.Context,p *frozenLab,n int,dup bool)error{
+ rev,d,err:=p.capture(ctx,laneProbeInput(n))
+ if err!=nil||rev!=n||d!=dup{return fmt.Errorf("receipt %d: revision=%d duplicate=%v error=%v",n,rev,d,err)}
+ return nil
+}
+func freezeSeed(t *testing.T,ctx context.Context,p *frozenLab,n int){
+ t.Helper()
+ for i:=1;i<=n;i++{if err:=frozenWrite(ctx,p,i,false);err!=nil{t.Fatal(err)}}
+}
+func frozenHistory(t *testing.T,ctx context.Context,p *frozenLab,n int){
+ t.Helper()
+ view,err:=p.pin(ctx)
+ if err!=nil{t.Fatal(err)}
+ defer view.release()
+ for i:=1;i<=n;i++{
+  event:=laneProbeInput(i).Event
+  found,err:=view.read(ctx,event.ID,event.AvailableAt)
+  if err!=nil||found.ID!=event.ID{t.Fatalf("read %s: %v",event.ID,err)}
+  if _,err=view.read(ctx,event.ID,event.AvailableAt.Add(-time.Nanosecond));!errors.Is(err,store.ErrEventNotFound){
+   t.Fatalf("cutoff escaped for %s: %v",event.ID,err)
+  }
+  if err=frozenWrite(ctx,p,i,true);err!=nil{t.Fatal(err)}
+ }
+}
+func TestResearchFrozenAdoptLifecycle(t *testing.T){
+ ctx,cancel:=context.WithTimeout(context.Background(),8*time.Second)
+ defer cancel()
+ root:=t.TempDir()
+ p,err:=openFrozenLab(ctx,root,true)
+ if err!=nil{t.Fatal(err)}
+ defer p.close()
+ freezeSeed(t,ctx,p,9)
+ old,err:=p.pin(ctx)
+ if err!=nil{t.Fatal(err)}
+ defer old.release()
+ parked,resume:=make(chan struct{}),make(chan struct{})
+ p.cut=func(s string){
+  if s=="verified"{
+   close(parked)
+   select{case <-resume:case <-ctx.Done():}
+  }
+ }
+ done:=make(chan error,1)
+ start:=time.Now()
+ go func(){done<-p.adopt(ctx)}()
+ select{case <-parked:case <-ctx.Done():t.Fatal("verification did not reach its pause",ctx.Err())}
+ // A successor write must finish while archive commit is impossible.
+ writeDone:=make(chan error,1)
+ writeStart:=time.Now()
+ go func(){writeDone<-frozenWrite(ctx,p,10,false)}()
+ select{
+ case err=<-writeDone:
+  if err!=nil{close(resume);t.Fatal(err)}
+ case <-ctx.Done():
+  close(resume)
+  t.Fatal("successor capture waited for archive commit",ctx.Err())
+ }
+ writeUS:=time.Since(writeStart).Microseconds()
+ if _,err=old.read(ctx,laneProbeInput(1).Event.ID,laneProbeCutoff);err!=nil{close(resume);t.Fatal(err)}
+ if _,err=old.read(ctx,laneProbeInput(10).Event.ID,laneProbeCutoff);!errors.Is(err,store.ErrEventNotFound){close(resume);t.Fatal("pinned frontier changed",err)}
+ close(resume)
+ if err=<-done;err!=nil{t.Fatal(err)}
+ handoffUS:=time.Since(start).Microseconds()
+ p.cut=nil
+ if err=p.close();!errors.Is(err,frozenPinned){t.Fatal("closed live pinned view",err)}
+ if _,err=old.read(ctx,laneProbeInput(1).Event.ID,laneProbeCutoff);err!=nil{t.Fatal("archive invalidated old view",err)}
+ for i:=11;i<=17;i++{if err=frozenWrite(ctx,p,i,false);err!=nil{t.Fatal(err)}}
+ adoptStart:=time.Now()
+ if err=p.adopt(ctx);err!=nil{t.Fatal(err)}
+ secondUS:=time.Since(adoptStart).Microseconds()
+ for i:=18;i<=32;i++{if err=frozenWrite(ctx,p,i,false);err!=nil{t.Fatal(err)}}
+ if err=p.adopt(ctx);!errors.Is(err,frozenArchiveFull){t.Fatal("archive cap did not bind",err)}
+ if _,_,err=p.capture(ctx,laneProbeInput(33));!errors.Is(err,laneProbeFull){t.Fatal("outstanding cap did not bind",err)}
+ old.release()
+ if _,err=old.read(ctx,laneProbeInput(1).Event.ID,laneProbeCutoff);!errors.Is(err,laneProbeUnavailable){t.Fatal("released view still usable",err)}
+ frozenHistory(t,ctx,p,32)
+ if err=p.close();err!=nil{t.Fatal(err)}
+ openStart:=time.Now()
+ reopened,err:=openFrozenLab(ctx,root,false)
+ openUS:=time.Since(openStart).Microseconds()
+ if err!=nil{t.Fatal(err)}
+ defer reopened.close()
+ frozenHistory(t,ctx,reopened,32)
+ state,err:=reopened.state(ctx)
+ if err!=nil||state!=(frozenState{active:3,frozen:2,spare:-1,archives:2}){t.Fatal("wrong recovered lifecycle",state,err)}
+ t.Logf("FROZEN_LIFECYCLE rows=32 rotations=3 adoptions=2 cap=true pinned=true successor_us=%d paused_total_us=%d second_adopt_us=%d reopen_us=%d",writeUS,handoffUS,secondUS,openUS)
+}
+func TestResearchFrozenAdoptCrash(t *testing.T){
+ root,stage:=os.Getenv("EF_FROZEN_ROOT"),os.Getenv("EF_FROZEN_STAGE")
+ if root!=""{
+  ctx:=context.Background()
+  p,err:=openFrozenLab(ctx,root,true)
+  if err!=nil{t.Fatal(err)}
+  defer p.close()
+  freezeSeed(t,ctx,p,9)
+  p.cut=func(label string){
+   if label!=stage{return}
+   fmt.Println("FROZEN_ARMED",label)
+   if err:=syscall.Kill(os.Getpid(),syscall.SIGKILL);err!=nil{panic(err)}
+   select{}
+  }
+  if err=p.adopt(ctx);err!=nil{t.Fatal(err)}
+  t.Fatal("armed stage never reached")
+ }
+ for _,cut:=range []string{"verified","uncommitted","committed"}{
+  t.Run(cut,func(t *testing.T){
+   ctx,cancel:=context.WithTimeout(context.Background(),8*time.Second)
+   defer cancel()
+   root:=t.TempDir()
+   binary,err:=os.Executable()
+   if err!=nil{t.Fatal(err)}
+   c:=exec.CommandContext(ctx,binary,"-test.run=^TestResearchFrozenAdoptCrash$")
+   c.Env=append(os.Environ(),"EF_FROZEN_ROOT="+root,"EF_FROZEN_STAGE="+cut)
+   out,err:=c.CombinedOutput()
+   var death *exec.ExitError
+   if !errors.As(err,&death)||death.Sys().(syscall.WaitStatus).Signal()!=syscall.SIGKILL||!strings.Contains(string(out),"FROZEN_ARMED "+cut){
+    t.Fatalf("missing SIGKILL witness: %v %s",err,out)
+   }
+   start:=time.Now()
+   p,err:=openFrozenLab(ctx,root,false)
+   openUS:=time.Since(start).Microseconds()
+   if err!=nil{t.Fatal(err)}
+   defer p.close()
+   state,err:=p.state(ctx)
+   want:=frozenState{active:1,frozen:0,spare:-1}
+   if cut=="committed"{want=frozenState{active:1,frozen:-1,spare:2,archives:1}}
+   if err!=nil||state!=want{t.Fatal("wrong recovery side",state,err)}
+   frozenHistory(t,ctx,p,9)
+   if cut!="committed"{if err=p.adopt(ctx);err!=nil{t.Fatal(err)}}
+   for i:=10;i<=17;i++{if err=frozenWrite(ctx,p,i,false);err!=nil{t.Fatal(err)}}
+   frozenHistory(t,ctx,p,17)
+   t.Logf("FROZEN_CRASH %s archives_at_reopen=%d rows=17 reopen_us=%d",cut,state.archives,openUS)
+  })
+ }
+}
+
+func TestResearchFrozenAdoptBadProof(t *testing.T){
+ ctx:=context.Background()
+ root:=t.TempDir()
+ p,err:=openFrozenLab(ctx,root,true)
+ if err!=nil{t.Fatal(err)}
+ defer p.close()
+ freezeSeed(t,ctx,p,16)
+ if err=mustAffect(p.db.ExecContext(ctx,"UPDATE receipts SET digest='unproved' WHERE revision=1"));err!=nil{t.Fatal(err)}
+ if err=p.adopt(ctx);err==nil{t.Fatal("adopted without a valid proof")}
+ s,err:=p.state(ctx)
+ if err!=nil||s!=(frozenState{active:1,frozen:0,spare:-1}){t.Fatal("bad proof changed roles",s,err)}
+ if _,_,err=p.capture(ctx,laneProbeInput(17));!errors.Is(err,laneProbeFull){t.Fatal("bad proof released a slot",err)}
+ if err=p.close();err!=nil{t.Fatal(err)}
+ if unexpected,err:=openFrozenLab(ctx,root,false);err==nil{
+  _=unexpected.close()
+  t.Fatal("reopened an unproved archive frontier")
+ }
+ t.Log("FROZEN_BAD_PROOF retained_frozen=true blocked_rotation=true")
+}

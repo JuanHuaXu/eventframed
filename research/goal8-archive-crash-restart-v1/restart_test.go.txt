@@ -1,0 +1,110 @@
+package libravdbstore
+
+import (
+ "context"
+ "encoding/json"
+ "errors"
+ "fmt"
+ "os"
+ "os/exec"
+ "strings"
+ "syscall"
+ "testing"
+ "time"
+)
+
+type archiveCrashResult struct{
+ Mode string
+ First,Resumed arcLoad
+ KillRows,Retiring,Recovered,FinalRows int
+ ExitToReadyUS,ExitToFirstAckUS,FinalReopenUS int64
+}
+func TestResearchArchiveCrashRestart(t *testing.T){
+ if root:=os.Getenv("EF_REPEAT_CRASH_ROOT");root!=""{
+  mode:=os.Getenv("EF_REPEAT_CRASH_MODE")
+  ctx,cancel:=context.WithTimeout(context.Background(),18*time.Second)
+  defer cancel()
+  a,err:=openArcLab(ctx,root,mode,true)
+  if err!=nil{t.Fatal(err)}
+  defer a.close()
+  for n:=1;n<=8;n++{if err=a.capture(ctx,n);err!=nil{t.Fatal(err)}}
+  if err=a.countPaths();err!=nil{t.Fatal(err)}
+  a.holdArchive=arcArchiveBase+5
+  first:=runArchiveWave(t,ctx,a,9,96,time.Now().Add(30*time.Millisecond))
+  if t.Failed(){t.Fatal("first wave integrity failed")}
+  frozen:=0
+  for _,f:=range a.files{if f.status=="frozen"{frozen++}}
+  if len(a.rows)!=104||frozen!=2||a.files[a.active].rows!=8||first.Archives!=5{
+   t.Fatalf("did not reach full acknowledged backlog: rows=%d frozen=%d archives=%d",len(a.rows),frozen,first.Archives)
+  }
+  raw,err:=json.Marshal(first)
+  if err!=nil{t.Fatal(err)}
+  fmt.Println("ARCHIVE_FIRST_WAVE",string(raw))
+  a.holdArchive=0
+  a.cutAfterCommit=func(){
+   fmt.Println("ARCHIVE_CRASH_ARMED rows=104 committed_sources=2")
+   if e:=syscall.Kill(os.Getpid(),syscall.SIGKILL);e!=nil{panic(e)}
+   select{}
+  }
+  _,_,err=a.maintain(ctx)
+  t.Fatal("process cut not reached",err)
+ }
+ for i,mode:=range []string{"cutoff","cutoffBatch","cutoffBatch","cutoff"}{
+  t.Run(fmt.Sprintf("%s-%d",mode,i),func(t *testing.T){
+   ctx,cancel:=context.WithTimeout(context.Background(),24*time.Second)
+   defer cancel()
+   root:=t.TempDir()
+   exe,err:=os.Executable()
+   if err!=nil{t.Fatal(err)}
+   cmd:=exec.CommandContext(ctx,exe,"-test.run=^TestResearchArchiveCrashRestart$")
+   cmd.Env=append(os.Environ(),"EF_REPEAT_CRASH_ROOT="+root,"EF_REPEAT_CRASH_MODE="+mode)
+   out,err:=cmd.CombinedOutput()
+   exitAt:=time.Now()
+   var death *exec.ExitError
+   if !errors.As(err,&death)||death.Sys().(syscall.WaitStatus).Signal()!=syscall.SIGKILL||
+    !strings.Contains(string(out),"ARCHIVE_CRASH_ARMED rows=104 committed_sources=2"){
+    t.Fatalf("missing expected process cut: %v\n%s",err,out)
+   }
+   r:=archiveCrashResult{Mode:mode,KillRows:104,Retiring:2}
+   for _,line:=range strings.Split(string(out),"\n"){
+    if raw,ok:=strings.CutPrefix(line,"ARCHIVE_FIRST_WAVE ");ok{
+     if err=json.Unmarshal([]byte(raw),&r.First);err!=nil{t.Fatal(err)}
+    }
+   }
+   if r.First.Rows!=104||r.First.Mode!=mode{t.Fatal("missing first-wave evidence")}
+   a,err:=openArcLab(ctx,root,mode,false)
+   if err!=nil{t.Fatal(err)}
+   defer func(){if a!=nil{_ =a.close()}}()
+   readyAt:=time.Now()
+   r.ExitToReadyUS=readyAt.Sub(exitAt).Microseconds()
+   r.Recovered=len(a.rows)
+   if r.Recovered!=104||a.nextArchive-arcArchiveBase!=6{t.Fatal("recovered wrong authority")}
+   empty:=0
+   for _,f:=range a.files{if f.status=="empty"{empty++}}
+   if empty!=2||a.files[a.active].rows!=8{t.Fatal("did not reconcile both retired sources")}
+   r.Resumed=runArchiveWave(t,ctx,a,105,160,readyAt)
+   if r.Resumed.FirstAckFromStartUS<=0{t.Fatal("no fresh acknowledgment after restart")}
+   r.ExitToFirstAckUS=r.ExitToReadyUS+r.Resumed.FirstAckFromStartUS
+   r.FinalRows=len(a.rows)
+   if r.FinalRows!=104+len(r.Resumed.CaptureUS){t.Fatal("resume receipt mismatch")}
+   before:=append([]arcRow(nil),a.rows...)
+   if err=a.close();err!=nil{t.Fatal(err)}
+   a=nil
+   begin:=time.Now()
+   a,err=openArcLab(ctx,root,mode,false)
+   r.FinalReopenUS=time.Since(begin).Microseconds()
+   if err!=nil{t.Fatal(err)}
+   if len(a.rows)!=len(before){t.Fatal("final reopen lost receipts")}
+   for i,got:=range a.rows{
+    want:=before[i]
+    if got.ID!=want.ID||got.Digest!=want.Digest||got.Revision!=want.Revision||got.file!=want.file||!got.Ready{
+     t.Fatal("receipt changed",got.ID)
+    }
+   }
+   if err=a.capture(ctx,1);err!=nil||len(a.rows)!=len(before){t.Fatal("original receipt not idempotent",err)}
+   raw,err:=json.Marshal(r)
+   if err!=nil{t.Fatal(err)}
+   t.Log("ARCHIVE_CRASH_RESTART",string(raw))
+  })
+ }
+}

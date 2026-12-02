@@ -1,0 +1,45 @@
+=== RUN   TestResearchLaneHandoffCrash
+=== RUN   TestResearchLaneHandoffCrash/before-flip
+    research_lane_handoff_recovery_test.go:119: HANDOFF_CRASH before-flip 0 false 10036
+=== RUN   TestResearchLaneHandoffCrash/flip-uncommitted
+    research_lane_handoff_recovery_test.go:119: HANDOFF_CRASH flip-uncommitted 0 false 8241
+=== RUN   TestResearchLaneHandoffCrash/after-flip
+    research_lane_handoff_recovery_test.go:119: HANDOFF_CRASH after-flip 1 false 8554
+=== RUN   TestResearchLaneHandoffCrash/after-intent
+    research_lane_handoff_recovery_test.go:119: HANDOFF_CRASH after-intent 1 false 8657
+=== RUN   TestResearchLaneHandoffCrash/after-native
+    research_lane_handoff_recovery_test.go:119: HANDOFF_CRASH after-native 1 true 9348
+=== RUN   TestResearchLaneHandoffCrash/after-receipt
+    research_lane_handoff_recovery_test.go:119: HANDOFF_CRASH after-receipt 1 true 8428
+--- PASS: TestResearchLaneHandoffCrash (1.31s)
+    --- PASS: TestResearchLaneHandoffCrash/before-flip (0.23s)
+    --- PASS: TestResearchLaneHandoffCrash/flip-uncommitted (0.20s)
+    --- PASS: TestResearchLaneHandoffCrash/after-flip (0.23s)
+    --- PASS: TestResearchLaneHandoffCrash/after-intent (0.22s)
+    --- PASS: TestResearchLaneHandoffCrash/after-native (0.22s)
+    --- PASS: TestResearchLaneHandoffCrash/after-receipt (0.22s)
+=== RUN   TestResearchLaneHandoffFailClosed
+    research_lane_handoff_recovery_test.go:170: HANDOFF_FAIL_CLOSED pending_unchanged=true
+--- PASS: TestResearchLaneHandoffFailClosed (0.16s)
+=== RUN   TestResearchLaneHandoffLoaded
+=== RUN   TestResearchLaneHandoffLoaded/one8-0
+    research_lane_handoff_recovery_test.go:298: HANDOFF_LOAD {"Policy":"one8","CaptureUS":[9082,891,2290,1014,2795,820,2466,882,2627,732,2200],"RecallUS":[9188,945,1899,1596,2141,2446,2166,2349,1665,2115,2442,1115,923,1638,427,2155,947,1480,1441,2037,2307,1001,2007,1274,2107,2302,2155,2221,1069,2083,2220,759],"Accepted":1,"Busy":10,"CutoffMisses":7,"OpenUS":7003}
+=== RUN   TestResearchLaneHandoffLoaded/one16-1
+    research_lane_handoff_recovery_test.go:298: HANDOFF_LOAD {"Policy":"one16","CaptureUS":[11423,9942,11315,8714,11845,10693,11770,14013,12578,979,1634],"RecallUS":[683,1571,1239,5120,1213,1204,1417,1494,3886,1492,12179,2214,1510,5894,1229,582,1996,1398,9292,1371,454,2909,1479,1323,594,1427,1336,1539,1335,1377,520,1382],"Accepted":9,"Busy":2,"CutoffMisses":7,"OpenUS":7893}
+=== RUN   TestResearchLaneHandoffLoaded/two8-2
+    research_lane_handoff_recovery_test.go:298: HANDOFF_LOAD {"Policy":"two8","CaptureUS":[9494,11203,9933,10808,9519,10602,8809,9850,8485,1293,516],"RecallUS":[9656,219,478,6456,271,10161,274,615,6042,347,328,382,572,5800,242,238,433,260,5090,394,386,425,478,749,672,665,441,547,564,695,540,356],"Accepted":9,"Busy":2,"CutoffMisses":7,"OpenUS":13179}
+=== RUN   TestResearchLaneHandoffLoaded/two8-3
+    research_lane_handoff_recovery_test.go:298: HANDOFF_LOAD {"Policy":"two8","CaptureUS":[10053,10144,9755,10840,9821,9197,11641,10058,9115,1381,902],"RecallUS":[703,245,793,5421,486,748,617,769,6212,525,648,563,754,4517,568,763,1930,627,5395,718,9219,602,820,696,570,611,517,436,880,824,574,577],"Accepted":9,"Busy":2,"CutoffMisses":7,"OpenUS":11268}
+=== RUN   TestResearchLaneHandoffLoaded/one16-4
+    research_lane_handoff_recovery_test.go:298: HANDOFF_LOAD {"Policy":"one16","CaptureUS":[11830,10713,10900,12822,13039,13931,15062,10102,13023,1053,1650],"RecallUS":[633,2146,1527,5951,1395,493,1157,1339,8113,1392,13391,3392,1462,9162,1327,15346,5406,1599,5414,1421,527,3317,648,555,1329,1806,1271,1457,1747,1400,430,1635],"Accepted":9,"Busy":2,"CutoffMisses":7,"OpenUS":6995}
+=== RUN   TestResearchLaneHandoffLoaded/one8-5
+    research_lane_handoff_recovery_test.go:298: HANDOFF_LOAD {"Policy":"one8","CaptureUS":[8621,1646,861,1582,918,1725,816,1611,833,1283,611],"RecallUS":[562,518,841,540,1084,966,1043,675,613,1064,725,835,1055,699,777,684,908,978,687,798,715,619,514,847,577,723,608,668,774,730,556,832],"Accepted":1,"Busy":10,"CutoffMisses":7,"OpenUS":7864}
+--- PASS: TestResearchLaneHandoffLoaded (2.82s)
+    --- PASS: TestResearchLaneHandoffLoaded/one8-0 (0.44s)
+    --- PASS: TestResearchLaneHandoffLoaded/one16-1 (0.46s)
+    --- PASS: TestResearchLaneHandoffLoaded/two8-2 (0.51s)
+    --- PASS: TestResearchLaneHandoffLoaded/two8-3 (0.50s)
+    --- PASS: TestResearchLaneHandoffLoaded/one16-4 (0.46s)
+    --- PASS: TestResearchLaneHandoffLoaded/one8-5 (0.46s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/store/libravdbstore	4.531s
