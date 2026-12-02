@@ -1,0 +1,120 @@
+package libravdbstore
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/store"
+	"github.com/JuanHuaXu/eventframed/internal/testutil"
+	libra "github.com/xDarkicex/libravdb/libravdb"
+)
+
+func TestResearchDurableDeleteBatch(t *testing.T) {
+	const trials = 12
+	ctx := context.Background()
+	at := time.Unix(1700000000, 0).UTC()
+	for arm, batch := range []int{2, 4, 4, 2} {
+		cfg := Config{Path: filepath.Join(t.TempDir(), "append"), Dimension: 8, EmbeddingModel: "hash-8"}
+		s, err := Open(cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() {
+			if s != nil {
+				_ = s.Close()
+			}
+		})
+		put := func(id string) {
+			t.Helper()
+			e := testutil.Event(id, id, at)
+			e.TenantID, e.EmbeddingModel = "a", cfg.EmbeddingModel
+			if _, err := s.Put(ctx, e, []float32{1, 0, 0, 0, 0, 0, 0, 0}, ""); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for i := range 8 {
+			put(fmt.Sprintf("survivor-%d", i))
+		}
+		var deleted []string
+		for i := range trials {
+			ids := []string{fmt.Sprintf("row-%d-a", i), fmt.Sprintf("row-%d-b", i), fmt.Sprintf("row-%d-c", i), fmt.Sprintf("row-%d-d", i)}
+			for _, id := range ids {
+				put(id)
+			}
+			if i == 0 {
+				injected := errors.New("abort after staging four deletions")
+				err = s.db.WithTx(ctx, func(tx libra.Tx) error {
+					if err := tx.DeleteBatch(ctx, collectionName("a", cfg.EmbeddingModel), ids); err != nil {
+						return err
+					}
+					return injected
+				})
+				if !errors.Is(err, injected) {
+					t.Fatal("rollback guard", err)
+				}
+				if rows, err := s.GetEventsWithVectors(ctx, "a", ids, at); err != nil || len(rows) != 4 {
+					t.Fatal("partial abort", err, len(rows))
+				}
+			}
+			expect := s.Snapshot(ctx)
+			for range ids {
+				expect = invalidatedSnapshot(expect)
+			}
+			nSync := 0
+			var syncTime time.Duration
+			timed := libra.LabWithTxTiming(ctx, func(label string, d time.Duration) {
+				if label == "wal-sync" {
+					nSync++
+					syncTime += d
+				}
+			})
+			start := time.Now()
+			for j := 0; j < len(ids); j += batch {
+				if err := s.labDeleteAppendPair(timed, ids[j:j+batch]); err != nil {
+					t.Fatal(err)
+				}
+			}
+			elapsed := time.Since(start)
+			if s.Snapshot(ctx) != expect || nSync != 4/batch {
+				t.Fatalf("snapshot or sync mismatch: %d", nSync)
+			}
+			row, _ := json.Marshal(struct {
+				Arm, Batch, Trial, Syncs int
+				ElapsedNS, SyncNS        int64
+			}{arm, batch, i, nSync, elapsed.Nanoseconds(), syncTime.Nanoseconds()})
+			t.Logf("RECLAIM_BATCH %s", row)
+			deleted = append(deleted, ids...)
+		}
+		expect := s.Snapshot(ctx)
+		if err := s.Close(); err != nil {
+			t.Fatal(err)
+		}
+		s = nil
+		s, err = Open(cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if s.Snapshot(ctx) != expect {
+			t.Fatal("snapshot mismatch on reopen")
+		}
+		for _, id := range deleted {
+			if _, err := s.GetEventsWithVectors(ctx, "a", []string{id}, at); !errors.Is(err, store.ErrEventNotFound) {
+				t.Fatalf("deleted %q visible: %v", id, err)
+			}
+		}
+		for i := range 8 {
+			if rows, err := s.GetEventsWithVectors(ctx, "a", []string{fmt.Sprintf("survivor-%d", i)}, at); err != nil || len(rows) != 1 {
+				t.Fatal("unrelated row not retained", i, err)
+			}
+		}
+		if err := s.Close(); err != nil {
+			t.Fatal(err)
+		}
+		s = nil
+	}
+}

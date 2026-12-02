@@ -1,0 +1,145 @@
+package libravdbstore
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func TestResearchFullBacklogRestart(t *testing.T) {
+	if os.Getenv("EF_PLACEMENT_CRASH_PHASE") == "backlog" {
+		labPlacementDrainCase(t, "drain")
+		return
+	}
+	for i, n := range []int{4, 8, 8, 4} {
+		t.Run(fmt.Sprintf("%d-%d", n, i), func(t *testing.T) { labFullBacklogRun(t, n) })
+	}
+}
+
+func labFullBacklogRun(t *testing.T, n int) {
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	root, err := os.MkdirTemp(os.Getenv("GOTMPDIR"), "ef-b-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(root)
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	command := func(recovering bool) *exec.Cmd {
+		c := exec.CommandContext(ctx, self, "-test.run=^TestResearchFullBacklogRestart$", "-test.v")
+		c.Env = append(os.Environ(), "EF_PLACEMENT_CRASH_PHASE=backlog", "EF_PLACEMENT_CRASH_ROOT="+root,
+			"EF_LAB_APPEND_FOUR=1", "EF_LAB_BATCH_FOUR=1", "EF_LAB_PRISTINE_HANDOFF=1", "EF_LAB_VIEW_MEMO=1")
+		if n == 8 {
+			c.Env = append(c.Env, "EF_LAB_WIDE_PHYSICAL=1")
+		}
+		if recovering {
+			c.Env = append(c.Env, "EF_PLACEMENT_CRASH_RECOVER=1", "EF_LAB_BOUNDED_COMPACT=1", "EF_LAB_MULTIWAY_CAP=1",
+				"EF_LAB_DEFER_IMAGE=1", "EF_LAB_NOTIFY_READY=1", "EF_LAB_RESTART_TRACE=1", "EF_CAPTURE_PRESSURE_TRACE=1")
+		} else {
+			c.Env = append(c.Env, "EF_PLACEMENT_CRASH_RECOVER=0", "EF_PLACEMENT_CUT=seal:before", "EF_PLACEMENT_REV=1")
+		}
+		return c
+	}
+	log := func(c *exec.Cmd, name string) *os.File {
+		t.Helper()
+		f, err := os.Create(filepath.Join(root, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		c.Stdout, c.Stderr = f, f
+		return f
+	}
+	failLog := func(f *os.File) {
+		t.Helper()
+		raw, _ := os.ReadFile(f.Name())
+		t.Log(string(raw))
+	}
+	old := command(false)
+	oldLog := log(old, "old.log")
+	defer oldLog.Close()
+	if err = old.Start(); err != nil {
+		t.Fatal(err)
+	}
+	waitOld, stopOld := context.WithTimeout(ctx, 6*time.Second)
+	armed := labRestartWaitFile(waitOld, filepath.Join(root, "backlog-ready"))
+	stopOld()
+	raw, _ := os.ReadFile(filepath.Join(root, "backlog-ready"))
+	killed, exited := old.Process.Kill(), old.Wait()
+	exitAt := time.Now()
+	var signalExit *exec.ExitError
+	if armed != nil || string(raw) != strconv.Itoa(n) || killed != nil || !errors.As(exited, &signalExit) ||
+		signalExit.Sys().(syscall.WaitStatus).Signal() != syscall.SIGKILL {
+		failLog(oldLog)
+		t.Fatal("old owner not killed at a verified full backlog", armed, string(raw), killed, exited)
+	}
+	replacement := command(true)
+	replacementLog := log(replacement, "replacement.log")
+	defer replacementLog.Close()
+	rd, wr, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rd.Close()
+	defer wr.Close()
+	replacement.ExtraFiles = []*os.File{wr}
+	if err = replacement.Start(); err != nil {
+		t.Fatal(err)
+	}
+	_ = wr.Close()
+	reaped := false
+	defer func() {
+		if !reaped {
+			_ = replacement.Process.Kill()
+			_ = replacement.Wait()
+		}
+	}()
+	var ready [1]byte
+	if _, err = io.ReadFull(rd, ready[:]); err != nil || ready[0] != 1 {
+		failLog(replacementLog)
+		t.Fatal("invalid readiness signal", ready[0], err)
+	}
+	boundAt := time.Now()
+	transport := &http.Transport{DialContext: func(c context.Context, _, _ string) (net.Conn, error) {
+		return (&net.Dialer{}).DialContext(c, "unix", filepath.Join(root, "r"))
+	}}
+	defer transport.CloseIdleConnections()
+	request, err := http.NewRequestWithContext(ctx, "GET", "http://lab/v1/ready", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp, err := (&http.Client{Transport: transport, Timeout: time.Second}).Do(request)
+	endAt := time.Now()
+	if err != nil {
+		failLog(replacementLog)
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		failLog(replacementLog)
+		t.Fatal(resp.StatusCode)
+	}
+	if err = os.WriteFile(filepath.Join(root, "backlog-stop"), []byte("verified"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	err = replacement.Wait()
+	reaped = true
+	failLog(replacementLog)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("BACKLOG_RESTART rows=%d kill=SIGKILL bound_us=%d ready_us=%d", n,
+		boundAt.Sub(exitAt).Microseconds(), endAt.Sub(exitAt).Microseconds())
+}

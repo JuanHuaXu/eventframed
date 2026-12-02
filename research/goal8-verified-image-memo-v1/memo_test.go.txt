@@ -1,0 +1,54 @@
+package libravdbstore
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"testing"
+
+	"github.com/JuanHuaXu/eventframed/internal/store"
+)
+
+func TestResearchViewMemoGuard(t *testing.T) {
+	a, b := new(Store), new(Store)
+	var m labViewMemo
+	ctx := context.Background()
+	read := func(_ context.Context, s *Store, _ string) (string, error) {
+		if s == a {
+			return "first", nil
+		}
+		return "other", nil
+	}
+	verify := func(ctx context.Context, s *Store, id, digest string, want error) {
+		t.Helper()
+		if got := m.verify(ctx, s, id, digest, read); !errors.Is(got, want) {
+			t.Fatalf("id %q, digest %q: got %v, want %v", id, digest, got, want)
+		}
+	}
+	verify(ctx, a, "id", "first", nil)
+	verify(ctx, a, "id", "first", nil)
+	verify(ctx, a, "id", "other", store.ErrStaleSnapshot)
+	verify(ctx, a, "id", "", store.ErrStaleSnapshot)
+	verify(ctx, b, "id", "first", store.ErrStaleSnapshot)
+	verify(ctx, b, "id", "other", nil)
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	verify(cancelled, a, "id", "first", context.Canceled)
+	if m.hits != 1 || m.checks != 3 {
+		t.Fatalf("unexpected reuse: hits=%d checks=%d", m.hits, m.checks)
+	}
+	for i := 1; i <= labMemoMaxRowsPerImage; i++ {
+		verify(ctx, a, fmt.Sprint(i), "first", nil)
+	}
+	before := m.checks
+	verify(ctx, a, fmt.Sprint(labMemoMaxRowsPerImage), "first", nil)
+	if len(m.rows[a]) != labMemoMaxRowsPerImage || m.checks != before+1 {
+		t.Fatal("cache cap must leave overflow rows on the full verification path")
+	}
+	delete(m.rows, a)
+	before = m.checks
+	verify(ctx, a, "id", "first", nil)
+	if m.checks != before+1 {
+		t.Fatal("retired entry must require verification again")
+	}
+}

@@ -1,0 +1,140 @@
+package libravdbstore
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/model"
+)
+
+type labStagedLoadRecall struct {
+	Index, Status, Expected int
+	OfferUS, ElapsedUS      int64
+	Valid                   bool
+}
+
+type labStagedLoadReport struct {
+	Arm                              string
+	ReadyWall                        string
+	BoundUS, ExitToReadyUS           int64
+	Recall                           []labStagedLoadRecall
+	Capture                          []labRecoveryWrite
+	Retired, Replayed, CatchupImages int
+}
+
+func labStagedMixedTraffic(t *testing.T, ctx context.Context, transport *http.Transport, start time.Time, root string) labStagedLoadReport {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(root, "backlog-contents"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var expected map[string]string
+	if err = json.Unmarshal(raw, &expected); err != nil || len(expected) != 8 {
+		t.Fatal("bad frozen Recall fixture", err)
+	}
+	client := &http.Client{Transport: transport, Timeout: 2 * time.Second}
+	wire := func(ctx context.Context, method, path string, body []byte) (int, []byte, string, error) {
+		req, err := http.NewRequestWithContext(ctx, method, "http://lab"+path, bytes.NewReader(body))
+		if err != nil {
+			return 0, nil, "", err
+		}
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := client.Do(req)
+		if err != nil {
+			return 0, nil, "", err
+		}
+		defer resp.Body.Close()
+		data, err := io.ReadAll(io.LimitReader(resp.Body, 128<<10))
+		return resp.StatusCode, data, resp.Header.Get("Retry-After"), err
+	}
+	captures := labRecoveryCaptureTraffic(ctx, wire, start, 25*time.Millisecond)
+	const count = 400
+	reader := make(chan labStagedLoadRecall, count)
+	// The acknowledged captures use contemporary timestamps; both recall
+	// cutoffs precede them and have an exact independently frozen answer.
+	fixed := time.Unix(1700000000, 0).UTC()
+	for i := range count {
+		go func() {
+			due := start.Add(time.Duration(i) * 10 * time.Millisecond)
+			timer := time.NewTimer(time.Until(due))
+			defer timer.Stop()
+			x := labStagedLoadRecall{Index: i, Expected: 8}
+			defer func() { x.ElapsedUS = time.Since(due).Microseconds(); reader <- x }()
+			select {
+			case <-ctx.Done():
+				return
+			case <-timer.C:
+			}
+			if i%2 == 1 {
+				x.Expected = 3
+			}
+			cut := fixed.Add(time.Duration(x.Expected-1) * time.Second)
+			body, err := json.Marshal(model.RecallRequest{ProtocolVersion: model.ProtocolVersion, TenantID: "a",
+				SessionID: "probe", Query: "water gauge inventory reservoir flow bridge test reading sluice", AsOf: cut, RecallK: 16, PackK: 8, TokenBudget: 2000})
+			if err != nil {
+				return
+			}
+			x.OfferUS = time.Since(start).Microseconds()
+			code, body, _, err := wire(ctx, "POST", "/v1/context:recall", body)
+			x.Status = code
+			if err != nil || code != 200 {
+				return
+			}
+			var packet model.ContextPacket
+			if json.Unmarshal(body, &packet) != nil || !packet.BayesianShadow.JournalDurable ||
+				packet.BayesianShadow.JournalID == "" || len(packet.Candidates) != x.Expected {
+				return
+			}
+			seen := map[string]bool{}
+			for _, candidate := range packet.Candidates {
+				row := candidate.Event
+				if prior, ok := expected[row.ID]; !ok || prior != row.Content || row.AvailableAt.After(cut) || seen[row.ID] {
+					return
+				}
+				seen[row.ID] = true
+			}
+			x.Valid = true
+		}()
+	}
+	result := labStagedLoadReport{ReadyWall: start.UTC().Format(time.RFC3339Nano),
+		Recall: make([]labStagedLoadRecall, count), Capture: make([]labRecoveryWrite, labRecoveryCaptures)}
+	for range count {
+		select {
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		case r := <-reader:
+			if r.Status == 200 && !r.Valid {
+				t.Fatal("successful Recall diverged", r)
+			}
+			result.Recall[r.Index] = r
+		}
+	}
+	for range labRecoveryCaptures {
+		select {
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		case w := <-captures:
+			if w.Status == 200 && !w.Ack {
+				t.Fatal("invalid ACK", w.Index)
+			}
+			result.Capture[w.Index] = w
+		}
+	}
+	db := filepath.Join(root, "db", "feedback.sqlite")
+	result.Retired, result.Replayed, err = labRecoveryVerifyWrites(ctx, wire, db, result.Capture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result.CatchupImages, err = labCompactCatchupWitness(ctx, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return result
+}
