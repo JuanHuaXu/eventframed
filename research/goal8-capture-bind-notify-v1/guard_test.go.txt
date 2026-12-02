@@ -1,0 +1,53 @@
+package libravdbstore
+
+import (
+ "context"
+ "errors"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/model"
+)
+
+func TestResearchCaptureBindNotify(t *testing.T){
+ r:=&labEpochRouter{}
+ r.publication.Lock()
+ defer r.publication.Unlock()
+ w:=labCaptureCover{"test",5,"digest"}
+ watch,err:=r.watchCapture(w)
+ if err!=nil||watch==nil{t.Fatalf("watch=%v: %v",watch,err)}
+ if dup,err:=r.watchCapture(w);dup!=nil||err!=nil{t.Fatal("duplicate reservation accepted")}
+ bind:=func(v labCaptureCover){
+  t.Helper()
+  if !r.bindPartsWithCutoffs(nil,nil,nil,false,nil,nil,[8]labCaptureCover{v},model.Snapshot{EvidenceEpoch:13}){t.Fatal("bind failed")}
+ }
+ bind(labCaptureCover{"test",5,"wrong"})
+ select{case <-watch:t.Fatal("wrong receipt woke a waiter");default:}
+ bind(w)
+ ctx,cancel:=context.WithTimeout(context.Background(),time.Second)
+ defer cancel()
+ if held,err:=r.takeCaptureTurn(ctx,watch);held||err!=nil{t.Fatalf("covered waiter needed gate: %v %v",held,err)}
+ if s,ok:=r.captureView(w);!ok||s.EvidenceEpoch!=13{t.Fatal("wrong installed snapshot")}
+ late,err:=r.watchCapture(w)
+ if err!=nil||late==nil{t.Fatal("missed earlier bind")}
+ select{case <-late:default:t.Fatal("registration lost existing coverage")}
+ bind(labCaptureCover{})
+ if _,ok:=r.captureView(w);ok{t.Fatal("retired witness still matches")}
+
+ for i:=0;i<labCaptureWatchCap;i++{
+  next:=labCaptureCover{"unseen",i+1,"other"}
+  if ch,e:=r.watchCapture(next);ch==nil||e!=nil{t.Fatalf("slot %d: %v",i,e)}
+ }
+ if overflow,e:=r.watchCapture(w);overflow!=nil||e!=nil{t.Fatal("watch cap failed")}
+ cancelCtx,stop:=context.WithCancel(context.Background())
+ stop()
+ if held,err:=r.takeCaptureTurn(cancelCtx,nil);held||!errors.Is(err,context.Canceled){t.Fatal("canceled waiter took gate")}
+ already:=labCaptureCover{"unseen",1,"other"}
+ r.unwatchCapture(already,r.captureWatches[already])
+ ch,err:=r.watchCapture(w)
+ if ch==nil||err!=nil{t.Fatal("released slot not reusable")}
+ r.stopAdmission()
+ select{case <-ch:default:t.Fatal("stop did not wake waiter")}
+ if _,err=r.watchCapture(w);!errors.Is(err,errLabRouterStopped){t.Fatal("stop permitted a new watcher")}
+ if _,ok:=r.captureView(w);ok{t.Fatal("stop certified stale coverage")}
+}

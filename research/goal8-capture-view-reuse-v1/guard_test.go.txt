@@ -1,0 +1,32 @@
+package libravdbstore
+
+import (
+ "testing"
+
+ "github.com/JuanHuaXu/eventframed/internal/model"
+)
+
+func TestResearchCaptureViewReuse(t *testing.T) {
+ r:=&labEpochRouter{}
+ exact:=labCaptureCover{"frame",7,"original-contract"}
+ check:=func(w labCaptureCover,want bool){
+  t.Helper()
+  s,got:=r.captureView(w)
+  if got!=want||(got&&s.EvidenceEpoch!=9){t.Fatalf("witness=%+v matched=%v snapshot=%+v",w,got,s)}
+ }
+ check(exact,false)
+ if !r.bindPartsWithCutoffs(nil,nil,nil,false,nil,nil,[8]labCaptureCover{exact},model.Snapshot{EvidenceEpoch:9}){
+  t.Fatal("initial bind failed")
+ }
+ check(exact,true)
+ for _,w:=range []labCaptureCover{{},{"other",7,"original-contract"},{"frame",8,"original-contract"},{"frame",7,"other-contract"},{"frame",7,""}}{
+  check(w,false)
+ }
+ if !r.bindParts(nil,nil,nil,false){t.Fatal("replacement bind failed")}
+ check(exact,false) // A retired view cannot certify current visibility.
+ r.stopAdmission()
+ if r.bindPartsWithCutoffs(nil,nil,nil,false,nil,nil,[8]labCaptureCover{exact},model.Snapshot{EvidenceEpoch:9}){
+  t.Fatal("bind accepted after stop")
+ }
+ check(exact,false)
+}
