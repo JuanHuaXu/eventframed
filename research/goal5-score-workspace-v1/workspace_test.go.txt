@@ -1,0 +1,57 @@
+package researchpublichybrid
+
+import (
+	"context"
+	"reflect"
+	"testing"
+	"time"
+)
+
+type cancelAtCheck struct {
+	context.Context
+	n int
+}
+
+func (c *cancelAtCheck) Err() error {
+	c.n--
+	if c.n<=0{return context.Canceled}
+	return nil
+}
+
+func TestScoreWorkspace(t *testing.T){
+	ctx:=context.Background()
+	now:=time.Date(2026,1,1,0,0,0,0,time.UTC)
+	docs:=[]Document{
+		{ID:"a",AvailableAt:now,Text:"alpha beta alpha"},
+		{ID:"b",AvailableAt:now,Text:"beta gamma"},
+		{ID:"c",AvailableAt:now,Text:"beta gamma"},
+		{ID:"future",AvailableAt:now.Add(time.Hour),Text:"beta"},
+	}
+	ws,err:=NewResearchWorkspace(len(docs))
+	if err!=nil{t.Fatal(err)}
+	for _,makeIndex:=range []func(context.Context,[]Document,time.Time)(*Index,error){New,NewResearchPacked}{
+		x,err:=makeIndex(ctx,docs,now)
+		if err!=nil{t.Fatal(err)}
+		for _,q:=range []string{"alpha","beta","none","gamma alpha","beta beta"}{
+			for _,cap:=range []int{1,2,50}{
+				a,e:=x.SearchResearchHeap(ctx,q,cap)
+				if e!=nil{t.Fatal(e)}
+				b,e:=x.SearchResearchWorkspace(ctx,q,cap,ws)
+				if e!=nil||!reflect.DeepEqual(a,b){t.Fatalf("query %q cap %d: %v != %v : %v",q,cap,a,b,e)}
+			}
+		}
+		cancelled,cancel:=context.WithCancel(ctx)
+		cancel()
+		if _,e:=x.SearchResearchWorkspace(cancelled,"beta",2,ws);e==nil{t.Fatal("accepted canceled request")}
+		if _,e:=x.SearchResearchWorkspace(&cancelAtCheck{ctx,5},"alpha beta",2,ws);e!=context.Canceled{
+			t.Fatal("mid-score cancellation lost",e)
+		}
+		if len(ws.touched)!=0||ws.values[0]!=0||ws.busy.Load(){t.Fatal("partial score survived cancellation")}
+		tooSmall,_:=NewResearchWorkspace(0)
+		if _,e:=x.SearchResearchWorkspace(ctx,"beta",2,tooSmall);e==nil{t.Fatal("accepted undersized state")}
+		ws.busy.Store(true)
+		if _,e:=x.SearchResearchWorkspace(ctx,"beta",2,ws);e==nil{t.Fatal("accepted concurrent ownership")}
+		ws.busy.Store(false)
+		if r,e:=x.SearchResearchWorkspace(ctx,"beta",2,ws);e!=nil||len(r)!=2{t.Fatal("workspace not reusable",r,e)}
+	}
+}

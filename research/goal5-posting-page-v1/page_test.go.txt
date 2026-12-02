@@ -1,0 +1,42 @@
+package researchpublichybrid
+
+import (
+	"context"
+	"fmt"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestResearchPage(t *testing.T) {
+	ctx := context.Background()
+	now := time.Unix(100, 0).UTC()
+	docs := []Document{{ID: "future", Text: "rare", AvailableAt: now.Add(time.Nanosecond)}}
+	for i := range 1100 {
+		text := fmt.Sprintf("all stem%d %s", i%23, strings.Repeat("beta ", i%7))
+		switch i {
+		case 0, 255, 256, 767, 768, 1099:
+			text += "rare"
+		}
+		docs = append(docs, Document{ID: fmt.Sprintf("%04d", i), Text: text, AvailableAt: now})
+	}
+	for _, makeIndex := range []func(context.Context, []Document, time.Time) (*Index, error){NewResearchPacked, New} {
+		x, err := makeIndex(ctx, docs, now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, query := range []string{"rare", "beta all rare beta stem3", "stem2 rare", "all all all", "no_match"} {
+			for _, k := range []int{1, 50, 200} {
+				want, e := x.SearchResearchHeap(ctx, query, k)
+				got, f := x.SearchResearchPage(ctx, query, k)
+				if e != nil || f != nil || !reflect.DeepEqual(want, got) {
+					t.Fatalf("page parity query %q k=%d: %v %v", query, k, e, f)
+				}
+			}
+		}
+		if hits, err := x.SearchResearchPage(&cancelAtCheck{Context: ctx, n: 7}, "all beta", 50); hits != nil || err != context.Canceled {
+			t.Fatalf("partial page escaped cancellation: %v %v", hits, err)
+		}
+	}
+}

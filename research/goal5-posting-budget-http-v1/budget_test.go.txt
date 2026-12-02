@@ -1,0 +1,333 @@
+package researchpublichybrid
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"reflect"
+	"sort"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+const (
+	budgetDocs   = 8192
+	budgetLimit  = 256 * 1024
+	budgetCharge = (12+2*8)*budgetDocs + 1024
+	budgetOffers = 320
+)
+
+type budgetView struct {
+	index *Index
+	norm  []float64
+	gen   int
+}
+type budgetAPI struct{ slot chan *ResearchWorkspace }
+
+func newBudgetAPI(hybrid bool) *budgetAPI {
+	api := &budgetAPI{}
+	if hybrid {
+		if budgetCharge > budgetLimit {
+			panic("dense budget exceeded")
+		}
+		api.slot = make(chan *ResearchWorkspace, 1)
+		w, e := NewResearchWorkspace(budgetDocs)
+		if e != nil {
+			panic(e)
+		}
+		api.slot <- w
+	}
+	return api
+}
+
+type budgetResponse struct {
+	Hits  []Hit
+	Dense bool
+}
+
+func denseEligible(q string) bool {
+	m := make(map[string]struct{}, 64)
+	for _, term := range tokens(q) {
+		m[term] = struct{}{}
+		if len(m) == 64 {
+			return true
+		}
+	}
+	return false
+}
+
+func (api *budgetAPI) search(ctx context.Context, v *budgetView, q string) ([]Hit, bool, error) {
+	if api.slot != nil && denseEligible(q) {
+		select {
+		case work := <-api.slot:
+			defer func() { api.slot <- work }()
+			h, e := v.index.SearchResearchNormWorkspace(ctx, q, 50, work, v.norm)
+			return h, true, e
+		default:
+		}
+	}
+	h, e := v.index.SearchResearchPage(ctx, q, 50)
+	return h, false, e
+}
+
+func (api *budgetAPI) serve(w http.ResponseWriter, r *http.Request, v *budgetView) {
+	var q struct{ Query string }
+	if json.NewDecoder(io.LimitReader(r.Body, 8192)).Decode(&q) != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	h, dense, err := api.search(r.Context(), v, q.Query)
+	if err != nil {
+		if r.Context().Err() != nil {
+			w.WriteHeader(http.StatusGatewayTimeout)
+		} else {
+			w.WriteHeader(http.StatusBadRequest)
+		}
+		return
+	}
+	_ = json.NewEncoder(w).Encode(budgetResponse{h, dense})
+}
+
+func budgetBuild(docs []Document, gen int, hybrid bool) (*budgetView, error) {
+	x, e := NewResearchPacked(context.Background(), docs, docs[0].AvailableAt)
+	if e != nil {
+		return nil, e
+	}
+	v := &budgetView{index: x, gen: gen}
+	if hybrid {
+		v.norm = x.researchNormalization()
+	}
+	return v, nil
+}
+
+func TestBudgetAPI(t *testing.T) {
+	ctx := context.Background()
+	api := newBudgetAPI(true)
+	view, err := budgetBuild(fanoutDocs(2048, 113), 0, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := fanoutQuery(2048, 256, 113, 'c')
+	ref, e := view.index.SearchResearchHeap(ctx, q, 50)
+	if e != nil {
+		t.Fatal(e)
+	}
+	held := <-api.slot
+	a, dense, e := api.search(ctx, view, q)
+	if e != nil || dense || !reflect.DeepEqual(ref, a) {
+		t.Fatal("busy fallback changed scores", e)
+	}
+	api.slot <- held
+	a, dense, e = api.search(&cancelAtCheck{Context: ctx, n: 270}, view, q)
+	if a != nil || !dense || e != context.Canceled || len(api.slot) != 1 {
+		t.Fatal("cancellation lost dense lease", e)
+	}
+	a, dense, e = api.search(ctx, view, q)
+	if e != nil || !dense || !reflect.DeepEqual(ref, a) {
+		t.Fatal("dense route changed scores", e)
+	}
+	var group sync.WaitGroup
+	for range 12 {
+		group.Add(1)
+		go func() {
+			defer group.Done()
+			got, _, err := api.search(ctx, view, q)
+			if err != nil || !reflect.DeepEqual(ref, got) {
+				t.Error("concurrent exact route", err)
+			}
+		}()
+	}
+	group.Wait()
+	if len(api.slot) != 1 {
+		t.Fatal("concurrent requests lost dense lease")
+	}
+}
+
+type budgetJob struct {
+	id   int
+	due  time.Time
+	view *budgetView
+}
+type budgetReply struct {
+	gen      int
+	finished time.Time
+	raw      []byte
+	code     int
+}
+type budgetRow struct {
+	Rate, Pair, P99US, Dense, Charge, Calls, Sparse, Broad, SparseTimely, BroadTimely, Refused, Cancelled, Late int
+	PostBroadTimely, PostSparseTimely                                                                           int
+	Arm                                                                                                         string
+}
+
+func budgetTrial(t *testing.T, docs [2][]Document, queries [3]string, expected [2][3][]Hit, rate int, hybrid bool) budgetRow {
+	t.Helper()
+	api := newBudgetAPI(hybrid)
+	var views atomic.Pointer[budgetView]
+	initial, err := budgetBuild(docs[0], 0, hybrid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	views.Store(initial)
+	var payload [3][]byte
+	for i, q := range queries {
+		payload[i], err = json.Marshal(struct{ Query string }{q})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	var reply [budgetOffers]budgetReply
+	var due [budgetOffers]time.Time
+	var wg sync.WaitGroup
+	jobs := make(chan budgetJob, 16)
+	for range 4 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for j := range jobs {
+				ctx, cancel := context.WithDeadline(context.Background(), j.due.Add(4*time.Millisecond))
+				rr := httptest.NewRecorder()
+				req := httptest.NewRequest(http.MethodPost, "/search", bytes.NewReader(payload[j.id%3])).WithContext(ctx)
+				api.serve(rr, req, j.view)
+				reply[j.id] = budgetReply{j.view.gen, time.Now(), rr.Body.Bytes(), rr.Code}
+				cancel()
+			}
+		}()
+	}
+	spacing := time.Second / time.Duration(rate)
+	start := time.Now().Add(4 * time.Millisecond)
+	done := make(chan error, 1)
+	go func() {
+		time.Sleep(time.Until(start.Add(53 * spacing)))
+		next, e := budgetBuild(docs[1], 1, hybrid)
+		if e == nil {
+			views.Store(next)
+		}
+		done <- e
+	}()
+	for i := range budgetOffers {
+		if i == 160 {
+			if e := <-done; e != nil {
+				t.Fatal(e)
+			}
+			start = time.Now().Add(3 * time.Millisecond)
+		}
+		due[i] = start.Add(time.Duration(i%160) * spacing)
+		time.Sleep(time.Until(due[i]))
+		view := views.Load()
+		select {
+		case jobs <- budgetJob{i, due[i], view}:
+		default:
+			reply[i] = budgetReply{gen: view.gen, finished: time.Now(), code: http.StatusServiceUnavailable}
+		}
+	}
+	close(jobs)
+	wg.Wait()
+	row := budgetRow{Rate: rate, Calls: budgetOffers, Arm: "block"}
+	if hybrid {
+		row.Arm = "hybrid"
+		row.Charge = budgetCharge
+	}
+	times := make([]int, 0, budgetOffers)
+	for i, r := range reply {
+		if i >= 160 && r.gen != 1 {
+			t.Fatal("post-publication route used old view")
+		}
+		elapsed := r.finished.Sub(due[i])
+		times = append(times, int(elapsed.Microseconds()))
+		if i%3 == 0 {
+			row.Sparse++
+		} else {
+			row.Broad++
+		}
+		switch r.code {
+		case http.StatusServiceUnavailable:
+			row.Refused++
+		case http.StatusGatewayTimeout:
+			row.Cancelled++
+		case http.StatusOK:
+			var b budgetResponse
+			if err := json.Unmarshal(r.raw, &b); err != nil || !reflect.DeepEqual(b.Hits, expected[r.gen][i%3]) {
+				t.Fatal("HTTP result parity", i, err)
+			}
+			if b.Dense {
+				if i%3 == 0 {
+					t.Fatal("sparse request took dense lane")
+				}
+				row.Dense++
+			}
+			if elapsed <= 4*time.Millisecond {
+				if i%3 == 0 {
+					row.SparseTimely++
+					if i >= 160 {
+						row.PostSparseTimely++
+					}
+				} else {
+					row.BroadTimely++
+					if i >= 160 {
+						row.PostBroadTimely++
+					}
+				}
+			} else {
+				row.Late++
+			}
+		default:
+			t.Fatal("unexpected HTTP status", r.code)
+		}
+	}
+	sort.Ints(times)
+	row.P99US = times[(99*budgetOffers+99)/100-1]
+	return row
+}
+
+func TestBudgetHTTP(t *testing.T) {
+	output := os.Getenv("EF_FANOUT_OUTPUT")
+	if output == "" {
+		t.Skip("isolated benchmark only")
+	}
+	f, e := os.OpenFile(output, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	enc := json.NewEncoder(f)
+	rates, shift := []int{1000, 6000}, 0
+	switch os.Getenv("EF_BUDGET_PRESSURE") {
+	case "1":
+		rates, shift = []int{9000, 12000}, 401
+	case "2":
+		rates, shift = []int{9000, 12000}, 991
+	}
+	for pair := range 4 {
+		docs := [2][]Document{fanoutDocs(budgetDocs, 89*pair+23+shift), fanoutDocs(budgetDocs, 89*pair+51+shift)}
+		queries := [3]string{fanoutQuery(budgetDocs, 16, 31*pair+shift, 's'), fanoutQuery(budgetDocs, 256, 31*pair+shift, 'c'), fanoutQuery(budgetDocs, 256, 31*pair+shift, 'h')}
+		var expected [2][3][]Hit
+		for i, d := range docs {
+			v, err := budgetBuild(d, i, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for j, q := range queries {
+				expected[i][j], err = v.index.SearchResearchHeap(context.Background(), q, 50)
+				if err != nil || len(expected[i][j]) == 0 {
+					t.Fatal("empty exact control", err)
+				}
+			}
+		}
+		for _, rate := range rates {
+			for pos := range 2 {
+				r := budgetTrial(t, docs, queries, expected, rate, (pair+pos)%2 == 1)
+				r.Pair = pair
+				if e := enc.Encode(r); e != nil {
+					t.Fatal(e)
+				}
+			}
+		}
+	}
+}

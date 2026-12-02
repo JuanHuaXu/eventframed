@@ -1,0 +1,95 @@
+package researchpublichybrid
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"reflect"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestLeanBuilderExact(t *testing.T) {
+	now := time.Unix(100, 0).UTC()
+	ctx := context.Background()
+	var long strings.Builder
+	for i := range 1500 {
+		fmt.Fprintf(&long, " token%d", i)
+	}
+	docs := []Document{{"b", long.String(), now}, {"a", "BOUNDARY a a", now},
+		{"punct", "...", now}, {"future", "future term", now.Add(time.Nanosecond)}}
+	old, e := NewResearchPacked(ctx, docs, now)
+	got, f := NewResearchPackedLean(ctx, docs, now)
+	if e != nil || f != nil || !reflect.DeepEqual(old, got) {
+		t.Fatal("packed structure mismatch", e, f)
+	}
+	for _, q := range []string{"boundary token30 future", "a a", "absent"} {
+		a, e := old.SearchResearchPage(ctx, q, 50)
+		b, f := got.SearchResearchPage(ctx, q, 50)
+		if e != nil || f != nil || !reflect.DeepEqual(a, b) {
+			t.Fatal("rank mismatch", e, f)
+		}
+	}
+	bad := append(append([]Document(nil), docs...), docs[3])
+	if x, e := NewResearchPackedLean(ctx, bad, now); x != nil || e == nil {
+		t.Fatal("duplicate future ID accepted")
+	}
+	if x, e := NewResearchPackedLean(&cancelAtCheck{Context: ctx, n: 6}, docs, now); x != nil || e != context.Canceled {
+		t.Fatal("partial cancelled build escaped", e)
+	}
+}
+
+type coldBuildRow struct {
+	Docs, Layout, Repeat int
+	Lean                 bool
+	Bytes, NS            int64
+}
+
+func TestLeanColdBuild(t *testing.T) {
+	p := os.Getenv("EF_COLD_BUILD")
+	if p == "" {
+		t.Skip("isolated benchmark")
+	}
+	f, e := os.OpenFile(p, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	enc := json.NewEncoder(f)
+	ctx := context.Background()
+	for _, n := range []int{2048, 8192} {
+		for layout := range 3 {
+			docs := fanoutDocs(n, 14869+layout*113)
+			oracle, e := NewResearchPacked(ctx, docs, docs[0].AvailableAt)
+			if e != nil {
+				t.Fatal(e)
+			}
+			for rep := range 5 {
+				for pos := range 2 {
+					lean := (layout+rep+pos)%2 == 1
+					build := NewResearchPacked
+					if lean {
+						build = NewResearchPackedLean
+					}
+					runtime.GC()
+					var before, after runtime.MemStats
+					runtime.ReadMemStats(&before)
+					at := time.Now()
+					got, e := build(ctx, docs, docs[0].AvailableAt)
+					ns := time.Since(at).Nanoseconds()
+					runtime.ReadMemStats(&after)
+					if e != nil || !reflect.DeepEqual(got, oracle) {
+						t.Fatal("cold build structural mismatch", e)
+					}
+					row := coldBuildRow{n, layout, rep, lean, int64(after.TotalAlloc - before.TotalAlloc), ns}
+					if e := enc.Encode(row); e != nil {
+						t.Fatal(e)
+					}
+				}
+			}
+		}
+	}
+}

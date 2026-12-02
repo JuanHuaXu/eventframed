@@ -1,0 +1,147 @@
+package researchpublichybrid
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"reflect"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+)
+
+func fanoutDocs(n, shift int) []Document {
+	now := time.Unix(100, 0).UTC()
+	docs := make([]Document, n)
+	for i := range n {
+		var terms strings.Builder
+		for j := range 32 {
+			fmt.Fprintf(&terms, " c%d", (i+shift+7*j)%256)
+		}
+		fmt.Fprintf(&terms, " s%d", (37*i+shift)%n)
+		docs[i] = Document{ID: fmt.Sprintf("d%05d", i), Text: terms.String(), AvailableAt: now}
+	}
+	return docs
+}
+
+func fanoutQuery(n, size, shift int, family byte) string {
+	var out strings.Builder
+	for i := range size {
+		v := i
+		if family == 's' {
+			v = (31*i + shift) % n
+		}
+		fmt.Fprintf(&out, "%c%d ", family, v)
+	}
+	return strings.TrimSpace(out.String())
+}
+
+type fanoutRow struct {
+	Docs, Terms, Layout, Repeat, Position, Calls int
+	Family, Arm                                  string
+	NS, BytesPerCall, DenseScratch               int64
+}
+
+func TestPostingFanout(t *testing.T) {
+	output := os.Getenv("EF_FANOUT_OUTPUT")
+	if output == "" {
+		t.Skip("isolated benchmark only")
+	}
+	f, err := os.OpenFile(output, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	enc := json.NewEncoder(f)
+	ctx := context.Background()
+	const calls = 16
+	for _, n := range []int{2048, 8192} {
+		for layout, shift := range []int{0, 113} {
+			docs := fanoutDocs(n, shift)
+			x, err := NewResearchPacked(ctx, docs, docs[0].AvailableAt)
+			if err != nil {
+				t.Fatal(err)
+			}
+			w, err := NewResearchWorkspace(n)
+			if err != nil {
+				t.Fatal(err)
+			}
+			methods := []func(context.Context, string, int) ([]Hit, error){x.SearchResearchHeap,
+				func(ctx context.Context, q string, k int) ([]Hit, error) {
+					return x.SearchResearchWorkspace(ctx, q, k, w)
+				},
+				x.SearchResearchPage}
+			for _, family := range []byte{'s', 'c'} {
+				for _, terms := range []int{16, 64, 256} {
+					q := fanoutQuery(n, terms, shift, family)
+					var want []Hit
+					for _, k := range []int{1, 50, 200} {
+						want, err = methods[0](ctx, q, k)
+						if err != nil || len(want) == 0 {
+							t.Fatal("empty control", err)
+						}
+						for _, search := range methods[1:] {
+							got, e := search(ctx, q, k)
+							if e != nil || !reflect.DeepEqual(want, got) {
+								t.Fatalf("parity %d/%c/%d K=%d: %v", n, family, terms, k, e)
+							}
+						}
+					}
+					for rep := range 6 {
+						for pos := range 3 {
+							slot := (layout + rep + pos) % 3
+							runtime.GC()
+							var before, after runtime.MemStats
+							runtime.ReadMemStats(&before)
+							start := time.Now()
+							var got []Hit
+							for range calls {
+								got, err = methods[slot](ctx, q, 200)
+								if err != nil {
+									t.Fatal(err)
+								}
+							}
+							ns := time.Since(start).Nanoseconds() / calls
+							runtime.ReadMemStats(&after)
+							if !reflect.DeepEqual(want, got) {
+								t.Fatal("last timed score mismatch")
+							}
+							row := fanoutRow{Docs: n, Terms: terms, Layout: layout, Repeat: rep, Position: pos, Calls: calls,
+								Family: string(family), Arm: [3]string{"heap", "dense", "page"}[slot], NS: ns,
+								BytesPerCall: int64(after.TotalAlloc-before.TotalAlloc) / calls, DenseScratch: int64(12 * n)}
+							if err := enc.Encode(row); err != nil {
+								t.Fatal(err)
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+func TestPostingFanoutGuards(t *testing.T) {
+	ctx := context.Background()
+	docs := fanoutDocs(2048, 17)
+	x, err := NewResearchPacked(ctx, docs, docs[0].AvailableAt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	valid := fanoutQuery(2048, 256, 17, 'c')
+	invalid := valid + " oneMoreTerm"
+	a, e := x.SearchResearchHeap(ctx, valid, 200)
+	b, f := x.SearchResearchPage(ctx, valid, 200)
+	if e != nil || f != nil || !reflect.DeepEqual(a, b) {
+		t.Fatal("maximum active term parity", e, f)
+	}
+	for _, search := range []func(context.Context, string, int) ([]Hit, error){x.SearchResearchHeap, x.SearchResearchPage} {
+		if hit, err := search(ctx, invalid, 200); hit != nil || err == nil {
+			t.Fatal("query term cap not enforced")
+		}
+	}
+	if got, e := x.SearchResearchPage(&cancelAtCheck{Context: ctx, n: 270}, valid, 50); got != nil || e != context.Canceled {
+		t.Fatal("large partial run escaped cancellation", e)
+	}
+}

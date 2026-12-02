@@ -1,0 +1,363 @@
+package researchpublichybrid
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"reflect"
+	"runtime"
+	"runtime/metrics"
+	"sort"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+const overlapCalls, rebuildCalls, revisions = 480, 800, 6
+
+func (o *viewOwner) liveViews() int {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	return len(o.views)
+}
+
+type offeredRevision struct {
+	seq int
+	due time.Time
+}
+type rebuildQueue struct {
+	mu       sync.Mutex
+	pending  offeredRevision
+	done     bool
+	replaced int
+	kick     chan struct{}
+}
+
+func (q *rebuildQueue) offer(r offeredRevision) {
+	q.mu.Lock()
+	if q.pending.seq != 0 {
+		q.replaced++
+	}
+	q.pending = r
+	q.mu.Unlock()
+	select {
+	case q.kick <- struct{}{}:
+	default:
+	}
+}
+func (q *rebuildQueue) finish() {
+	q.mu.Lock()
+	q.done = true
+	q.mu.Unlock()
+	select {
+	case q.kick <- struct{}{}:
+	default:
+	}
+}
+func (q *rebuildQueue) next(allow bool) (offeredRevision, bool) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	if q.pending.seq == 0 {
+		return offeredRevision{}, q.done
+	}
+	if !allow {
+		return offeredRevision{}, false
+	}
+	r := q.pending
+	q.pending = offeredRevision{}
+	return r, false
+}
+
+func TestRebuildCoalescing(t *testing.T) {
+	q := &rebuildQueue{kick: make(chan struct{}, 1)}
+	q.offer(offeredRevision{seq: 1})
+	q.offer(offeredRevision{seq: 2})
+	if r, done := q.next(false); r.seq != 0 || done {
+		t.Fatal("admitted while blocked")
+	}
+	q.offer(offeredRevision{seq: 3})
+	q.finish()
+	if r, done := q.next(true); r.seq != 3 || done || q.replaced != 2 {
+		t.Fatal("did not retain newest pending revision")
+	}
+	if r, done := q.next(true); r.seq != 0 || !done {
+		t.Fatal("did not drain after final revision")
+	}
+}
+
+func TestRebuildIndexLimit(t *testing.T) {
+	ctx := context.Background()
+	build := func(shift int) *Index {
+		docs := fanoutDocs(2048, shift)
+		index, err := NewResearchPacked(ctx, docs, docs[0].AvailableAt)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return index
+	}
+	o := newViewOwner(true)
+	o.publish(build(31), 0)
+	_, a := o.pin()
+	o.publish(build(37), 1)
+	_, b := o.pin()
+	o.publish(build(41), 2)
+	q := &rebuildQueue{kick: make(chan struct{}, 1)}
+	q.offer(offeredRevision{seq: 3})
+	if r, _ := q.next(o.liveViews() < 3); r.seq != 0 || o.liveViews() != 3 {
+		t.Fatal("ignored three-index charge")
+	}
+	a()
+	if r, _ := q.next(o.liveViews() < 3); r.seq != 3 || o.liveViews() != 2 {
+		t.Fatal("release did not restore build capacity")
+	}
+	b()
+	if o.close() != 0 {
+		t.Fatal("charged views survived close")
+	}
+}
+
+type rebuildRow struct {
+	Rate, Pair, Calls, SparseTimely, BroadTimely, PostSparseTimely, PostBroadTimely, Late, Cancelled, Refused, P99US int
+	Built, Replaced, MaxIndexes, FinalGen, PeakTables, NoTable, Charge, Remaining, Dense                             int
+	FinalAgeUS, BuildUS, PeakBytes                                                                                   int64
+	Arm                                                                                                              string
+}
+
+func loadedRebuild(t *testing.T, source [][]Document, qs [3]string, rate int, hybrid bool) rebuildRow {
+	t.Helper()
+	runtime.GC()
+	heap := func() uint64 {
+		s := [1]metrics.Sample{{Name: "/memory/classes/heap/objects:bytes"}}
+		metrics.Read(s[:])
+		return s[0].Value.Uint64()
+	}
+	base := heap()
+	var peak atomic.Uint64
+	sample := func() {
+		h := heap()
+		for old := peak.Load(); h > old; old = peak.Load() {
+			if peak.CompareAndSwap(old, h) {
+				break
+			}
+		}
+	}
+	o, api := newViewOwner(hybrid), newBudgetAPI(hybrid)
+	x, err := NewResearchPacked(context.Background(), source[0], source[0][0].AvailableAt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	o.publish(x, 0)
+	x = nil
+	sample()
+	stopMonitor, monitorDone := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(monitorDone)
+		tick := time.NewTicker(time.Millisecond)
+		defer tick.Stop()
+		for {
+			select {
+			case <-stopMonitor:
+				return
+			case <-tick.C:
+				sample()
+			}
+		}
+	}()
+	var payload [3][]byte
+	for i, s := range qs {
+		payload[i], err = json.Marshal(struct{ Query string }{s})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	jobs := make(chan churnJob, 16)
+	var replies [rebuildCalls]budgetReply
+	var dues [rebuildCalls]time.Time
+	var workers sync.WaitGroup
+	for range 4 {
+		workers.Add(1)
+		go func() {
+			defer workers.Done()
+			for j := range jobs {
+				ctx, cancel := context.WithDeadline(context.Background(), j.due.Add(4*time.Millisecond))
+				rr := httptest.NewRecorder()
+				req := httptest.NewRequest(http.MethodPost, "/search", bytes.NewReader(payload[j.i%3])).WithContext(ctx)
+				api.serve(rr, req, &j.v.budgetView)
+				replies[j.i] = budgetReply{j.v.gen, time.Now(), rr.Body.Bytes(), rr.Code}
+				cancel()
+				j.done()
+			}
+		}()
+	}
+	begin := time.Now().Add(4 * time.Millisecond)
+	offerStart := begin
+	gap := time.Second / time.Duration(rate)
+	queue := &rebuildQueue{kick: make(chan struct{}, 1)}
+	built := make(chan error, 1)
+	row := rebuildRow{Rate: rate, Calls: rebuildCalls, Arm: "block", MaxIndexes: 1}
+	if hybrid {
+		row.Arm = "hybrid"
+		row.Charge = budgetCharge
+	}
+	_, releaseOld := o.pin()
+	go func() {
+		defer releaseOld()
+		for i := 1; i <= revisions; i++ {
+			at := offerStart.Add(time.Duration(65*i) * gap)
+			time.Sleep(time.Until(at))
+			queue.offer(offeredRevision{i, at})
+			if i == 3 {
+				releaseOld()
+			}
+		}
+		queue.finish()
+	}()
+	go func() {
+		for {
+			live := o.liveViews()
+			pending, done := queue.next(live < 3)
+			if done {
+				built <- nil
+				return
+			}
+			if pending.seq == 0 {
+				select {
+				case <-queue.kick:
+				case <-time.After(time.Millisecond):
+				}
+				continue
+			}
+			row.MaxIndexes = max(row.MaxIndexes, live+1)
+			at := time.Now()
+			docs := source[pending.seq]
+			next, e := NewResearchPacked(context.Background(), docs, docs[0].AvailableAt)
+			if e != nil {
+				built <- e
+				return
+			}
+			row.BuildUS += time.Since(at).Microseconds()
+			o.publish(next, pending.seq)
+			row.Built++
+			row.FinalGen = pending.seq
+			row.FinalAgeUS = time.Since(pending.due).Microseconds()
+			sample()
+		}
+	}()
+	for i := range rebuildCalls {
+		if i == overlapCalls {
+			if e := <-built; e != nil {
+				t.Fatal(e)
+			}
+			begin = time.Now().Add(3 * time.Millisecond)
+		}
+		due := begin.Add(time.Duration(i%overlapCalls) * gap)
+		time.Sleep(time.Until(due))
+		dues[i] = due
+		v, release := o.pin()
+		select {
+		case jobs <- churnJob{i, due, v, release}:
+		default:
+			replies[i] = budgetReply{gen: v.gen, finished: time.Now(), code: http.StatusServiceUnavailable}
+			release()
+		}
+	}
+	close(jobs)
+	workers.Wait()
+	sample()
+	close(stopMonitor)
+	<-monitorDone
+	row.Replaced = queue.replaced
+	row.PeakTables, row.NoTable, row.Remaining = o.peak, o.noTable, o.close()
+	row.PeakBytes = int64(peak.Load()) - int64(base)
+	// The index oracle is built only after the timed window.
+	var expected [revisions + 1][3][]Hit
+	for i, d := range source {
+		v, e := NewResearchPacked(context.Background(), d, d[0].AvailableAt)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for j, q := range qs {
+			expected[i][j], e = v.SearchResearchHeap(context.Background(), q, 50)
+			if e != nil {
+				t.Fatal(e)
+			}
+		}
+	}
+	var latency [rebuildCalls]int
+	for i, reply := range replies {
+		elapsed := reply.finished.Sub(dues[i])
+		latency[i] = int(elapsed.Microseconds())
+		if i >= overlapCalls && reply.gen != revisions {
+			t.Fatal("post-build request used stale view")
+		}
+		switch reply.code {
+		case http.StatusServiceUnavailable:
+			row.Refused++
+		case http.StatusGatewayTimeout:
+			row.Cancelled++
+		case http.StatusOK:
+			var b budgetResponse
+			if e := json.Unmarshal(reply.raw, &b); e != nil || !reflect.DeepEqual(b.Hits, expected[reply.gen][i%3]) {
+				t.Fatal("live build result mismatch", i, e)
+			}
+			if b.Dense {
+				row.Dense++
+			}
+			if elapsed > 4*time.Millisecond {
+				row.Late++
+			} else if i%3 == 0 {
+				row.SparseTimely++
+				if i >= overlapCalls {
+					row.PostSparseTimely++
+				}
+			} else {
+				row.BroadTimely++
+				if i >= overlapCalls {
+					row.PostBroadTimely++
+				}
+			}
+		default:
+			t.Fatal("invalid terminal status", reply.code)
+		}
+	}
+	sort.Ints(latency[:])
+	row.P99US = latency[(99*rebuildCalls+99)/100-1]
+	return row
+}
+
+func TestLoadedRebuild(t *testing.T) {
+	path := os.Getenv("EF_FANOUT_OUTPUT")
+	if path == "" {
+		t.Skip("isolated benchmark only")
+	}
+	f, e := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	enc := json.NewEncoder(f)
+	shift := 1103
+	if os.Getenv("EF_REBUILD_REPEAT") == "1" {
+		shift = 3139
+	}
+	for pair := range 4 {
+		source := make([][]Document, revisions+1)
+		for i := range source {
+			source[i] = fanoutDocs(budgetDocs, shift+113*pair+37*i)
+		}
+		qs := [3]string{fanoutQuery(budgetDocs, 16, 97*pair, 's'), fanoutQuery(budgetDocs, 256, 0, 'c'), fanoutQuery(budgetDocs, 256, 0, 'h')}
+		for _, rate := range []int{9000, 12000} {
+			for pos := range 2 {
+				row := loadedRebuild(t, source, qs, rate, (pair+pos)%2 == 1)
+				row.Pair = pair
+				if e := enc.Encode(row); e != nil {
+					t.Fatal(e)
+				}
+			}
+		}
+	}
+}

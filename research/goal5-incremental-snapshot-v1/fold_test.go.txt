@@ -1,0 +1,292 @@
+package researchpublichybrid
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"reflect"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+	"unicode/utf8"
+)
+
+type documentMutation struct {
+	id     string
+	doc    Document
+	remove bool
+}
+type documentBatch struct {
+	seq    int
+	cutoff time.Time
+	ops    []documentMutation
+}
+type foldedQueue struct {
+	mu       sync.Mutex
+	kick     chan struct{}
+	docs     map[string]Document
+	current  int
+	cutoff   time.Time
+	pending  offeredRevision
+	done     bool
+	replaced int
+}
+
+func newFoldedQueue(seed []Document, cutoff time.Time) *foldedQueue {
+	q := &foldedQueue{kick: make(chan struct{}, 1), docs: make(map[string]Document, len(seed)), cutoff: cutoff}
+	for _, d := range seed {
+		q.docs[d.ID] = d
+	}
+	return q
+}
+func (q *foldedQueue) signal() {
+	select {
+	case q.kick <- struct{}{}:
+	default:
+	}
+}
+
+func fitsPackedText(text string) bool {
+	if len(text) == 0 || len(text) > 262144 || !utf8.ValidString(text) {
+		return false
+	}
+	if len(text) < (1<<(32-postingDocBits))*2-1 {
+		return true
+	}
+	seen := map[string]int{}
+	for _, term := range tokens(text) {
+		seen[term]++
+		if seen[term] >= 1<<(32-postingDocBits) {
+			return false
+		}
+	}
+	return true
+}
+
+func (q *foldedQueue) apply(b documentBatch, due time.Time) error {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	if q.done || b.seq != q.current+1 || !b.cutoff.After(q.cutoff) || len(b.ops) == 0 {
+		return errors.New("out-of-order document batch")
+	}
+	seen := make(map[string]bool, len(b.ops))
+	count := len(q.docs)
+	for _, m := range b.ops {
+		if m.id == "" || seen[m.id] {
+			return errors.New("duplicate mutation identity")
+		}
+		seen[m.id] = true
+		_, exists := q.docs[m.id]
+		if m.remove {
+			if !exists {
+				return errors.New("delete of missing document")
+			}
+			count--
+		} else {
+			if m.doc.ID != m.id || len(m.id) > 256 || !fitsPackedText(m.doc.Text) ||
+				m.doc.AvailableAt.IsZero() || m.doc.AvailableAt.After(b.cutoff) {
+				return errors.New("invalid document mutation")
+			}
+			if !exists {
+				count++
+			}
+		}
+	}
+	if count < 1 || count > budgetDocs {
+		return errors.New("document budget exceeded")
+	}
+	for _, m := range b.ops {
+		if m.remove {
+			delete(q.docs, m.id)
+		} else {
+			q.docs[m.id] = m.doc
+		}
+	}
+	q.current = b.seq
+	q.cutoff = b.cutoff
+	if q.pending.seq != 0 {
+		q.replaced++
+	}
+	q.pending = offeredRevision{b.seq, due}
+	q.signal()
+	return nil
+}
+
+func (q *foldedQueue) finish() { q.mu.Lock(); q.done = true; q.mu.Unlock(); q.signal() }
+
+func (q *foldedQueue) take(allow bool) (offeredRevision, []Document, time.Time, bool) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	if q.pending.seq == 0 {
+		return offeredRevision{}, nil, time.Time{}, q.done
+	}
+	if !allow {
+		return offeredRevision{}, nil, time.Time{}, false
+	}
+	pending := q.pending
+	q.pending = offeredRevision{}
+	out := make([]Document, 0, len(q.docs))
+	for _, d := range q.docs {
+		out = append(out, d)
+	}
+	return pending, out, q.cutoff, false
+}
+
+func TestFoldedMutations(t *testing.T) {
+	now := time.Unix(100, 0).UTC()
+	q := newFoldedQueue([]Document{{"a", "alpha", now}, {"b", "beta", now}}, now)
+	at := now.Add(time.Second)
+	good := documentBatch{1, at, []documentMutation{{id: "a", doc: Document{"a", "alpha revised", at}}, {id: "b", remove: true},
+		{id: "c", doc: Document{"c", "gamma", at}}}}
+	bad := good
+	bad.seq = 2
+	if q.apply(bad, at) == nil {
+		t.Fatal("accepted gap")
+	}
+	bad = good
+	bad.ops = append(append([]documentMutation(nil), good.ops...), good.ops[0])
+	if q.apply(bad, at) == nil || q.current != 0 || len(q.docs) != 2 || q.docs["a"].Text != "alpha" {
+		t.Fatal("partial invalid batch")
+	}
+	if e := q.apply(good, at); e != nil {
+		t.Fatal(e)
+	}
+	bad = documentBatch{2, at, []documentMutation{{id: "a", remove: true}}}
+	if q.apply(bad, at) == nil || q.current != 1 {
+		t.Fatal("cutoff regression accepted")
+	}
+	bt := at.Add(time.Second)
+	bad = documentBatch{2, bt, []documentMutation{{id: "a", doc: Document{"a", strings.Repeat("a ", 1<<(32-postingDocBits)), bt}}}}
+	if q.apply(bad, bt) == nil || q.current != 1 {
+		t.Fatal("accepted an unbuildable packed term frequency")
+	}
+	bad = documentBatch{2, bt, []documentMutation{{id: "a", remove: true}, {id: "d", doc: Document{"d", "future", bt.Add(time.Nanosecond)}}}}
+	if q.apply(bad, bt) == nil || q.current != 1 || q.docs["a"].Text != "alpha revised" {
+		t.Fatal("future mutation escaped atomic validation")
+	}
+	if e := q.apply(documentBatch{2, bt, []documentMutation{{id: "d", doc: Document{"d", "delta", bt}}}}, bt); e != nil {
+		t.Fatal(e)
+	}
+	if r, _, _, _ := q.take(false); r.seq != 0 {
+		t.Fatal("build lease bypass")
+	}
+	r, docs, cut, done := q.take(true)
+	if done || r.seq != 2 || !cut.Equal(bt) || q.replaced != 1 {
+		t.Fatal("coalesced source boundary")
+	}
+	got := map[string]string{}
+	for _, d := range docs {
+		got[d.ID] = d.Text
+	}
+	if !reflect.DeepEqual(got, map[string]string{"a": "alpha revised", "c": "gamma", "d": "delta"}) {
+		t.Fatal("mutation lost", got)
+	}
+	q.finish()
+	if _, _, _, done := q.take(true); !done {
+		t.Fatal("finished source not drained")
+	}
+	x, e := NewResearchPacked(context.Background(), docs, cut)
+	if e != nil {
+		t.Fatal(e)
+	}
+	h, e := x.SearchResearchHeap(context.Background(), "alpha revised beta gamma delta", 50)
+	if e != nil || len(h) != 3 {
+		t.Fatal("wrong visible candidates", e, h)
+	}
+}
+
+func TestFoldedConcurrentSnapshot(t *testing.T) {
+	at := time.Unix(100, 0).UTC()
+	q := newFoldedQueue([]Document{{"a", "same", at}, {"b", "same", at}}, at)
+	go func() {
+		defer q.finish()
+		for i := 1; i <= 64; i++ {
+			cut := at.Add(time.Duration(i) * time.Second)
+			text := fmt.Sprintf("revision %d", i)
+			b := documentBatch{i, cut, []documentMutation{{id: "a", doc: Document{"a", text, cut}}, {id: "b", doc: Document{"b", text, cut}}}}
+			if e := q.apply(b, cut); e != nil {
+				t.Error(e)
+				return
+			}
+		}
+	}()
+	last, taken := 0, 0
+	for {
+		r, docs, cut, done := q.take(true)
+		if done {
+			break
+		}
+		if r.seq == 0 {
+			<-q.kick
+			continue
+		}
+		if r.seq <= last || len(docs) != 2 || !cut.Equal(at.Add(time.Duration(r.seq)*time.Second)) {
+			t.Fatal("non-atomic snapshot number", r.seq, cut)
+		}
+		for _, doc := range docs {
+			if doc.Text != fmt.Sprintf("revision %d", r.seq) || !doc.AvailableAt.Equal(cut) {
+				t.Fatal("copied across batch boundary", doc, r)
+			}
+		}
+		last = r.seq
+		taken++
+	}
+	if last != 64 || q.replaced+taken != 64 {
+		t.Fatal("latest fold lost", last, taken, q.replaced)
+	}
+}
+
+func oracleSnapshots(base []Document, batches []documentBatch) ([][]Document, []time.Time) {
+	views := [][]Document{append([]Document(nil), base...)}
+	cutoffs := []time.Time{base[0].AvailableAt}
+	for _, batch := range batches {
+		next := append([]Document(nil), views[len(views)-1]...)
+		for _, edit := range batch.ops {
+			pos := -1
+			for j, d := range next {
+				if d.ID == edit.id {
+					pos = j
+					break
+				}
+			}
+			if edit.remove {
+				next = append(next[:pos], next[pos+1:]...)
+			} else if pos >= 0 {
+				next[pos] = edit.doc
+			} else {
+				next = append(next, edit.doc)
+			}
+		}
+		views = append(views, next)
+		cutoffs = append(cutoffs, batch.cutoff)
+	}
+	return views, cutoffs
+}
+
+func fixtureBatches(base []Document) []documentBatch {
+	out := make([]documentBatch, revisions)
+	for i := range out {
+		seq := i + 1
+		at := base[0].AvailableAt.Add(time.Duration(seq) * time.Second)
+		b := documentBatch{seq: seq, cutoff: at}
+		for j := range 32 {
+			d := base[64*i+j]
+			switch {
+			case j < 16:
+				d.Text += fmt.Sprintf(" c%d h%d c%d", seq, j, j)
+				d.AvailableAt = at
+				b.ops = append(b.ops, documentMutation{id: d.ID, doc: d})
+			case j < 24:
+				b.ops = append(b.ops, documentMutation{id: d.ID, remove: true})
+			default:
+				d.ID = fmt.Sprintf("new-%d-%d", seq, j)
+				d.Text += " c0 c1 h3"
+				d.AvailableAt = at
+				b.ops = append(b.ops, documentMutation{id: d.ID, doc: d})
+			}
+		}
+		out[i] = b
+	}
+	return out
+}

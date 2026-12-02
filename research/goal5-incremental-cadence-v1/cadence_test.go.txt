@@ -1,0 +1,52 @@
+package researchpublichybrid
+
+import (
+	"testing"
+	"time"
+)
+
+func rebuildReady(now, first, last time.Time) bool {
+	return !now.Before(last.Add(12*time.Millisecond)) || !now.Before(first.Add(20*time.Millisecond))
+}
+
+func TestRebuildCadence(t *testing.T) {
+	t0 := time.Unix(1, 0)
+	ms := time.Millisecond
+	for _, tc := range []struct {
+		now, last time.Duration
+		want      bool
+	}{
+		{11 * ms, 0, false}, {12 * ms, 0, true}, {19 * ms, 10 * ms, false}, {20 * ms, 19 * ms, true},
+	} {
+		if rebuildReady(t0.Add(tc.now), t0, t0.Add(tc.last)) != tc.want {
+			t.Fatal("cadence boundary", tc)
+		}
+	}
+	q := newFoldedQueue([]Document{{"a", "initial", t0}}, t0)
+	first := documentBatch{1, t0.Add(time.Second), []documentMutation{{id: "a", doc: Document{"a", "first", t0}}}}
+	second := documentBatch{2, t0.Add(2 * time.Second), []documentMutation{{id: "a", doc: Document{"a", "latest", t0}}}}
+	if err := q.apply(first, t0); err != nil {
+		t.Fatal(err)
+	}
+	start := q.pendingSince
+	if err := q.apply(second, t0); err != nil {
+		t.Fatal(err)
+	}
+	last := q.lastAccepted
+	if q.pendingSince != start || last.Before(start) {
+		t.Fatal("newer mutation reset the hard bound")
+	}
+	q.finish()
+	if r, _, _, done := q.takeAt(true, true, last); r.seq != 0 || done {
+		t.Fatal("finish bypassed cadence")
+	}
+	if r, _, _, _ := q.takeAt(false, true, last.Add(time.Second)); r.seq != 0 {
+		t.Fatal("clock bypassed capacity")
+	}
+	if r, d, _, _ := q.takeAt(true, true, last.Add(time.Second)); r.seq != 2 || len(d) != 1 || d[0].Text != "latest" || !q.pendingSince.IsZero() {
+		t.Fatal("did not take and reset latest folded source", r, d)
+	}
+	if _, _, _, done := q.takeAt(true, true, last.Add(time.Second)); !done {
+		t.Fatal("drained queue still pending")
+	}
+}

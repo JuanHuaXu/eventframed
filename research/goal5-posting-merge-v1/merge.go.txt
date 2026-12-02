@@ -1,0 +1,143 @@
+package researchpublichybrid
+
+import (
+	"context"
+	"errors"
+	"math"
+	"sort"
+	"unicode/utf8"
+)
+
+type researchCursor struct {
+	rows []uint32
+	term int
+	idf  float64
+}
+
+func cursorBefore(a, b researchCursor) bool {
+	ad, bd := a.rows[0]&postingDocMask, b.rows[0]&postingDocMask
+	return ad < bd || ad == bd && a.term < b.term
+}
+
+func lowerCursor(c []researchCursor, i int) {
+	for {
+		j := 2*i + 1
+		if j >= len(c) {
+			return
+		}
+		if j+1 < len(c) && cursorBefore(c[j+1], c[j]) {
+			j++
+		}
+		if !cursorBefore(c[j], c[i]) {
+			return
+		}
+		c[j], c[i] = c[i], c[j]
+		i = j
+	}
+}
+
+func retainResearchHit(out []Hit, h Hit, k int) []Hit {
+	if len(out) < k {
+		out = append(out, h)
+		for i := len(out) - 1; i > 0; {
+			p := (i - 1) / 2
+			if !better(out[p], out[i]) {
+				break
+			}
+			out[p], out[i] = out[i], out[p]
+			i = p
+		}
+	} else if better(h, out[0]) {
+		out[0] = h
+		for i := 0; ; {
+			j := 2*i + 1
+			if j >= len(out) {
+				break
+			}
+			if j+1 < len(out) && better(out[j], out[j+1]) {
+				j++
+			}
+			if !better(out[i], out[j]) {
+				break
+			}
+			out[i], out[j] = out[j], out[i]
+			i = j
+		}
+	}
+	return out
+}
+
+// SearchResearchMerge accumulates each document in the same term order as
+// scores, then discards it after bounded heap selection.
+func (x *Index) SearchResearchMerge(ctx context.Context, query string, k int) ([]Hit, error) {
+	if err := validCap(ctx, k); err != nil {
+		return nil, err
+	}
+	if x == nil || len(query) == 0 || len(query) > 4096 || !utf8.ValidString(query) {
+		return nil, errors.New("invalid hybrid query")
+	}
+	if x.packed == nil {
+		return x.SearchResearchHeap(ctx, query, k)
+	}
+	terms := tokens(query)
+	sort.Strings(terms)
+	var scratch [256]researchCursor
+	c := scratch[:0]
+	unique := 0
+	for i, t := range terms {
+		if i > 0 && t == terms[i-1] {
+			continue
+		}
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if unique == 256 {
+			return nil, errors.New("invalid hybrid query tokens")
+		}
+		unique++
+		p := x.packed[t]
+		if len(p) != 0 {
+			df := float64(len(p))
+			idf := math.Log1p((float64(len(x.ids)) - df + .5) / (df + .5))
+			c = append(c, researchCursor{p, i, idf})
+		}
+	}
+	if unique == 0 {
+		return nil, errors.New("invalid hybrid query tokens")
+	}
+	for i := len(c)/2 - 1; i >= 0; i-- {
+		lowerCursor(c, i)
+	}
+	avg := float64(x.stats.Tokens) / float64(len(x.ids))
+	out := make([]Hit, 0, min(k, len(x.ids)))
+	n := 0
+	for len(c) > 0 {
+		doc := int(c[0].rows[0] & postingDocMask)
+		var score float64
+		for len(c) > 0 && int(c[0].rows[0]&postingDocMask) == doc {
+			if n%256 == 0 {
+				if err := ctx.Err(); err != nil {
+					return nil, err
+				}
+			}
+			n++
+			v := c[0]
+			tf := float64(v.rows[0] >> postingDocBits)
+			score += v.idf * tf * 2.2 / (tf + 1.2*(.25+.75*float64(x.lengths[doc])/avg))
+			v.rows = v.rows[1:]
+			if len(v.rows) == 0 {
+				c[0] = c[len(c)-1]
+				c = c[:len(c)-1]
+			} else {
+				c[0] = v
+			}
+			lowerCursor(c, 0)
+		}
+		out = retainResearchHit(out, Hit{x.ids[doc], score}, k)
+	}
+	order(out)
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return out, nil
+}

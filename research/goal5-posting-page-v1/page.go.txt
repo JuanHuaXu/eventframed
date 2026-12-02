@@ -1,0 +1,105 @@
+package researchpublichybrid
+
+import (
+	"context"
+	"errors"
+	"math"
+	"math/bits"
+	"sort"
+	"unicode/utf8"
+)
+
+const researchPageSize = 256
+
+// SearchResearchPage makes a score exact before offering it to the top-K
+// heap. Every stream is already sorted by document ordinal; block processing
+// changes neither the postings examined nor the term order for a document.
+func (x *Index) SearchResearchPage(ctx context.Context, query string, k int) ([]Hit, error) {
+	if err := validCap(ctx, k); err != nil {
+		return nil, err
+	}
+	if x == nil || len(query) == 0 || len(query) > 4096 || !utf8.ValidString(query) {
+		return nil, errors.New("invalid hybrid query")
+	}
+	if x.packed == nil {
+		return x.SearchResearchHeap(ctx, query, k)
+	}
+	q := tokens(query)
+	sort.Strings(q)
+	var buf [256]researchCursor
+	streams := buf[:0]
+	unique := 0
+	for i, term := range q {
+		if i > 0 && term == q[i-1] {
+			continue
+		}
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if unique == 256 {
+			return nil, errors.New("invalid hybrid query tokens")
+		}
+		unique++
+		p := x.packed[term]
+		if len(p) != 0 {
+			df := float64(len(p))
+			idf := math.Log1p((float64(len(x.ids)) - df + .5) / (df + .5))
+			streams = append(streams, researchCursor{rows: p, idf: idf})
+		}
+	}
+	if unique == 0 {
+		return nil, errors.New("invalid hybrid query tokens")
+	}
+	avg := float64(x.stats.Tokens) / float64(len(x.ids))
+	out := make([]Hit, 0, min(k, len(x.ids)))
+	var values [researchPageSize]float64
+	seen := 0
+	for len(streams) > 0 {
+		base := postingDocMask + 1
+		for _, s := range streams {
+			base = min(base, int(s.rows[0]&postingDocMask))
+		}
+		base &^= researchPageSize - 1
+		var touched [researchPageSize / 64]uint64
+		keep := 0
+		for _, s := range streams {
+			for len(s.rows) != 0 {
+				v := s.rows[0]
+				doc := int(v & postingDocMask)
+				offset := doc - base
+				if offset >= researchPageSize {
+					break
+				}
+				if seen%256 == 0 {
+					if err := ctx.Err(); err != nil {
+						return nil, err
+					}
+				}
+				seen++
+				tf := float64(v >> postingDocBits)
+				values[offset] += s.idf * tf * 2.2 / (tf + 1.2*(.25+.75*float64(x.lengths[doc])/avg))
+				touched[offset/64] |= uint64(1) << (offset % 64)
+				s.rows = s.rows[1:]
+			}
+			if len(s.rows) != 0 {
+				// Stable compaction preserves term order in the next block.
+				streams[keep] = s
+				keep++
+			}
+		}
+		streams = streams[:keep]
+		for word, mask := range touched {
+			for mask != 0 {
+				i := 64*word + bits.TrailingZeros64(mask)
+				out = retainResearchHit(out, Hit{x.ids[base+i], values[i]}, k)
+				values[i] = 0
+				mask &= mask - 1
+			}
+		}
+	}
+	order(out)
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return out, nil
+}

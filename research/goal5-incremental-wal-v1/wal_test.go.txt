@@ -1,0 +1,370 @@
+package researchpublichybrid
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"hash/crc32"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"reflect"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+const sourceMagic = "EF-SOURCE-1:"
+const maxSourceFrame = 8 << 20
+
+type sourceOp struct {
+	ID     string
+	Doc    Document
+	Delete bool
+}
+type sourceBatch struct {
+	Seq    int
+	Cutoff time.Time
+	Ops    []sourceOp
+}
+
+func encodeBatch(b documentBatch) ([]byte, error) {
+	w := sourceBatch{Seq: b.seq, Cutoff: b.cutoff.UTC(), Ops: make([]sourceOp, len(b.ops))}
+	for i, o := range b.ops {
+		w.Ops[i] = sourceOp{o.id, o.doc, o.remove}
+		w.Ops[i].Doc.AvailableAt = o.doc.AvailableAt.UTC()
+	}
+	return json.Marshal(w)
+}
+
+func decodeBatch(raw []byte) (documentBatch, error) {
+	var w sourceBatch
+	if err := json.Unmarshal(raw, &w); err != nil {
+		return documentBatch{}, err
+	}
+	b := documentBatch{seq: w.Seq, cutoff: w.Cutoff, ops: make([]documentMutation, len(w.Ops))}
+	for i, o := range w.Ops {
+		b.ops[i] = documentMutation{id: o.ID, doc: o.Doc, remove: o.Delete}
+	}
+	return b, nil
+}
+
+type sourceReceipt struct {
+	Seq    int
+	Digest [32]byte
+}
+type sourceWAL struct {
+	mu     sync.Mutex
+	q      *foldedQueue
+	file   *os.File
+	seen   map[int]sourceReceipt
+	poison error
+	cut    func(string)
+}
+
+func sourceHeader(seed []Document, cut time.Time) ([]byte, error) {
+	raw, e := json.Marshal(struct {
+		Seed   []Document
+		Cutoff time.Time
+	}{seed, cut.UTC()})
+	if e != nil {
+		return nil, e
+	}
+	anchor := sha256.Sum256(raw)
+	return append([]byte(sourceMagic), anchor[:]...), nil
+}
+
+func openSource(path string, seed []Document, cut time.Time, newFile bool) (wal *sourceWAL, err error) {
+	header, e := sourceHeader(seed, cut)
+	if e != nil {
+		return nil, e
+	}
+	flags := os.O_RDWR
+	if newFile {
+		flags |= os.O_CREATE | os.O_EXCL
+	}
+	f, e := os.OpenFile(path, flags, 0600)
+	if e != nil {
+		return nil, e
+	}
+	defer func() {
+		if err != nil {
+			_ = f.Close()
+		}
+	}()
+	w := &sourceWAL{q: newFoldedQueue(seed, cut), file: f, seen: map[int]sourceReceipt{}}
+	if newFile {
+		if e = writeFullSource(f, header); e == nil {
+			e = f.Sync()
+		}
+		if e != nil {
+			return nil, e
+		}
+	} else {
+		got := make([]byte, len(header))
+		if _, e = io.ReadFull(f, got); e != nil || !bytes.Equal(got, header) {
+			return nil, errors.New("bad source identity")
+		}
+		if e = w.replay(int64(len(header))); e != nil {
+			return nil, e
+		}
+	}
+	w.q.beforeCommit = w.append
+	return w, nil
+}
+
+func writeFullSource(w io.Writer, b []byte) error {
+	n, e := w.Write(b)
+	if e == nil && n != len(b) {
+		e = io.ErrShortWrite
+	}
+	return e
+}
+
+func (w *sourceWAL) replay(offset int64) error {
+	dropTail := func() error {
+		if e := w.file.Truncate(offset); e != nil {
+			return e
+		}
+		if e := w.file.Sync(); e != nil {
+			return e
+		}
+		_, e := w.file.Seek(offset, io.SeekStart)
+		return e
+	}
+	for {
+		var frame [12]byte
+		n, e := io.ReadFull(w.file, frame[:])
+		if n == 0 && e == io.EOF {
+			return nil
+		}
+		if e == io.ErrUnexpectedEOF {
+			return dropTail()
+		}
+		if e != nil {
+			return e
+		}
+		size := binary.BigEndian.Uint32(frame[:4])
+		if size == 0 || size > maxSourceFrame || binary.BigEndian.Uint32(frame[8:]) != ^size {
+			return errors.New("invalid frame size")
+		}
+		payload := make([]byte, size)
+		if _, e = io.ReadFull(w.file, payload); e == io.EOF || e == io.ErrUnexpectedEOF {
+			return dropTail()
+		} else if e != nil {
+			return e
+		}
+		if crc32.ChecksumIEEE(payload) != binary.BigEndian.Uint32(frame[4:]) {
+			return errors.New("bad source checksum")
+		}
+		b, e := decodeBatch(payload)
+		if e != nil {
+			return e
+		}
+		if e = w.q.apply(b, time.Time{}); e != nil {
+			return e
+		}
+		w.seen[b.seq] = sourceReceipt{b.seq, sha256.Sum256(payload)}
+		offset += 12 + int64(size)
+	}
+}
+
+func (w *sourceWAL) append(b documentBatch) error {
+	payload, e := encodeBatch(b)
+	if e != nil {
+		return e
+	}
+	if len(payload) == 0 || len(payload) > maxSourceFrame {
+		return errors.New("source frame exceeds cap")
+	}
+	frame := make([]byte, 12, len(payload)+12)
+	binary.BigEndian.PutUint32(frame[:4], uint32(len(payload)))
+	binary.BigEndian.PutUint32(frame[4:], crc32.ChecksumIEEE(payload))
+	binary.BigEndian.PutUint32(frame[8:], ^uint32(len(payload)))
+	frame = append(frame, payload...)
+	if w.cut != nil {
+		w.cut("before")
+		half := 12 + len(payload)/2
+		if e = writeFullSource(w.file, frame[:half]); e == nil {
+			w.cut("partial")
+			e = writeFullSource(w.file, frame[half:])
+		}
+	} else {
+		e = writeFullSource(w.file, frame)
+	}
+	if e == nil {
+		e = w.file.Sync()
+	}
+	if e != nil {
+		w.poison = e
+		return e
+	}
+	if w.cut != nil {
+		w.cut("synced")
+	}
+	return nil
+}
+
+func (w *sourceWAL) accept(b documentBatch, at time.Time) (sourceReceipt, bool, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.poison != nil {
+		return sourceReceipt{}, false, w.poison
+	}
+	raw, e := encodeBatch(b)
+	if e != nil {
+		return sourceReceipt{}, false, e
+	}
+	r := sourceReceipt{b.seq, sha256.Sum256(raw)}
+	if old, ok := w.seen[b.seq]; ok {
+		if old != r {
+			return sourceReceipt{}, false, errors.New("conflicting source retry")
+		}
+		return old, true, nil
+	}
+	if e = w.q.apply(b, at); e != nil {
+		return sourceReceipt{}, false, e
+	}
+	w.seen[b.seq] = r
+	return r, false, nil
+}
+
+func sourceFixture() ([]Document, time.Time, documentBatch) {
+	at := time.Unix(42, 0).UTC()
+	seed := []Document{{"a", "alpha", at}, {"b", "beta", at}}
+	next := at.Add(time.Second)
+	return seed, at, documentBatch{1, next, []documentMutation{{id: "a", remove: true}, {id: "b", doc: Document{"b", "beta revised", next}}}}
+}
+
+func TestSourceProcessCuts(t *testing.T) {
+	seed, at, b := sourceFixture()
+	if phase := os.Getenv("EF_SOURCE_CUT"); phase != "" {
+		w, e := openSource(os.Getenv("EF_SOURCE_FILE"), seed, at, false)
+		if e != nil {
+			t.Fatal(e)
+		}
+		die := func() {
+			p, _ := os.FindProcess(os.Getpid())
+			if e := p.Kill(); e != nil {
+				panic(e)
+			}
+			select {}
+		}
+		w.cut = func(point string) {
+			if phase == point {
+				die()
+			}
+		}
+		if _, _, e = w.accept(b, at); e != nil {
+			t.Fatal(e)
+		}
+		fmt.Println("SOURCE_ACK")
+		if phase == "acked" {
+			die()
+		}
+		t.Fatal("missed process cut")
+	}
+	for _, phase := range []string{"before", "partial", "synced", "acked"} {
+		t.Run(phase, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "source.log")
+			w, e := openSource(path, seed, at, true)
+			if e != nil {
+				t.Fatal(e)
+			}
+			if e = w.file.Close(); e != nil {
+				t.Fatal(e)
+			}
+			exe, e := os.Executable()
+			if e != nil {
+				t.Fatal(e)
+			}
+			cmd := exec.Command(exe, "-test.run=^TestSourceProcessCuts$")
+			cmd.Env = append(os.Environ(), "EF_SOURCE_CUT="+phase, "EF_SOURCE_FILE="+path)
+			log, e := cmd.CombinedOutput()
+			var exit *exec.ExitError
+			if !errors.As(e, &exit) || exit.Sys().(syscall.WaitStatus).Signal() != syscall.SIGKILL ||
+				bytes.Contains(log, []byte("SOURCE_ACK")) != (phase == "acked") {
+				t.Fatal("cut failed", phase, e, string(log))
+			}
+			w, e = openSource(path, seed, at, false)
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer w.file.Close()
+			visible := phase == "synced" || phase == "acked"
+			if (w.q.current == 1) != visible {
+				t.Fatal("wrong recovered prefix")
+			}
+			r, dup, e := w.accept(b, at)
+			if e != nil || dup != visible || r.Seq != 1 {
+				t.Fatal("idempotent replay", e, dup)
+			}
+			want := map[string]Document{"b": b.ops[1].doc}
+			if !reflect.DeepEqual(w.q.docs, want) {
+				t.Fatal("recovered source differs")
+			}
+			bad := b
+			bad.cutoff = bad.cutoff.Add(time.Second)
+			if _, _, e := w.accept(bad, at); e == nil {
+				t.Fatal("accepted conflicting retry")
+			}
+		})
+	}
+}
+
+func TestSourceRejectsCorruption(t *testing.T) {
+	seed, at, b := sourceFixture()
+	path := filepath.Join(t.TempDir(), "source.log")
+	w, e := openSource(path, seed, at, true)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, _, e = w.accept(b, at); e != nil {
+		t.Fatal(e)
+	}
+	if e = w.file.Close(); e != nil {
+		t.Fatal(e)
+	}
+	wrong := append([]Document(nil), seed...)
+	wrong[0].Text = "other"
+	if w, e := openSource(path, wrong, at, false); e == nil {
+		w.file.Close()
+		t.Fatal("wrong source accepted")
+	}
+	raw, e := os.ReadFile(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	raw[len(raw)-1] ^= 1
+	if e = os.WriteFile(path, raw, 0600); e != nil {
+		t.Fatal(e)
+	}
+	if w, e := openSource(path, seed, at, false); e == nil {
+		w.file.Close()
+		t.Fatal("bad complete frame accepted")
+	}
+	after, e := os.ReadFile(path)
+	if e != nil || !bytes.Equal(after, raw) {
+		t.Fatal("corrupt frame evidence was overwritten", e)
+	}
+	// Restore the payload; a length-only flip must not look like a torn tail.
+	raw[len(raw)-1] ^= 1
+	headerSize := len(sourceMagic) + sha256.Size
+	raw[headerSize+3] ^= 128
+	if e = os.WriteFile(path, raw, 0600); e != nil {
+		t.Fatal(e)
+	}
+	if w, e := openSource(path, seed, at, false); e == nil {
+		w.file.Close()
+		t.Fatal("bad complete length accepted")
+	}
+	after, e = os.ReadFile(path)
+	if e != nil || !bytes.Equal(after, raw) {
+		t.Fatal("length corruption was truncated", e)
+	}
+}

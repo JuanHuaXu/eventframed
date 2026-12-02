@@ -1,0 +1,53 @@
+package researchpublichybrid
+
+import "context"
+
+// Keep sorted term order within each page. A zero slot means untouched:
+// packed postings have positive tf, positive IDF and finite normalization.
+func (x *Index) scanResearchBlocks(ctx context.Context, streams []researchCursor, out []Hit, k int, avg float64) ([]Hit, error) {
+	var values [researchPageSize]float64
+	seen := 0
+	for len(streams) > 0 {
+		base := postingDocMask + 1
+		for _, s := range streams {
+			base = min(base, int(s.rows[0]&postingDocMask))
+		}
+		base &^= researchPageSize - 1
+		keep := 0
+		for _, s := range streams {
+			for len(s.rows) > 0 {
+				v := s.rows[0]
+				doc := int(v & postingDocMask)
+				offset := doc - base
+				if offset >= researchPageSize {
+					break
+				}
+				if seen%256 == 0 {
+					if err := ctx.Err(); err != nil {
+						return nil, err
+					}
+				}
+				seen++
+				tf := float64(v >> postingDocBits)
+				values[offset] += s.idf * tf * 2.2 / (tf + 1.2*(.25+.75*float64(x.lengths[doc])/avg))
+				s.rows = s.rows[1:]
+			}
+			if len(s.rows) != 0 {
+				streams[keep] = s
+				keep++
+			}
+		}
+		streams = streams[:keep]
+		for i, v := range values[:min(researchPageSize, len(x.ids)-base)] {
+			if v > 0 {
+				out = retainResearchHit(out, Hit{x.ids[base+i], v}, k)
+			}
+		}
+		clear(values[:])
+	}
+	order(out)
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return out, nil
+}

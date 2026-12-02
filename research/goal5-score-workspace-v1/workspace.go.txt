@@ -1,0 +1,31 @@
+package researchpublichybrid
+
+import (
+	"errors"
+	"sync/atomic"
+)
+
+// ResearchWorkspace belongs to one recall at a time, never to the index.
+// Its storage is precharged once and can be reused across lanes serially.
+type ResearchWorkspace struct {
+	busy atomic.Bool
+	values []float64
+	touched []uint32
+}
+
+func NewResearchWorkspace(size int) (*ResearchWorkspace,error) {
+	if size<0 || size>postingDocMask+1{return nil,errors.New("research workspace size out of range")}
+	return &ResearchWorkspace{values:make([]float64,size),touched:make([]uint32,0,size)},nil
+}
+
+func (w *ResearchWorkspace) add(doc int, amount float64){
+	// Every BM25 posting is strictly positive; zero means untouched.
+	if w.values[doc]==0{w.touched=append(w.touched,uint32(doc))}
+	w.values[doc]+=amount
+}
+
+func (w *ResearchWorkspace) reset(){
+	for _,d:=range w.touched{w.values[d]=0}
+	w.touched=w.touched[:0]
+	w.busy.Store(false)
+}

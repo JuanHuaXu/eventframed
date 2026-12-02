@@ -1,0 +1,373 @@
+package researchpublichybrid
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"reflect"
+	"sort"
+	"sync"
+	"testing"
+	"time"
+)
+
+type generation struct {
+	budgetView
+	slot, pins int
+}
+type viewOwner struct {
+	mu                    sync.Mutex
+	current               *generation
+	views                 map[*generation]struct{}
+	banks                 [2][]float64
+	used                  [2]bool
+	peak, noTable, issued int
+	hybrid, closed        bool
+}
+
+func newViewOwner(hybrid bool) *viewOwner {
+	o := &viewOwner{views: make(map[*generation]struct{}), hybrid: hybrid}
+	if hybrid {
+		for i := range o.banks {
+			o.banks[i] = make([]float64, budgetDocs)
+		}
+	}
+	return o
+}
+
+func (o *viewOwner) discard(v *generation) {
+	if v == nil || v == o.current || v.pins != 0 {
+		return
+	}
+	if v.slot >= 0 {
+		o.used[v.slot] = false
+		v.norm = nil
+	}
+	delete(o.views, v)
+}
+
+func (o *viewOwner) publish(x *Index, seq int) bool {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if o.closed {
+		return false
+	}
+	old := o.current
+	o.current = nil
+	o.discard(old)
+	v := &generation{budgetView: budgetView{index: x, gen: seq}, slot: -1}
+	if o.hybrid && len(x.ids) <= budgetDocs {
+		for i, leased := range o.used {
+			if leased {
+				continue
+			}
+			o.used[i] = true
+			v.slot = i
+			v.norm = o.banks[i][:len(x.ids)]
+			if x.stats.Tokens == 0 {
+				clear(v.norm)
+			} else {
+				avg := float64(x.stats.Tokens) / float64(len(x.ids))
+				for j, n := range x.lengths {
+					v.norm[j] = .25 + .75*float64(n)/avg
+				}
+			}
+			break
+		}
+		if v.slot < 0 {
+			o.noTable++
+		}
+	}
+	active := 0
+	for _, used := range o.used {
+		if used {
+			active++
+		}
+	}
+	o.peak = max(o.peak, active)
+	o.current = v
+	o.views[v] = struct{}{}
+	o.issued++
+	return v.slot >= 0
+}
+
+func (o *viewOwner) pin() (*generation, func()) {
+	o.mu.Lock()
+	v := o.current
+	if v == nil {
+		o.mu.Unlock()
+		return nil, func() {}
+	}
+	v.pins++
+	o.mu.Unlock()
+	var once sync.Once
+	return v, func() {
+		once.Do(func() {
+			o.mu.Lock()
+			v.pins--
+			o.discard(v)
+			o.mu.Unlock()
+		})
+	}
+}
+
+func (o *viewOwner) close() int {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	old := o.current
+	o.closed = true
+	o.current = nil
+	o.discard(old)
+	return len(o.views)
+}
+
+func TestViewReclaim(t *testing.T) {
+	ctx := context.Background()
+	o := newViewOwner(true)
+	api := newBudgetAPI(true)
+	build := func(shift int) *Index {
+		d := fanoutDocs(2048, shift)
+		x, err := NewResearchPacked(ctx, d, d[0].AvailableAt)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return x
+	}
+	x, y, z := build(19), build(31), build(47)
+	q := fanoutQuery(2048, 256, 0, 'c')
+	if !o.publish(x, 0) {
+		t.Fatal("initial table missing")
+	}
+	a, releaseA := o.pin()
+	heldA := append([]float64(nil), a.norm...)
+	if !o.publish(y, 1) {
+		t.Fatal("second table missing")
+	}
+	b, releaseB := o.pin()
+	heldB := append([]float64(nil), b.norm...)
+	if o.publish(z, 2) {
+		t.Fatal("allocated a third table")
+	}
+	c, releaseC := o.pin()
+	ch, used, e := api.search(ctx, &c.budgetView, q)
+	want, f := z.SearchResearchHeap(ctx, q, 50)
+	if e != nil || f != nil || used || !reflect.DeepEqual(ch, want) {
+		t.Fatal("block-only publication parity", e, f)
+	}
+	if !reflect.DeepEqual(a.norm, heldA) || !reflect.DeepEqual(b.norm, heldB) {
+		t.Fatal("rewrote a leased view")
+	}
+	releaseA()
+	releaseA()
+	if !o.publish(z, 3) {
+		t.Fatal("retired table not reclaimed")
+	}
+	old, used, e := api.search(ctx, &b.budgetView, q)
+	want, f = y.SearchResearchHeap(ctx, q, 50)
+	if e != nil || f != nil || !used || !reflect.DeepEqual(old, want) || !reflect.DeepEqual(b.norm, heldB) {
+		t.Fatal("retired view changed", e, f)
+	}
+	releaseB()
+	releaseC()
+	if o.close() != 0 || o.peak != 2 || o.noTable != 1 {
+		t.Fatal("generation resource accounting")
+	}
+	if v, _ := o.pin(); v != nil {
+		t.Fatal("pin admitted after close")
+	}
+	if o.publish(x, 4) || o.issued != 4 {
+		t.Fatal("publication admitted after close")
+	}
+
+	live := newViewOwner(true)
+	live.publish(x, 0)
+	var workers sync.WaitGroup
+	for range 6 {
+		workers.Add(1)
+		go func() {
+			defer workers.Done()
+			for range 8 {
+				v, release := live.pin()
+				a, _, err := api.search(ctx, &v.budgetView, q)
+				b, e := v.index.SearchResearchHeap(ctx, q, 50)
+				if err != nil || e != nil || !reflect.DeepEqual(a, b) {
+					t.Error("concurrent publication parity", err, e)
+				}
+				release()
+			}
+		}()
+	}
+	for i := 1; i <= 32; i++ {
+		live.publish([3]*Index{x, y, z}[i%3], i)
+	}
+	workers.Wait()
+	if live.close() != 0 || live.peak > 2 {
+		t.Fatal("concurrent retirement leaked")
+	}
+}
+
+const churnCalls = 480
+
+type churnJob struct {
+	i    int
+	due  time.Time
+	v    *generation
+	done func()
+}
+type churnRow struct {
+	Rate, Pair, Calls, P99US, Dense, Charge, SparseTimely, BroadTimely, Late, Cancelled, Refused, Published, Peak, NoTable, Remaining int
+	MaxPublishUS                                                                                                                      int64
+	Arm                                                                                                                               string
+}
+
+func churnTrial(t *testing.T, indexes []*Index, q [3]string, want [][3][]Hit, rate int, hybrid bool) churnRow {
+	t.Helper()
+	api, o := newBudgetAPI(hybrid), newViewOwner(hybrid)
+	o.publish(indexes[0], 0)
+	var bodies [3][]byte
+	for i, text := range q {
+		var e error
+		bodies[i], e = json.Marshal(struct{ Query string }{text})
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	jobs := make(chan churnJob, 16)
+	var reply [churnCalls]budgetReply
+	var times [churnCalls]time.Time
+	var workers sync.WaitGroup
+	for range 4 {
+		workers.Add(1)
+		go func() {
+			defer workers.Done()
+			for j := range jobs {
+				ctx, cancel := context.WithDeadline(context.Background(), j.due.Add(4*time.Millisecond))
+				rr := httptest.NewRecorder()
+				req := httptest.NewRequest(http.MethodPost, "/search", bytes.NewReader(bodies[j.i%3])).WithContext(ctx)
+				api.serve(rr, req, &j.v.budgetView)
+				reply[j.i] = budgetReply{j.v.gen, time.Now(), rr.Body.Bytes(), rr.Code}
+				cancel()
+				j.done()
+			}
+		}()
+	}
+	start := time.Now().Add(4 * time.Millisecond)
+	step := time.Second / time.Duration(rate)
+	pubDone := make(chan struct{})
+	var maxPublishUS int64
+	_, hold := o.pin()
+	go func() {
+		defer close(pubDone)
+		for i := 1; i < len(indexes); i++ {
+			time.Sleep(time.Until(start.Add(time.Duration(i*65) * step)))
+			at := time.Now()
+			o.publish(indexes[i], i)
+			maxPublishUS = max(maxPublishUS, time.Since(at).Microseconds())
+			if i == 3 {
+				hold()
+			}
+		}
+	}()
+	for i := range churnCalls {
+		due := start.Add(time.Duration(i) * step)
+		time.Sleep(time.Until(due))
+		times[i] = due
+		v, release := o.pin()
+		select {
+		case jobs <- churnJob{i, due, v, release}:
+		default:
+			reply[i] = budgetReply{gen: v.gen, finished: time.Now(), code: http.StatusServiceUnavailable}
+			release()
+		}
+	}
+	close(jobs)
+	workers.Wait()
+	<-pubDone
+	row := churnRow{Rate: rate, Calls: churnCalls, Published: o.issued, Peak: o.peak, NoTable: o.noTable, Remaining: o.close(), Arm: "block", MaxPublishUS: maxPublishUS}
+	if hybrid {
+		row.Arm = "hybrid"
+		row.Charge = budgetCharge
+	}
+	var latency [churnCalls]int
+	for i, r := range reply {
+		span := r.finished.Sub(times[i])
+		latency[i] = int(span.Microseconds())
+		switch r.code {
+		case http.StatusServiceUnavailable:
+			row.Refused++
+		case http.StatusGatewayTimeout:
+			row.Cancelled++
+		case http.StatusOK:
+			var b budgetResponse
+			if err := json.Unmarshal(r.raw, &b); err != nil || !reflect.DeepEqual(b.Hits, want[r.gen][i%3]) {
+				t.Fatal("publication score mismatch", i, err)
+			}
+			if b.Dense {
+				if i%3 == 0 {
+					t.Fatal("sparse took dense lane")
+				}
+				row.Dense++
+			}
+			if span > 4*time.Millisecond {
+				row.Late++
+			} else if i%3 == 0 {
+				row.SparseTimely++
+			} else {
+				row.BroadTimely++
+			}
+		default:
+			t.Fatal("unexpected HTTP status", r.code)
+		}
+	}
+	sort.Ints(latency[:])
+	row.P99US = latency[(99*churnCalls+99)/100-1]
+	return row
+}
+
+func TestChurnHTTP(t *testing.T) {
+	out := os.Getenv("EF_FANOUT_OUTPUT")
+	if out == "" {
+		t.Skip("isolated benchmark only")
+	}
+	f, e := os.OpenFile(out, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	enc := json.NewEncoder(f)
+	ctx := context.Background()
+	shift := 419
+	if os.Getenv("EF_RECLAIM_REPEAT") == "1" {
+		shift = 887
+	}
+	for pair := range 4 {
+		q := [3]string{fanoutQuery(budgetDocs, 16, 97*pair, 's'), fanoutQuery(budgetDocs, 256, 0, 'c'), fanoutQuery(budgetDocs, 256, 0, 'h')}
+		xs := make([]*Index, 7)
+		want := make([][3][]Hit, len(xs))
+		for i := range xs {
+			d := fanoutDocs(budgetDocs, 131*pair+57*i+shift)
+			xs[i], e = NewResearchPacked(ctx, d, d[0].AvailableAt)
+			if e != nil {
+				t.Fatal(e)
+			}
+			for j, text := range q {
+				want[i][j], e = xs[i].SearchResearchHeap(ctx, text, 50)
+				if e != nil {
+					t.Fatal(e)
+				}
+			}
+		}
+		for _, rate := range []int{9000, 12000} {
+			for pos := range 2 {
+				r := churnTrial(t, xs, q, want, rate, (pair+pos)%2 == 1)
+				r.Pair = pair
+				if e := enc.Encode(r); e != nil {
+					t.Fatal(e)
+				}
+			}
+		}
+	}
+}

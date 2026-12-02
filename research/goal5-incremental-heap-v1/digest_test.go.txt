@@ -1,0 +1,26 @@
+package researchpublichybrid
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"testing"
+)
+
+func hashBudgetResponse(h []Hit, dense bool) [32]byte {
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(budgetResponse{h, dense}); err != nil {
+		panic(err)
+	}
+	return sha256.Sum256(buf.Bytes())
+}
+
+func TestBudgetDigest(t *testing.T) {
+	a := []Hit{{ID: "a", Score: .25}, {ID: "b", Score: .125}}
+	b := []Hit{{ID: "a", Score: .25}, {ID: "b", Score: .126}}
+	if hashBudgetResponse(a, false) == hashBudgetResponse(a, true) ||
+		hashBudgetResponse(a, false) == hashBudgetResponse(b, false) ||
+		hashBudgetResponse(a, false) == hashBudgetResponse([]Hit{a[1], a[0]}, false) {
+		t.Fatal("digest failed to distinguish route, rank or score")
+	}
+}
