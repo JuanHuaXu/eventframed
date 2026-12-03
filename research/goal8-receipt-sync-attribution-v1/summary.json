@@ -1,0 +1,2715 @@
+{
+  "ordinary": {
+    "steady/256019": {
+      "none": {
+        "timelyRestores": null,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 12070292
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 13291292
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 6394417
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 0,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 1000500,
+            "syncNS": 295708,
+            "remainderNS": 739957
+          },
+          "p99NS": {
+            "execNS": 1247833,
+            "syncNS": 353457,
+            "remainderNS": 1012043
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 1674083,
+              "syncNS": 461541,
+              "remainderNS": 1212542,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1595084,
+              "syncNS": 322958,
+              "remainderNS": 1272126,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1455584,
+              "syncNS": 318500,
+              "remainderNS": 1137084,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1406083,
+              "syncNS": 353457,
+              "remainderNS": 1052626,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1288917,
+              "syncNS": 276874,
+              "remainderNS": 1012043,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1272500,
+              "syncNS": 188209,
+              "remainderNS": 1084291,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 18034750,
+              "queueNS": 1625,
+              "corpusNS": 41,
+              "waitNS": 0,
+              "execNS": 584625,
+              "syncNS": 172541
+            },
+            {
+              "latencyNS": 14051000,
+              "queueNS": 1792,
+              "corpusNS": 8641708,
+              "waitNS": 0,
+              "execNS": 528333,
+              "syncNS": 160417
+            },
+            {
+              "latencyNS": 13963000,
+              "queueNS": 2500,
+              "corpusNS": 0,
+              "waitNS": 0,
+              "execNS": 787292,
+              "syncNS": 250751
+            },
+            {
+              "latencyNS": 13524375,
+              "queueNS": 1458,
+              "corpusNS": 0,
+              "waitNS": 0,
+              "execNS": 653458,
+              "syncNS": 223166
+            },
+            {
+              "latencyNS": 13359083,
+              "queueNS": 1417,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 568167,
+              "syncNS": 208250
+            },
+            {
+              "latencyNS": 13341750,
+              "queueNS": 1708,
+              "corpusNS": 7694666,
+              "waitNS": 0,
+              "execNS": 794875,
+              "syncNS": 188292
+            }
+          ]
+        }
+      },
+      "timer": {
+        "timelyRestores": 6,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 12730666
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 12359375
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 9205416
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 0,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 1092292,
+            "syncNS": 341084,
+            "remainderNS": 776543
+          },
+          "p99NS": {
+            "execNS": 1749750,
+            "syncNS": 441082,
+            "remainderNS": 1529250
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 8120375,
+              "syncNS": 5442500,
+              "remainderNS": 2677875,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 6024167,
+              "syncNS": 3556333,
+              "remainderNS": 2467834,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 5895000,
+              "syncNS": 3356875,
+              "remainderNS": 2538125,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4535666,
+              "syncNS": 394250,
+              "remainderNS": 4141416,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 2195708,
+              "syncNS": 518124,
+              "remainderNS": 1677584,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1950958,
+              "syncNS": 191667,
+              "remainderNS": 1759291,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 14812250,
+              "queueNS": 834,
+              "corpusNS": 8820250,
+              "waitNS": 0,
+              "execNS": 1213500,
+              "syncNS": 777543
+            },
+            {
+              "latencyNS": 14522708,
+              "queueNS": 708,
+              "corpusNS": 0,
+              "waitNS": 0,
+              "execNS": 853625,
+              "syncNS": 316709
+            },
+            {
+              "latencyNS": 14226875,
+              "queueNS": 1250,
+              "corpusNS": 41,
+              "waitNS": 0,
+              "execNS": 926250,
+              "syncNS": 368043
+            },
+            {
+              "latencyNS": 13707291,
+              "queueNS": 541,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 681417,
+              "syncNS": 239042
+            },
+            {
+              "latencyNS": 13308875,
+              "queueNS": 750,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 618750,
+              "syncNS": 142417
+            },
+            {
+              "latencyNS": 12744166,
+              "queueNS": 6083,
+              "corpusNS": 41,
+              "waitNS": 0,
+              "execNS": 2195708,
+              "syncNS": 518124
+            }
+          ]
+        }
+      },
+      "gen-only": {
+        "timelyRestores": null,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 13427042
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 11535708
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 4826000
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 4,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 1021167,
+            "syncNS": 287458,
+            "remainderNS": 752541
+          },
+          "p99NS": {
+            "execNS": 1200416,
+            "syncNS": 335458,
+            "remainderNS": 898248
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 3863958,
+              "syncNS": 3469583,
+              "remainderNS": 394375,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3538792,
+              "syncNS": 388333,
+              "remainderNS": 3150459,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 2517958,
+              "syncNS": 276625,
+              "remainderNS": 2241333,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1244333,
+              "syncNS": 258000,
+              "remainderNS": 986333,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1225125,
+              "syncNS": 259291,
+              "remainderNS": 965834,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1202542,
+              "syncNS": 256041,
+              "remainderNS": 946501,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 17177292,
+              "queueNS": 917,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 549042,
+              "syncNS": 140168
+            },
+            {
+              "latencyNS": 16041500,
+              "queueNS": 709,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 554792,
+              "syncNS": 162541
+            },
+            {
+              "latencyNS": 13711208,
+              "queueNS": 750,
+              "corpusNS": 167,
+              "waitNS": 2945708,
+              "execNS": 675083,
+              "syncNS": 223082
+            },
+            {
+              "latencyNS": 13619167,
+              "queueNS": 625,
+              "corpusNS": 83,
+              "waitNS": 2522625,
+              "execNS": 515667,
+              "syncNS": 139500
+            },
+            {
+              "latencyNS": 12435875,
+              "queueNS": 791,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 978167,
+              "syncNS": 266708
+            },
+            {
+              "latencyNS": 12152500,
+              "queueNS": 417,
+              "corpusNS": 125,
+              "waitNS": 1745709,
+              "execNS": 563542,
+              "syncNS": 142208
+            }
+          ]
+        }
+      },
+      "gen-initial": {
+        "timelyRestores": 6,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 12970000
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 13494416
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 3878541
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 1,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 1106000,
+            "syncNS": 320792,
+            "remainderNS": 802167
+          },
+          "p99NS": {
+            "execNS": 2923708,
+            "syncNS": 376083,
+            "remainderNS": 2180668
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 8552042,
+              "syncNS": 5592958,
+              "remainderNS": 2959084,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 6980875,
+              "syncNS": 188334,
+              "remainderNS": 6792541,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4877667,
+              "syncNS": 245543,
+              "remainderNS": 4632124,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4353958,
+              "syncNS": 3539915,
+              "remainderNS": 814043,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4156500,
+              "syncNS": 217959,
+              "remainderNS": 3938541,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4081833,
+              "syncNS": 3682708,
+              "remainderNS": 399125,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 14350708,
+              "queueNS": 875,
+              "corpusNS": 83,
+              "waitNS": 2789542,
+              "execNS": 457459,
+              "syncNS": 129959
+            },
+            {
+              "latencyNS": 14101125,
+              "queueNS": 1417,
+              "corpusNS": 8714291,
+              "waitNS": 0,
+              "execNS": 845208,
+              "syncNS": 195626
+            },
+            {
+              "latencyNS": 13988250,
+              "queueNS": 875,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 518125,
+              "syncNS": 165460
+            },
+            {
+              "latencyNS": 13938000,
+              "queueNS": 1791,
+              "corpusNS": 6393416,
+              "waitNS": 0,
+              "execNS": 539584,
+              "syncNS": 158917
+            },
+            {
+              "latencyNS": 13630208,
+              "queueNS": 4000,
+              "corpusNS": 8399875,
+              "waitNS": 0,
+              "execNS": 702833,
+              "syncNS": 215418
+            },
+            {
+              "latencyNS": 13506916,
+              "queueNS": 1792,
+              "corpusNS": 6269458,
+              "waitNS": 0,
+              "execNS": 951584,
+              "syncNS": 253792
+            }
+          ]
+        }
+      }
+    },
+    "steady/852089": {
+      "gen-initial": {
+        "timelyRestores": 6,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 13848958
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 13394292
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 6030375
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 1,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 1219667,
+            "syncNS": 319667,
+            "remainderNS": 865750
+          },
+          "p99NS": {
+            "execNS": 3977500,
+            "syncNS": 410542,
+            "remainderNS": 2877375
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 6831250,
+              "syncNS": 3953875,
+              "remainderNS": 2877375,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 5893667,
+              "syncNS": 3822333,
+              "remainderNS": 2071334,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4211625,
+              "syncNS": 275209,
+              "remainderNS": 3936416,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4173917,
+              "syncNS": 220625,
+              "remainderNS": 3953292,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4025708,
+              "syncNS": 226543,
+              "remainderNS": 3799165,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3993666,
+              "syncNS": 3515749,
+              "remainderNS": 477917,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 22565625,
+              "queueNS": 2250,
+              "corpusNS": 41,
+              "waitNS": 0,
+              "execNS": 3977500,
+              "syncNS": 154126
+            },
+            {
+              "latencyNS": 17198750,
+              "queueNS": 917,
+              "corpusNS": 83,
+              "waitNS": 0,
+              "execNS": 501500,
+              "syncNS": 137750
+            },
+            {
+              "latencyNS": 15713042,
+              "queueNS": 1500,
+              "corpusNS": 208,
+              "waitNS": 0,
+              "execNS": 1263500,
+              "syncNS": 215167
+            },
+            {
+              "latencyNS": 13803375,
+              "queueNS": 1875,
+              "corpusNS": 41,
+              "waitNS": 0,
+              "execNS": 735459,
+              "syncNS": 268083
+            },
+            {
+              "latencyNS": 13504458,
+              "queueNS": 1833,
+              "corpusNS": 8108667,
+              "waitNS": 0,
+              "execNS": 839042,
+              "syncNS": 295584
+            },
+            {
+              "latencyNS": 13416875,
+              "queueNS": 9250,
+              "corpusNS": 84,
+              "waitNS": 0,
+              "execNS": 586292,
+              "syncNS": 156042
+            }
+          ]
+        }
+      },
+      "gen-only": {
+        "timelyRestores": null,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 13049958
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 13825583
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 3896625
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 0,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 1079792,
+            "syncNS": 312084,
+            "remainderNS": 787834
+          },
+          "p99NS": {
+            "execNS": 1720042,
+            "syncNS": 356542,
+            "remainderNS": 1429584
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 8022291,
+              "syncNS": 3877541,
+              "remainderNS": 4144750,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3718250,
+              "syncNS": 229001,
+              "remainderNS": 3489249,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3675042,
+              "syncNS": 180000,
+              "remainderNS": 3495042,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3183166,
+              "syncNS": 401209,
+              "remainderNS": 2781957,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3072500,
+              "syncNS": 264626,
+              "remainderNS": 2807874,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1800542,
+              "syncNS": 317208,
+              "remainderNS": 1483334,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 18206875,
+              "queueNS": 2000,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 8022291,
+              "syncNS": 3877541
+            },
+            {
+              "latencyNS": 17131791,
+              "queueNS": 1709,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 689833,
+              "syncNS": 192499
+            },
+            {
+              "latencyNS": 15562125,
+              "queueNS": 1041,
+              "corpusNS": 167,
+              "waitNS": 0,
+              "execNS": 623208,
+              "syncNS": 186375
+            },
+            {
+              "latencyNS": 15543750,
+              "queueNS": 2375,
+              "corpusNS": 41,
+              "waitNS": 0,
+              "execNS": 3718250,
+              "syncNS": 229001
+            },
+            {
+              "latencyNS": 14470875,
+              "queueNS": 2500,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 1800542,
+              "syncNS": 317208
+            },
+            {
+              "latencyNS": 14282500,
+              "queueNS": 1500,
+              "corpusNS": 291,
+              "waitNS": 0,
+              "execNS": 1298708,
+              "syncNS": 305000
+            }
+          ]
+        }
+      },
+      "timer": {
+        "timelyRestores": 6,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 15941000
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 13452167
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 4845125
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 0,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 1112250,
+            "syncNS": 342333,
+            "remainderNS": 821333
+          },
+          "p99NS": {
+            "execNS": 2272958,
+            "syncNS": 424166,
+            "remainderNS": 2019542
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 8398750,
+              "syncNS": 5287918,
+              "remainderNS": 3110832,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 7177750,
+              "syncNS": 3573000,
+              "remainderNS": 3604750,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 6409959,
+              "syncNS": 3751459,
+              "remainderNS": 2658500,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 6238375,
+              "syncNS": 393542,
+              "remainderNS": 5844833,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 6051917,
+              "syncNS": 3332709,
+              "remainderNS": 2719208,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3960250,
+              "syncNS": 178251,
+              "remainderNS": 3781999,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 23850083,
+              "queueNS": 1167,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 533500,
+              "syncNS": 152207
+            },
+            {
+              "latencyNS": 20345375,
+              "queueNS": 1583,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 620708,
+              "syncNS": 173083
+            },
+            {
+              "latencyNS": 16412083,
+              "queueNS": 1958,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 585875,
+              "syncNS": 236626
+            },
+            {
+              "latencyNS": 16344542,
+              "queueNS": 2667,
+              "corpusNS": 0,
+              "waitNS": 0,
+              "execNS": 513583,
+              "syncNS": 155124
+            },
+            {
+              "latencyNS": 15335833,
+              "queueNS": 583,
+              "corpusNS": 0,
+              "waitNS": 0,
+              "execNS": 1434166,
+              "syncNS": 274125
+            },
+            {
+              "latencyNS": 15135542,
+              "queueNS": 2250,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 1419542,
+              "syncNS": 165668
+            }
+          ]
+        }
+      },
+      "none": {
+        "timelyRestores": null,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 13138875
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 13049750
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 4831333
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 0,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 962167,
+            "syncNS": 301042,
+            "remainderNS": 687750
+          },
+          "p99NS": {
+            "execNS": 1187084,
+            "syncNS": 339127,
+            "remainderNS": 894500
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 1720250,
+              "syncNS": 352416,
+              "remainderNS": 1367834,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1583833,
+              "syncNS": 267333,
+              "remainderNS": 1316500,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1422583,
+              "syncNS": 311084,
+              "remainderNS": 1111499,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1221500,
+              "syncNS": 270124,
+              "remainderNS": 951376,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1219542,
+              "syncNS": 254583,
+              "remainderNS": 964959,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1198125,
+              "syncNS": 291165,
+              "remainderNS": 906960,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 31790083,
+              "queueNS": 1625,
+              "corpusNS": 41,
+              "waitNS": 0,
+              "execNS": 1720250,
+              "syncNS": 352416
+            },
+            {
+              "latencyNS": 20970542,
+              "queueNS": 2375,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 993292,
+              "syncNS": 204459
+            },
+            {
+              "latencyNS": 16753292,
+              "queueNS": 1417,
+              "corpusNS": 41,
+              "waitNS": 0,
+              "execNS": 736125,
+              "syncNS": 214249
+            },
+            {
+              "latencyNS": 14489083,
+              "queueNS": 2292,
+              "corpusNS": 41,
+              "waitNS": 0,
+              "execNS": 1583833,
+              "syncNS": 267333
+            },
+            {
+              "latencyNS": 13900417,
+              "queueNS": 2084,
+              "corpusNS": 8005083,
+              "waitNS": 0,
+              "execNS": 628166,
+              "syncNS": 151833
+            },
+            {
+              "latencyNS": 13435917,
+              "queueNS": 1792,
+              "corpusNS": 7754584,
+              "waitNS": 0,
+              "execNS": 800875,
+              "syncNS": 257042
+            }
+          ]
+        }
+      }
+    },
+    "burst/256019": {
+      "timer": {
+        "timelyRestores": 6,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 39307958
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 42399000
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 8985500
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 0,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 2618584,
+            "syncNS": 339292,
+            "remainderNS": 2361959
+          },
+          "p99NS": {
+            "execNS": 3815583,
+            "syncNS": 525458,
+            "remainderNS": 3508626
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 6060333,
+              "syncNS": 273960,
+              "remainderNS": 5786373,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 5627250,
+              "syncNS": 351626,
+              "remainderNS": 5275624,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 5316167,
+              "syncNS": 404584,
+              "remainderNS": 4911583,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4185750,
+              "syncNS": 200667,
+              "remainderNS": 3985083,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3961250,
+              "syncNS": 288668,
+              "remainderNS": 3672582,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3944667,
+              "syncNS": 302042,
+              "remainderNS": 3642625,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 47302125,
+              "queueNS": 1250,
+              "corpusNS": 13243542,
+              "waitNS": 0,
+              "execNS": 694541,
+              "syncNS": 174167
+            },
+            {
+              "latencyNS": 46066500,
+              "queueNS": 834,
+              "corpusNS": 11597792,
+              "waitNS": 0,
+              "execNS": 1323708,
+              "syncNS": 169250
+            },
+            {
+              "latencyNS": 44968208,
+              "queueNS": 2583,
+              "corpusNS": 7630750,
+              "waitNS": 0,
+              "execNS": 3680792,
+              "syncNS": 189584
+            },
+            {
+              "latencyNS": 44397458,
+              "queueNS": 2292,
+              "corpusNS": 7811125,
+              "waitNS": 0,
+              "execNS": 5316167,
+              "syncNS": 404584
+            },
+            {
+              "latencyNS": 43695125,
+              "queueNS": 1250,
+              "corpusNS": 12439042,
+              "waitNS": 0,
+              "execNS": 777667,
+              "syncNS": 249376
+            },
+            {
+              "latencyNS": 43526000,
+              "queueNS": 833,
+              "corpusNS": 13348000,
+              "waitNS": 0,
+              "execNS": 758459,
+              "syncNS": 177125
+            }
+          ]
+        }
+      },
+      "gen-only": {
+        "timelyRestores": null,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 39247208
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 43938750
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 1105125
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 0,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 1319292,
+            "syncNS": 313542,
+            "remainderNS": 959168
+          },
+          "p99NS": {
+            "execNS": 1887042,
+            "syncNS": 652084,
+            "remainderNS": 1534458
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 4228125,
+              "syncNS": 368874,
+              "remainderNS": 3859251,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3944417,
+              "syncNS": 135876,
+              "remainderNS": 3808541,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 2865166,
+              "syncNS": 229625,
+              "remainderNS": 2635541,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 2004083,
+              "syncNS": 305459,
+              "remainderNS": 1698624,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1924708,
+              "syncNS": 773084,
+              "remainderNS": 1151624,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1893083,
+              "syncNS": 157041,
+              "remainderNS": 1736042,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 50765875,
+              "queueNS": 1167,
+              "corpusNS": 13485542,
+              "waitNS": 0,
+              "execNS": 485167,
+              "syncNS": 153418
+            },
+            {
+              "latencyNS": 45894000,
+              "queueNS": 1459,
+              "corpusNS": 7618458,
+              "waitNS": 0,
+              "execNS": 558042,
+              "syncNS": 165750
+            },
+            {
+              "latencyNS": 45452708,
+              "queueNS": 1416,
+              "corpusNS": 13401458,
+              "waitNS": 0,
+              "execNS": 547583,
+              "syncNS": 173000
+            },
+            {
+              "latencyNS": 45232792,
+              "queueNS": 1250,
+              "corpusNS": 12551583,
+              "waitNS": 0,
+              "execNS": 769208,
+              "syncNS": 205374
+            },
+            {
+              "latencyNS": 44339208,
+              "queueNS": 1875,
+              "corpusNS": 12396000,
+              "waitNS": 0,
+              "execNS": 709250,
+              "syncNS": 193666
+            },
+            {
+              "latencyNS": 44282333,
+              "queueNS": 32226917,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 467333,
+              "syncNS": 144374
+            }
+          ]
+        }
+      },
+      "gen-initial": {
+        "timelyRestores": 6,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 45510292
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 51390834
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 2194792
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 0,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 1241083,
+            "syncNS": 333668,
+            "remainderNS": 896292
+          },
+          "p99NS": {
+            "execNS": 1669000,
+            "syncNS": 576084,
+            "remainderNS": 1198999
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 3998292,
+              "syncNS": 244875,
+              "remainderNS": 3753417,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3815375,
+              "syncNS": 151875,
+              "remainderNS": 3663500,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1921375,
+              "syncNS": 1183459,
+              "remainderNS": 737916,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1742333,
+              "syncNS": 1256333,
+              "remainderNS": 486000,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1722416,
+              "syncNS": 651249,
+              "remainderNS": 1071167,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1705708,
+              "syncNS": 506709,
+              "remainderNS": 1198999,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 59127417,
+              "queueNS": 3292,
+              "corpusNS": 9572876,
+              "waitNS": 0,
+              "execNS": 573791,
+              "syncNS": 154750
+            },
+            {
+              "latencyNS": 57531250,
+              "queueNS": 2083,
+              "corpusNS": 7397208,
+              "waitNS": 0,
+              "execNS": 524583,
+              "syncNS": 142208
+            },
+            {
+              "latencyNS": 56053500,
+              "queueNS": 2833,
+              "corpusNS": 7377707,
+              "waitNS": 0,
+              "execNS": 494333,
+              "syncNS": 152707
+            },
+            {
+              "latencyNS": 52657584,
+              "queueNS": 50480875,
+              "corpusNS": 41,
+              "waitNS": 0,
+              "execNS": 502167,
+              "syncNS": 147751
+            },
+            {
+              "latencyNS": 52423542,
+              "queueNS": 1458,
+              "corpusNS": 9615500,
+              "waitNS": 0,
+              "execNS": 692125,
+              "syncNS": 162791
+            },
+            {
+              "latencyNS": 51953000,
+              "queueNS": 959,
+              "corpusNS": 16760666,
+              "waitNS": 0,
+              "execNS": 711750,
+              "syncNS": 207165
+            }
+          ]
+        }
+      },
+      "none": {
+        "timelyRestores": null,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 41588084
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 44494459
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 649167
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 0,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 2320333,
+            "syncNS": 280167,
+            "remainderNS": 2145375
+          },
+          "p99NS": {
+            "execNS": 3310083,
+            "syncNS": 349126,
+            "remainderNS": 3050040
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 4063250,
+              "syncNS": 212209,
+              "remainderNS": 3851041,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3975167,
+              "syncNS": 236874,
+              "remainderNS": 3738293,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3816250,
+              "syncNS": 177960,
+              "remainderNS": 3638290,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3510334,
+              "syncNS": 273876,
+              "remainderNS": 3236458,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3487792,
+              "syncNS": 327834,
+              "remainderNS": 3159958,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3424791,
+              "syncNS": 259625,
+              "remainderNS": 3165166,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 49143750,
+              "queueNS": 1125,
+              "corpusNS": 12368875,
+              "waitNS": 0,
+              "execNS": 848375,
+              "syncNS": 234874
+            },
+            {
+              "latencyNS": 47102000,
+              "queueNS": 2542,
+              "corpusNS": 11213125,
+              "waitNS": 0,
+              "execNS": 1355041,
+              "syncNS": 204501
+            },
+            {
+              "latencyNS": 46702542,
+              "queueNS": 1084,
+              "corpusNS": 12445709,
+              "waitNS": 0,
+              "execNS": 1020542,
+              "syncNS": 259499
+            },
+            {
+              "latencyNS": 45616375,
+              "queueNS": 30687708,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 2065041,
+              "syncNS": 161875
+            },
+            {
+              "latencyNS": 45384542,
+              "queueNS": 958,
+              "corpusNS": 13369792,
+              "waitNS": 0,
+              "execNS": 788750,
+              "syncNS": 157958
+            },
+            {
+              "latencyNS": 44606334,
+              "queueNS": 750,
+              "corpusNS": 12591000,
+              "waitNS": 0,
+              "execNS": 613250,
+              "syncNS": 158208
+            }
+          ]
+        }
+      }
+    },
+    "burst/852089": {
+      "none": {
+        "timelyRestores": null,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 50814209
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 61651917
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 4478167
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 0,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 2588500,
+            "syncNS": 282333,
+            "remainderNS": 2340709
+          },
+          "p99NS": {
+            "execNS": 3255125,
+            "syncNS": 340251,
+            "remainderNS": 3039875
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 3941167,
+              "syncNS": 209083,
+              "remainderNS": 3732084,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3715708,
+              "syncNS": 254250,
+              "remainderNS": 3461458,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3628292,
+              "syncNS": 264459,
+              "remainderNS": 3363833,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3575083,
+              "syncNS": 235667,
+              "remainderNS": 3339416,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3526750,
+              "syncNS": 227125,
+              "remainderNS": 3299625,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3372041,
+              "syncNS": 190584,
+              "remainderNS": 3181457,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 67413250,
+              "queueNS": 1958,
+              "corpusNS": 49860625,
+              "waitNS": 0,
+              "execNS": 915917,
+              "syncNS": 307083
+            },
+            {
+              "latencyNS": 66670834,
+              "queueNS": 14827125,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 837125,
+              "syncNS": 180584
+            },
+            {
+              "latencyNS": 65256209,
+              "queueNS": 13357209,
+              "corpusNS": 0,
+              "waitNS": 0,
+              "execNS": 1267250,
+              "syncNS": 175248
+            },
+            {
+              "latencyNS": 64543500,
+              "queueNS": 12266875,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 551167,
+              "syncNS": 159166
+            },
+            {
+              "latencyNS": 64176084,
+              "queueNS": 59340500,
+              "corpusNS": 0,
+              "waitNS": 0,
+              "execNS": 516542,
+              "syncNS": 158084
+            },
+            {
+              "latencyNS": 63056625,
+              "queueNS": 58847958,
+              "corpusNS": 42,
+              "waitNS": 0,
+              "execNS": 493959,
+              "syncNS": 134957
+            }
+          ]
+        }
+      },
+      "gen-initial": {
+        "timelyRestores": 6,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 42197750
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 45848459
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 970417
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 0,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 1120167,
+            "syncNS": 307708,
+            "remainderNS": 820375
+          },
+          "p99NS": {
+            "execNS": 1527458,
+            "syncNS": 395166,
+            "remainderNS": 1087417
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 2034459,
+              "syncNS": 330417,
+              "remainderNS": 1704042,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1730375,
+              "syncNS": 998208,
+              "remainderNS": 732167,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1685500,
+              "syncNS": 935334,
+              "remainderNS": 750166,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1683208,
+              "syncNS": 771707,
+              "remainderNS": 911501,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1653125,
+              "syncNS": 1097335,
+              "remainderNS": 555790,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1578875,
+              "syncNS": 328041,
+              "remainderNS": 1250834,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 50871584,
+              "queueNS": 833,
+              "corpusNS": 7395875,
+              "waitNS": 0,
+              "execNS": 524167,
+              "syncNS": 159375
+            },
+            {
+              "latencyNS": 50336292,
+              "queueNS": 916,
+              "corpusNS": 208,
+              "waitNS": 0,
+              "execNS": 465166,
+              "syncNS": 148458
+            },
+            {
+              "latencyNS": 48273834,
+              "queueNS": 1208,
+              "corpusNS": 10900625,
+              "waitNS": 0,
+              "execNS": 838542,
+              "syncNS": 229916
+            },
+            {
+              "latencyNS": 47363792,
+              "queueNS": 625,
+              "corpusNS": 7361291,
+              "waitNS": 0,
+              "execNS": 468375,
+              "syncNS": 149707
+            },
+            {
+              "latencyNS": 47228042,
+              "queueNS": 42591458,
+              "corpusNS": 83,
+              "waitNS": 0,
+              "execNS": 578583,
+              "syncNS": 139334
+            },
+            {
+              "latencyNS": 45991250,
+              "queueNS": 1334,
+              "corpusNS": 9454250,
+              "waitNS": 0,
+              "execNS": 476917,
+              "syncNS": 142291
+            }
+          ]
+        }
+      },
+      "gen-only": {
+        "timelyRestores": null,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 38411667
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 43335917
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 3090875
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 0,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 1191708,
+            "syncNS": 330999,
+            "remainderNS": 884791
+          },
+          "p99NS": {
+            "execNS": 1689625,
+            "syncNS": 487041,
+            "remainderNS": 1324834
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 4171500,
+              "syncNS": 185750,
+              "remainderNS": 3985750,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3720042,
+              "syncNS": 3355167,
+              "remainderNS": 364875,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 2131958,
+              "syncNS": 426751,
+              "remainderNS": 1705207,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1978250,
+              "syncNS": 146042,
+              "remainderNS": 1832208,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1909125,
+              "syncNS": 388959,
+              "remainderNS": 1520166,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1787750,
+              "syncNS": 330668,
+              "remainderNS": 1457082,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 46727042,
+              "queueNS": 3417,
+              "corpusNS": 7081167,
+              "waitNS": 0,
+              "execNS": 492708,
+              "syncNS": 152666
+            },
+            {
+              "latencyNS": 45186083,
+              "queueNS": 791,
+              "corpusNS": 12585875,
+              "waitNS": 0,
+              "execNS": 522083,
+              "syncNS": 166500
+            },
+            {
+              "latencyNS": 44625125,
+              "queueNS": 917,
+              "corpusNS": 12571959,
+              "waitNS": 0,
+              "execNS": 1015625,
+              "syncNS": 195166
+            },
+            {
+              "latencyNS": 44541667,
+              "queueNS": 3083,
+              "corpusNS": 10622750,
+              "waitNS": 0,
+              "execNS": 1007625,
+              "syncNS": 256584
+            },
+            {
+              "latencyNS": 44223292,
+              "queueNS": 2333,
+              "corpusNS": 7524209,
+              "waitNS": 0,
+              "execNS": 481083,
+              "syncNS": 145874
+            },
+            {
+              "latencyNS": 43694792,
+              "queueNS": 958,
+              "corpusNS": 12581292,
+              "waitNS": 0,
+              "execNS": 472208,
+              "syncNS": 135584
+            }
+          ]
+        }
+      },
+      "timer": {
+        "timelyRestores": 6,
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 41572000
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 43616375
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 2037250
+        },
+        "receipts": {
+          "n": 600,
+          "requests": 600,
+          "handoff": 0,
+          "fsyncCalls": 2400,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 2475958,
+            "syncNS": 357415,
+            "remainderNS": 2203042
+          },
+          "p99NS": {
+            "execNS": 3411333,
+            "syncNS": 633792,
+            "remainderNS": 3149457
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 6911958,
+              "syncNS": 314292,
+              "remainderNS": 6597666,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 5744458,
+              "syncNS": 311875,
+              "remainderNS": 5432583,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4239167,
+              "syncNS": 236251,
+              "remainderNS": 4002916,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4132583,
+              "syncNS": 324709,
+              "remainderNS": 3807874,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3711875,
+              "syncNS": 206500,
+              "remainderNS": 3505375,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3705875,
+              "syncNS": 219292,
+              "remainderNS": 3486583,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 48176750,
+              "queueNS": 2542,
+              "corpusNS": 7570249,
+              "waitNS": 0,
+              "execNS": 2873542,
+              "syncNS": 255583
+            },
+            {
+              "latencyNS": 46736625,
+              "queueNS": 2792,
+              "corpusNS": 9108667,
+              "waitNS": 0,
+              "execNS": 967792,
+              "syncNS": 284041
+            },
+            {
+              "latencyNS": 45406833,
+              "queueNS": 27851250,
+              "corpusNS": 0,
+              "waitNS": 0,
+              "execNS": 886125,
+              "syncNS": 166793
+            },
+            {
+              "latencyNS": 45191375,
+              "queueNS": 27203667,
+              "corpusNS": 0,
+              "waitNS": 0,
+              "execNS": 2819500,
+              "syncNS": 214083
+            },
+            {
+              "latencyNS": 44705458,
+              "queueNS": 2000,
+              "corpusNS": 7575751,
+              "waitNS": 0,
+              "execNS": 1766625,
+              "syncNS": 371958
+            },
+            {
+              "latencyNS": 43732792,
+              "queueNS": 917,
+              "corpusNS": 17152541,
+              "waitNS": 0,
+              "execNS": 694834,
+              "syncNS": 189791
+            }
+          ]
+        }
+      }
+    }
+  },
+  "race": {
+    "burst/256019": {
+      "timer": {
+        "timelyRestores": 6,
+        "capture": {
+          "success": 218,
+          "missed": 141,
+          "p99NS": 1440599167
+        },
+        "recall": {
+          "success": 345,
+          "missed": 508,
+          "p99NS": 1111236917
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 9005042
+        },
+        "receipts": {
+          "n": 345,
+          "requests": 345,
+          "handoff": 0,
+          "fsyncCalls": 1380,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 3437209,
+            "syncNS": 290790,
+            "remainderNS": 3277625
+          },
+          "p99NS": {
+            "execNS": 8161750,
+            "syncNS": 467916,
+            "remainderNS": 7497291
+          },
+          "spikes": [
+            {
+              "execNS": 12869709,
+              "syncNS": 145417,
+              "remainderNS": 12724292,
+              "fs": 4,
+              "full": 0,
+              "syncFraction": 0.011299167681258371
+            }
+          ],
+          "slowestExec": [
+            {
+              "execNS": 12869709,
+              "syncNS": 145417,
+              "remainderNS": 12724292,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 9099416,
+              "syncNS": 199499,
+              "remainderNS": 8899917,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 8589042,
+              "syncNS": 250793,
+              "remainderNS": 8338249,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 8161750,
+              "syncNS": 3509791,
+              "remainderNS": 4651959,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 7795000,
+              "syncNS": 500626,
+              "remainderNS": 7294374,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 7737125,
+              "syncNS": 239834,
+              "remainderNS": 7497291,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 1130743875,
+              "queueNS": 1002663292,
+              "corpusNS": 23161375,
+              "waitNS": 0,
+              "execNS": 1892833,
+              "syncNS": 180459
+            },
+            {
+              "latencyNS": 1129926625,
+              "queueNS": 968966625,
+              "corpusNS": 27878792,
+              "waitNS": 0,
+              "execNS": 1295042,
+              "syncNS": 467916
+            },
+            {
+              "latencyNS": 1127614167,
+              "queueNS": 1001479167,
+              "corpusNS": 23183458,
+              "waitNS": 0,
+              "execNS": 2167709,
+              "syncNS": 134125
+            },
+            {
+              "latencyNS": 1118216750,
+              "queueNS": 956112500,
+              "corpusNS": 22634583,
+              "waitNS": 0,
+              "execNS": 1053083,
+              "syncNS": 185334
+            },
+            {
+              "latencyNS": 1117717000,
+              "queueNS": 935531875,
+              "corpusNS": 27074292,
+              "waitNS": 0,
+              "execNS": 1873458,
+              "syncNS": 159791
+            },
+            {
+              "latencyNS": 1114382584,
+              "queueNS": 1001865792,
+              "corpusNS": 20219583,
+              "waitNS": 0,
+              "execNS": 2096209,
+              "syncNS": 205499
+            }
+          ]
+        }
+      },
+      "gen-only": {
+        "timelyRestores": null,
+        "capture": {
+          "success": 221,
+          "missed": 139,
+          "p99NS": 1490085709
+        },
+        "recall": {
+          "success": 341,
+          "missed": 520,
+          "p99NS": 1201706875
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 14931959
+        },
+        "receipts": {
+          "n": 341,
+          "requests": 341,
+          "handoff": 0,
+          "fsyncCalls": 1364,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 1564625,
+            "syncNS": 194501,
+            "remainderNS": 1316375
+          },
+          "p99NS": {
+            "execNS": 2094333,
+            "syncNS": 431709,
+            "remainderNS": 1965874
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 2338208,
+              "syncNS": 232250,
+              "remainderNS": 2105958,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 2294083,
+              "syncNS": 150749,
+              "remainderNS": 2143334,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 2289542,
+              "syncNS": 260625,
+              "remainderNS": 2028917,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 2094333,
+              "syncNS": 128459,
+              "remainderNS": 1965874,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1997875,
+              "syncNS": 553416,
+              "remainderNS": 1444459,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 1944083,
+              "syncNS": 916332,
+              "remainderNS": 1027751,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 1223366209,
+              "queueNS": 1016628167,
+              "corpusNS": 26949250,
+              "waitNS": 0,
+              "execNS": 1008667,
+              "syncNS": 135624
+            },
+            {
+              "latencyNS": 1223363750,
+              "queueNS": 1097111500,
+              "corpusNS": 23238375,
+              "waitNS": 0,
+              "execNS": 772542,
+              "syncNS": 119583
+            },
+            {
+              "latencyNS": 1221880625,
+              "queueNS": 1069324584,
+              "corpusNS": 18218500,
+              "waitNS": 0,
+              "execNS": 1118125,
+              "syncNS": 149584
+            },
+            {
+              "latencyNS": 1220575209,
+              "queueNS": 1096540084,
+              "corpusNS": 24229084,
+              "waitNS": 0,
+              "execNS": 858875,
+              "syncNS": 129084
+            },
+            {
+              "latencyNS": 1220350709,
+              "queueNS": 1072224875,
+              "corpusNS": 27677458,
+              "waitNS": 0,
+              "execNS": 985958,
+              "syncNS": 181791
+            },
+            {
+              "latencyNS": 1205662084,
+              "queueNS": 1108296458,
+              "corpusNS": 24772458,
+              "waitNS": 0,
+              "execNS": 1164167,
+              "syncNS": 195498
+            }
+          ]
+        }
+      },
+      "gen-initial": {
+        "timelyRestores": 6,
+        "capture": {
+          "success": 220,
+          "missed": 143,
+          "p99NS": 1441834208
+        },
+        "recall": {
+          "success": 356,
+          "missed": 501,
+          "p99NS": 1170163125
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 7240583
+        },
+        "receipts": {
+          "n": 356,
+          "requests": 356,
+          "handoff": 0,
+          "fsyncCalls": 1424,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 1477083,
+            "syncNS": 196791,
+            "remainderNS": 1188500
+          },
+          "p99NS": {
+            "execNS": 4781583,
+            "syncNS": 325750,
+            "remainderNS": 4322624
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 7772291,
+              "syncNS": 3645667,
+              "remainderNS": 4126624,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 7752958,
+              "syncNS": 150459,
+              "remainderNS": 7602499,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 7084666,
+              "syncNS": 173126,
+              "remainderNS": 6911540,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4781583,
+              "syncNS": 128250,
+              "remainderNS": 4653333,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4445458,
+              "syncNS": 122834,
+              "remainderNS": 4322624,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4323375,
+              "syncNS": 3617250,
+              "remainderNS": 706125,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 1201818333,
+              "queueNS": 1080398959,
+              "corpusNS": 23151208,
+              "waitNS": 0,
+              "execNS": 951709,
+              "syncNS": 123625
+            },
+            {
+              "latencyNS": 1198750541,
+              "queueNS": 1065149833,
+              "corpusNS": 28537708,
+              "waitNS": 0,
+              "execNS": 1136291,
+              "syncNS": 170208
+            },
+            {
+              "latencyNS": 1197818166,
+              "queueNS": 1079734875,
+              "corpusNS": 23865667,
+              "waitNS": 0,
+              "execNS": 1053667,
+              "syncNS": 151208
+            },
+            {
+              "latencyNS": 1196881583,
+              "queueNS": 1078714917,
+              "corpusNS": 23535833,
+              "waitNS": 0,
+              "execNS": 998750,
+              "syncNS": 164957
+            },
+            {
+              "latencyNS": 1173589375,
+              "queueNS": 1020052083,
+              "corpusNS": 26332833,
+              "waitNS": 0,
+              "execNS": 1057917,
+              "syncNS": 138417
+            },
+            {
+              "latencyNS": 1172878291,
+              "queueNS": 1037848125,
+              "corpusNS": 23975459,
+              "waitNS": 0,
+              "execNS": 1225917,
+              "syncNS": 196041
+            }
+          ]
+        }
+      },
+      "none": {
+        "timelyRestores": null,
+        "capture": {
+          "success": 220,
+          "missed": 143,
+          "p99NS": 1556928584
+        },
+        "recall": {
+          "success": 354,
+          "missed": 489,
+          "p99NS": 1298792417
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 5228792
+        },
+        "receipts": {
+          "n": 354,
+          "requests": 354,
+          "handoff": 0,
+          "fsyncCalls": 1416,
+          "fullSyncCalls": 0,
+          "p95NS": {
+            "execNS": 3102333,
+            "syncNS": 204708,
+            "remainderNS": 2974125
+          },
+          "p99NS": {
+            "execNS": 3983000,
+            "syncNS": 265210,
+            "remainderNS": 3866417
+          },
+          "spikes": [],
+          "slowestExec": [
+            {
+              "execNS": 4365917,
+              "syncNS": 163958,
+              "remainderNS": 4201959,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4334375,
+              "syncNS": 203585,
+              "remainderNS": 4130790,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 4180834,
+              "syncNS": 188501,
+              "remainderNS": 3992333,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3983000,
+              "syncNS": 116583,
+              "remainderNS": 3866417,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3837708,
+              "syncNS": 130791,
+              "remainderNS": 3706917,
+              "fs": 4,
+              "full": 0
+            },
+            {
+              "execNS": 3799792,
+              "syncNS": 172290,
+              "remainderNS": 3627502,
+              "fs": 4,
+              "full": 0
+            }
+          ],
+          "slowestRequests": [
+            {
+              "latencyNS": 1344955625,
+              "queueNS": 1199301208,
+              "corpusNS": 26602792,
+              "waitNS": 0,
+              "execNS": 976917,
+              "syncNS": 148459
+            },
+            {
+              "latencyNS": 1333354542,
+              "queueNS": 1209555625,
+              "corpusNS": 22326334,
+              "waitNS": 0,
+              "execNS": 1921959,
+              "syncNS": 137124
+            },
+            {
+              "latencyNS": 1328399459,
+              "queueNS": 1208336375,
+              "corpusNS": 22306125,
+              "waitNS": 0,
+              "execNS": 1453250,
+              "syncNS": 175708
+            },
+            {
+              "latencyNS": 1321985292,
+              "queueNS": 1172165708,
+              "corpusNS": 48472958,
+              "waitNS": 0,
+              "execNS": 1006750,
+              "syncNS": 124749
+            },
+            {
+              "latencyNS": 1317719250,
+              "queueNS": 1168701542,
+              "corpusNS": 48204083,
+              "waitNS": 0,
+              "execNS": 1384542,
+              "syncNS": 122083
+            },
+            {
+              "latencyNS": 1317472292,
+              "queueNS": 1197423875,
+              "corpusNS": 47658125,
+              "waitNS": 0,
+              "execNS": 1868334,
+              "syncNS": 116251
+            }
+          ]
+        }
+      }
+    }
+  },
+  "gates": {
+    "steady/256019": {
+      "none": {
+        "absolute": true,
+        "relative": true,
+        "joint": null
+      },
+      "timer": {
+        "absolute": true,
+        "relative": false,
+        "joint": false
+      },
+      "gen-only": {
+        "absolute": true,
+        "relative": false,
+        "joint": null
+      },
+      "gen-initial": {
+        "absolute": true,
+        "relative": false,
+        "joint": false
+      }
+    },
+    "steady/852089": {
+      "none": {
+        "absolute": true,
+        "relative": true,
+        "joint": null
+      },
+      "timer": {
+        "absolute": true,
+        "relative": false,
+        "joint": false
+      },
+      "gen-only": {
+        "absolute": true,
+        "relative": false,
+        "joint": null
+      },
+      "gen-initial": {
+        "absolute": true,
+        "relative": false,
+        "joint": false
+      }
+    },
+    "burst/256019": {
+      "none": {
+        "absolute": true,
+        "relative": true,
+        "joint": null
+      },
+      "timer": {
+        "absolute": true,
+        "relative": true,
+        "joint": true
+      },
+      "gen-only": {
+        "absolute": true,
+        "relative": true,
+        "joint": null
+      },
+      "gen-initial": {
+        "absolute": true,
+        "relative": false,
+        "joint": false
+      }
+    },
+    "burst/852089": {
+      "none": {
+        "absolute": true,
+        "relative": true,
+        "joint": null
+      },
+      "timer": {
+        "absolute": true,
+        "relative": true,
+        "joint": true
+      },
+      "gen-only": {
+        "absolute": true,
+        "relative": true,
+        "joint": null
+      },
+      "gen-initial": {
+        "absolute": true,
+        "relative": true,
+        "joint": true
+      }
+    }
+  }
+}
