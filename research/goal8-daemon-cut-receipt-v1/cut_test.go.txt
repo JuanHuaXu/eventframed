@@ -1,0 +1,105 @@
+package libravdbstore
+
+import (
+ "context"
+ "errors"
+ "path/filepath"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/model"
+ "github.com/JuanHuaXu/eventframed/internal/store"
+ "github.com/JuanHuaXu/eventframed/internal/testutil"
+)
+
+func TestResearchCutReceipt(t *testing.T){
+ t.Run("authority_subset",func(t *testing.T){
+  current:=model.Snapshot{RuntimeVersion:25,EvidenceEpoch:15,GraphVersion:4,PosteriorVersion:5}
+  state:=cutReceiptState{}
+  state.token.Store(&cutReceiptToken{floor:11,current:current})
+  motion:=map[uint64]time.Time{}
+  for i:=uint64(12);i<=25;i++{motion[i]=cutReceiptTime.Add(time.Second)}
+  for i:=uint64(8);i<=28;i++{
+   for _,tenant:=range []string{cutReceiptTenant,"other"}{
+    for _,at:=range []time.Time{cutReceiptTime.Add(-time.Second),cutReceiptTime,cutReceiptTime.Add(time.Second)}{
+     for _,graph:=range []uint64{3,4,5}{
+      snap:=current;snap.RuntimeVersion=i;snap.GraphVersion=graph
+      entry:=model.BayesianJournalEntry{TenantID:tenant,AsOf:at,Snapshot:snap}
+      release,ok:=state.acquire(entry)
+      expected:=tenant==cutReceiptTenant&&at.Equal(cutReceiptTime)&&i>=11&&store.JournalSnapshotCompatible(snap,current,at,motion)
+      if ok{release()}
+      if ok!=expected{t.Fatalf("unexpected direct authority: got %t expected %t for %+v",ok,expected,entry)}
+     }
+    }
+   }
+  }
+ })
+ ctx:=context.Background()
+ oldFlat,oldFixed,oldCut:=researchFlatCaptures,fixedReadEnabled,cutReceiptEnabled
+ researchFlatCaptures,fixedReadEnabled,cutReceiptEnabled=true,true,true
+ defer func(){researchFlatCaptures,fixedReadEnabled,cutReceiptEnabled=oldFlat,oldFixed,oldCut}()
+ cfg:=Config{Path:filepath.Join(t.TempDir(),"corpus.libra"),Dimension:4,Quantization:"none",EmbeddingModel:"cut-test",LabJournalMode:"generation-create"}
+ s,err:=Open(cfg)
+ if err!=nil{t.Fatal(err)}
+ live:=true
+ defer func(){if live{_ =s.Close()}}()
+ q:=[]float32{1,0,0,0}
+ put:=func(id string,at time.Time)error{
+  e:=testutil.Event(id,"public cut fixture "+id,at)
+  e.TenantID=cutReceiptTenant
+  _,err:=s.Put(ctx,e,q,id)
+  return err
+ }
+ wait:=func(ch <-chan error)error{
+  select{case err:=<-ch:return err;case <-time.After(3*time.Second):t.Fatal("operation did not finish");return nil}
+ }
+ if err:=put("visible",cutReceiptTime);err!=nil{t.Fatal(err)}
+ if err:=put("future",cutReceiptTime.Add(time.Second));err!=nil{t.Fatal(err)}
+ rows,_,snap,used,err:=s.ResearchFixedRead(ctx,cutReceiptTenant,q,cutReceiptTime,5)
+ if err!=nil||!used||len(rows)!=1||s.cutReceipt.token.Load()==nil{t.Fatalf("cut not enrolled: %v",err)}
+ entry:=model.BayesianJournalEntry{TenantID:cutReceiptTenant,ID:"durable-before-backfill",AsOf:cutReceiptTime,Snapshot:snap}
+
+ s.writeMu.Lock()
+ ack:=make(chan error,1)
+ go func(){ack<-s.PutBayesianJournal(ctx,entry)}()
+ select{
+ case err:=<-ack:s.writeMu.Unlock();if err!=nil{t.Fatal(err)}
+ case <-time.After(3*time.Second):s.writeMu.Unlock();t.Fatal("eligible receipt still waits on the global writer")
+ }
+ guard,ok:=s.cutReceipt.acquire(entry)
+ if !ok{t.Fatal("should acquire the cut guard")}
+ held:=true
+ defer func(){if held{guard()}}()
+ future:=make(chan error,1)
+ go func(){future<-put("later",cutReceiptTime.Add(2*time.Second))}()
+ if err:=wait(future);err!=nil{t.Fatal(err)}
+
+ backfill:=make(chan error,1)
+ go func(){backfill<-put("backfill",cutReceiptTime)}()
+ for deadline:=time.Now().Add(time.Second);;{
+  if !s.writeMu.TryLock(){break}
+  s.writeMu.Unlock()
+  if time.Now().After(deadline){t.Fatal("backfill did not reach the ownership boundary")}
+  time.Sleep(time.Millisecond)
+ }
+ select{case err:=<-backfill:t.Fatalf("backfill passed an active guard: %v",err);default:}
+ guard();held=false
+ if err:=wait(backfill);err!=nil{t.Fatal(err)}
+ stale:=entry;stale.ID="must-not-admit-old-witness"
+ if err:=s.PutBayesianJournal(ctx,stale);!errors.Is(err,store.ErrStaleSnapshot){t.Fatalf("stale witness accepted: %v",err)}
+
+ _,_,fresh,used,err:=s.ResearchFixedRead(ctx,cutReceiptTenant,q,cutReceiptTime,5)
+ if err!=nil||!used||s.cutReceipt.token.Load()==nil{t.Fatalf("authority was not rebuilt: %v",err)}
+ // Exercise the fail-closed branch, not a real ambiguous storage commit.
+ s.cutReceipt.markUnverified()
+ refused:=entry;refused.ID="must-not-use-unverified-store";refused.Snapshot=fresh
+ if err:=s.PutBayesianJournal(ctx,refused);!errors.Is(err,store.ErrStaleSnapshot){t.Fatalf("unverified authority accepted: %v",err)}
+ if err:=s.Close();err!=nil{t.Fatal(err)}
+ live=false
+ cfg.LabJournalMode="generation-open"
+ restored,err:=Open(cfg)
+ if err!=nil{t.Fatal(err)}
+ defer restored.Close()
+ got,err:=restored.GetBayesianJournal(ctx,entry.TenantID,entry.ID)
+ if err!=nil||got.Snapshot!=entry.Snapshot{t.Fatalf("durable receipt did not reopen: %v",err)}
+}

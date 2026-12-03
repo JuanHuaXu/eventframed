@@ -1,0 +1,75 @@
+package libravdbstore
+
+import (
+ "os"
+ "sync"
+ "sync/atomic"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/model"
+)
+
+var cutReceiptEnabled=os.Getenv("EF_LAB_CUT_RECEIPT")=="1"
+const cutReceiptTenant="captures"
+var cutReceiptTime=time.Unix(1700000060,0).UTC()
+
+type cutReceiptToken struct{
+ floor uint64
+ current model.Snapshot
+}
+type cutReceiptState struct{
+ guard sync.RWMutex
+ // Publication is serialized by writeMu; consumers never read s.snapshot.
+ token atomic.Pointer[cutReceiptToken]
+ unverified atomic.Bool
+ armed,accepted,durable,rejected,revoked,advances atomic.Uint64
+}
+type cutReceiptReport struct{Armed,Accepted,Durable,Rejected,Revoked,Advances uint64}
+func(c *cutReceiptState)report()cutReceiptReport{
+ return cutReceiptReport{c.armed.Load(),c.accepted.Load(),c.durable.Load(),c.rejected.Load(),c.revoked.Load(),c.advances.Load()}
+}
+func cutSemantic(s model.Snapshot)model.Snapshot{s.RuntimeVersion=0;s.EvidenceEpoch=0;return s}
+
+func(c *cutReceiptState)revoke(){if c.token.Swap(nil)!=nil{c.revoked.Add(1)}}
+func(c *cutReceiptState)markUnverified(){c.unverified.Store(true);c.revoke()}
+func(s *Store) researchArmCutReceipt(tenant string,cut time.Time){
+ if !cutReceiptEnabled||s.gen==nil||tenant!=cutReceiptTenant||!cut.Equal(cutReceiptTime){return}
+ c:=&s.cutReceipt
+ if c.unverified.Load()||c.token.Load()!=nil{return}
+ c.token.Store(&cutReceiptToken{s.snapshot.RuntimeVersion,s.snapshot})
+ c.armed.Add(1)
+}
+
+// The caller already holds the original write lock. Only commits proved to
+// consist exclusively of strictly future inserts can omit the cut guard.
+func(s *Store) researchCutMutation(futureOnly bool)func(){
+ if !cutReceiptEnabled||futureOnly{return func(){}}
+ c:=&s.cutReceipt
+ c.guard.Lock()
+ c.revoke()
+ return c.guard.Unlock
+}
+
+func(s *Store) researchAdvanceCutReceipt(){
+ if !cutReceiptEnabled{return}
+ c:=&s.cutReceipt
+ old:=c.token.Load()
+ if old==nil{return}
+ if s.snapshot.RuntimeVersion<=old.current.RuntimeVersion||cutSemantic(s.snapshot)!=cutSemantic(old.current){
+  c.revoke();return
+ }
+ c.token.Store(&cutReceiptToken{old.floor,s.snapshot})
+ c.advances.Add(1)
+}
+
+func(c *cutReceiptState) acquire(entry model.BayesianJournalEntry)(func(),bool){
+ if entry.TenantID!=cutReceiptTenant||!entry.AsOf.Equal(cutReceiptTime)||c.token.Load()==nil{return nil,false}
+ c.guard.RLock()
+ x:=c.token.Load()
+ if c.unverified.Load()||x==nil||entry.Snapshot.RuntimeVersion<x.floor||entry.Snapshot.RuntimeVersion>x.current.RuntimeVersion||
+  x.current.RuntimeVersion-entry.Snapshot.RuntimeVersion>4096||cutSemantic(entry.Snapshot)!=cutSemantic(x.current){
+  c.guard.RUnlock();c.rejected.Add(1);return nil,false
+ }
+ c.accepted.Add(1)
+ return c.guard.RUnlock,true
+}
