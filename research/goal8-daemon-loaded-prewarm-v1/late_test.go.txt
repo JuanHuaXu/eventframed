@@ -1,0 +1,52 @@
+package libravdbstore
+
+import (
+ "context"
+ "path/filepath"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/testutil"
+)
+
+func testContendedPrewarmExpiry(t *testing.T){
+ ctx:=context.Background()
+ oldFlat,oldPin,oldWarm,oldDecision,oldCut:=researchFlatCaptures,fixedReadEnabled,prewarmEnabled,decisionPublishEnabled,cutReceiptEnabled
+ researchFlatCaptures,fixedReadEnabled,prewarmEnabled,decisionPublishEnabled,cutReceiptEnabled=true,true,true,true,true
+ defer func(){researchFlatCaptures,fixedReadEnabled,prewarmEnabled,decisionPublishEnabled,cutReceiptEnabled=oldFlat,oldPin,oldWarm,oldDecision,oldCut}()
+ s,err:=Open(Config{Path:filepath.Join(t.TempDir(),"corpus.libra"),Dimension:4,Quantization:"none",EmbeddingModel:"loaded-prewarm-test",LabJournalMode:"generation-create"})
+ if err!=nil{t.Fatal(err)}
+ defer s.Close()
+ for i,id:=range []string{"visible","later"}{
+  e:=testutil.Event(id,"public foreground-readiness fixture "+id,cutReceiptTime.Add(time.Duration(i)*time.Second))
+  e.TenantID=cutReceiptTenant
+  if _,err:=s.Put(ctx,e,[]float32{1,0,0,0},id);err!=nil{t.Fatal(err)}
+ }
+ s.writeMu.Lock()
+ locked:=true
+ defer func(){if locked{s.writeMu.Unlock()}}()
+ expiry:=time.Now().Add(50*time.Millisecond)
+ done:=make(chan researchPlanReceipt,1)
+ go func(){
+  p,err:=s.ResearchScheduledPrewarm(ctx,cutReceiptTenant,cutReceiptTime,expiry)
+  if err!=nil{done<-researchPlanReceipt{Failure:err.Error()};return}
+  done<-p.(researchPlanReceipt)
+ }()
+ for !s.researchPrewarm.planned.Load(){
+  if !time.Now().Before(expiry){t.Fatal("plan never entered before expiry")}
+  time.Sleep(time.Millisecond)
+ }
+ if wait:=time.Until(expiry.Add(time.Millisecond));wait>0{time.Sleep(wait)}
+ select{case <-done:t.Fatal("test did not park the builder behind the held writer");default:}
+ s.writeMu.Unlock();locked=false
+ select{
+ case p:=<-done:
+  if !p.Accepted||!p.Attempted||p.Ready||p.Failure==""{t.Fatalf("late work escaped readiness: %+v",p)}
+ case <-time.After(3*time.Second):t.Fatal("expired plan did not finish after writer release")
+ }
+ if s.fixedRead.report().Stores!=0||s.decisionPublication.current.Load()!=nil||s.cutReceipt.token.Load()!=nil{
+  t.Fatal("expired preparation published a view or authority")
+ }
+ rows,_,_,used,err:=s.ResearchFixedRead(ctx,cutReceiptTenant,[]float32{1,0,0,0},cutReceiptTime,5)
+ if err!=nil||!used||len(rows)!=1||rows[0].Event.ID!="visible"{t.Fatalf("ordinary demand could not prepare its own view: %v",err)}
+}
