@@ -1,0 +1,171 @@
+package epistemic
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/model"
+)
+
+type LabAuditStep struct {
+	State, Reason string
+	WakeAt        int64
+	Count         int
+}
+type LabReceiptReader func(tenant, key, digest string) (bool, error)
+
+const labRetryPause = 2 * time.Second
+
+func labReceiptClaim(r model.BayesianOutcomeRequest) (string, string, error) {
+	useful, evidence := r.Signals.Resolve(r.Useful)
+	if !evidence || r.Attestation == nil {
+		return "", "", fmt.Errorf("invalid saved evidence")
+	}
+	a := r.Attestation
+	sum := sha256.Sum256([]byte(fmt.Sprintf("evidence-observation-v1\x00%s\x00%s\x00%s", r.TenantID, a.Issuer, a.ObservationID)))
+	key := AuthenticatedOutcomePrefix + hex.EncodeToString(sum[:])
+	r.Useful, r.IdempotencyKey = useful, key
+	b, e := json.Marshal(r)
+	if e != nil {
+		return "", "", e
+	}
+	d := sha256.Sum256(b)
+	return key, hex.EncodeToString(d[:]), nil
+}
+
+func (h *LabAuditHandoff) note(seq int, state, reason string, wake int64) (LabAuditStep, error) {
+	start := time.Now()
+	defer func() { h.metrics.Note += time.Since(start).Nanoseconds() }()
+	row := LabAuditStep{State: state, Reason: reason, WakeAt: wake, Count: 1}
+	disposition := ""
+	if state == "terminal" {
+		disposition = reason
+	}
+	r, e := h.ledger.db.Exec(`UPDATE intents SET retry_at=?,deferral=?,disposition=?
+  WHERE seq=? AND done=0 AND disposition=''`, wake, reason, disposition, seq)
+	if e != nil {
+		return LabAuditStep{}, e
+	}
+	if n, e := r.RowsAffected(); e != nil || n != 1 {
+		return LabAuditStep{}, fmt.Errorf("disposition conflict: %d %v", n, e)
+	}
+	return row, nil
+}
+
+// Poll applies only a ready prefix and never overtakes a deferred older
+// intent. The processing lease is distinct from the 20 ms freshness SLA.
+func (h *LabAuditHandoff) Poll(now time.Time, source map[string][]byte, v *Verifier, receipt LabReceiptReader,
+	apply func([]model.BayesianOutcomeRequest) (int, error)) (LabAuditStep, error) {
+	rows, e := h.pending()
+	if e != nil || len(rows) == 0 {
+		return LabAuditStep{State: "empty"}, e
+	}
+	var group, attach []labIntentRow
+	var reqs []model.BayesianOutcomeRequest
+	for _, x := range rows {
+		var j LabAuditIntent
+		if e = json.Unmarshal(x.descriptor, &j); e != nil {
+			return LabAuditStep{}, e
+		}
+		if j.RetryUntil <= 0 {
+			return LabAuditStep{}, fmt.Errorf("missing processing lease")
+		}
+		saved := len(x.envelope) > 0
+		var r model.BayesianOutcomeRequest
+		if saved {
+			r, e = labBindEnvelope(x.envelope, x.descriptor)
+			if e != nil {
+				return LabAuditStep{}, e
+			}
+			key, digest, e := labReceiptClaim(r)
+			if e != nil {
+				return LabAuditStep{}, e
+			}
+			applied, e := receipt(r.TenantID, key, digest)
+			if e != nil {
+				return LabAuditStep{}, e
+			}
+			if applied {
+				if len(group) > 0 {
+					break
+				}
+				e = h.advance([]labIntentRow{x}, true)
+				return LabAuditStep{State: "reconciled", Count: 1}, e
+			}
+		}
+		if now.UnixNano() >= j.RetryUntil {
+			if len(group) > 0 {
+				break
+			}
+			return h.note(x.seq, "terminal", "expired", 0)
+		}
+		if saved && v != nil {
+			a := r.Attestation
+			key, ok := v.keys[registryKey(a.Issuer, a.KeyID, r.TenantID, r.Source)]
+			if ok && key.Revoked {
+				if len(group) > 0 {
+					break
+				}
+				return h.note(x.seq, "terminal", "revoked", 0)
+			}
+		}
+		if now.UnixNano() < x.retryAt {
+			if len(group) > 0 {
+				break
+			}
+			return LabAuditStep{State: "deferred", Reason: x.deferral, WakeAt: x.retryAt}, nil
+		}
+		if !saved {
+			x.envelope = source[j.Observation]
+			if len(x.envelope) == 0 {
+				if len(group) > 0 {
+					break
+				}
+				return h.note(x.seq, "deferred", "source-unavailable", min(j.RetryUntil, now.Add(labRetryPause).UnixNano()))
+			}
+			r, e = labBindEnvelope(x.envelope, x.descriptor)
+			if e != nil {
+				return LabAuditStep{}, e
+			}
+		}
+		if _, e = v.Verify(r, now.UTC()); e != nil {
+			if len(group) > 0 {
+				break
+			}
+			return h.note(x.seq, "deferred", "evidence-blocked", min(j.RetryUntil, now.Add(labRetryPause).UnixNano()))
+		}
+		if !saved {
+			attach = append(attach, x)
+		}
+		group = append(group, x)
+		reqs = append(reqs, r)
+	}
+	if len(group) == 0 {
+		return LabAuditStep{}, fmt.Errorf("empty apply prefix")
+	}
+	if len(attach) > 0 {
+		if e = h.advance(attach, false); e != nil {
+			return LabAuditStep{}, e
+		}
+	}
+	d, e := apply(reqs)
+	if e != nil {
+		var head LabAuditIntent
+		if decode := json.Unmarshal(group[0].descriptor, &head); decode != nil {
+			return LabAuditStep{}, errors.Join(e, decode)
+		}
+		step, mark := h.note(group[0].seq, "deferred", "apply-error", min(head.RetryUntil, now.Add(labRetryPause).UnixNano()))
+		return step, errors.Join(e, mark)
+	}
+	if d < 0 || d > len(group) {
+		return LabAuditStep{}, fmt.Errorf("unaccounted application receipt")
+	}
+	if e = h.advance(group, true); e != nil {
+		return LabAuditStep{}, e
+	}
+	return LabAuditStep{State: "applied", Count: len(group)}, nil
+}

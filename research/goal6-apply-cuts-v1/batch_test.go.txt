@@ -1,0 +1,132 @@
+package libravdbstore
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/bayes"
+	"github.com/JuanHuaXu/eventframed/internal/model"
+	"github.com/JuanHuaXu/eventframed/internal/store"
+)
+
+func labBatchFixture(t *testing.T, name string) (Config, *Store) {
+	t.Helper()
+	cfg := Config{Path: filepath.Join(t.TempDir(), name), Dimension: 4, Quantization: "none", MemoryMapping: true, EmbeddingModel: "batch"}
+	s, e := Open(cfg)
+	if e != nil {
+		t.Fatal(e)
+	}
+	return cfg, s
+}
+func labBatchJobs() []LabOutcome {
+	a := make([]LabOutcome, 8)
+	for i := range a {
+		timeAt := time.Unix(100+int64(i), 0).UTC()
+		useful := i < 3 || i == 7
+		a[i] = LabOutcome{Request: model.BayesianOutcomeRequest{TenantID: "tenant-a", IdempotencyKey: fmt.Sprint(i), EventID: "event", Useful: useful,
+			ObservedAt: timeAt, AvailableAt: timeAt, Source: model.OutcomeIndependentAudit},
+			Posterior: "event", Parent: "global", Digest: fmt.Sprint(i), Weight: 1,
+			Change: bayes.ChangePolicy{Hazard: .05, Threshold: .3, MaxRun: 64, Working: bayes.DefaultWorkingPolicy()},
+			Observation: model.ResidualObservation{ActionKey: "exact", GeneralKey: "general", EventID: "event", JournalID: "test",
+				HorizonKey: model.RetrievalUsefulnessHorizon, BaseProbability: .5, CommittedProbability: .5, ValidationEligible: true, Useful: useful, AvailableAt: timeAt}}
+	}
+	return a
+}
+func labStock(ctx context.Context, s *Store, j LabOutcome) (store.BayesianOutcomeResult, error) {
+	return s.ApplyBayesianOutcome(ctx, j.Request, j.Posterior, j.Parent, j.Digest, j.Weight, j.Change, j.Group, j.Observation, j.Residual)
+}
+func TestLabReadyBatchParity(t *testing.T) {
+	ctx := context.Background()
+	_, s := labBatchFixture(t, "serial")
+	defer s.Close()
+	cfg, b := labBatchFixture(t, "batch")
+	defer func() {
+		if b != nil {
+			_ = b.Close()
+		}
+	}()
+	jobs := labBatchJobs()
+	// Include exact retry of a row staged earlier in the same group.
+	jobs[7] = jobs[1]
+	var want []store.BayesianOutcomeResult
+	for _, j := range jobs {
+		v, e := labStock(ctx, s, j)
+		if e != nil {
+			t.Fatal(e)
+		}
+		want = append(want, v)
+	}
+	got, _, e := b.LabApplyReady(ctx, jobs)
+	if e != nil || !reflect.DeepEqual(want, got) {
+		t.Fatalf("serial parity: %v\nwant=%+v\ngot=%+v", e, want, got)
+	}
+	if e = b.Close(); e != nil {
+		t.Fatal(e)
+	}
+	b = nil
+	b, e = Open(cfg)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if b.Snapshot(ctx) != s.Snapshot(ctx) {
+		t.Fatal("snapshot reopen parity")
+	}
+	for _, k := range []string{"event", "global"} {
+		want, e := s.GetBayesianPosterior(ctx, "tenant-a", k)
+		got, d := b.GetBayesianPosterior(ctx, "tenant-a", k)
+		if e != nil || d != nil || !reflect.DeepEqual(want, got) {
+			t.Fatalf("posterior parity %v %v", e, d)
+		}
+	}
+	wantR, e := s.GetResidualCandidates(ctx, "tenant-a", "exact", "general")
+	gotR, d := b.GetResidualCandidates(ctx, "tenant-a", "exact", "general")
+	if e != nil || d != nil || !reflect.DeepEqual(wantR, gotR) {
+		t.Fatalf("residual parity %v %v", e, d)
+	}
+	for _, j := range jobs {
+		if x, e := labStock(ctx, b, j); e != nil || !x.Duplicate {
+			t.Fatalf("duplicate after restart: %v", e)
+		}
+	}
+}
+func TestLabReadyBatchRollback(t *testing.T) {
+	ctx := context.Background()
+	cfg, s := labBatchFixture(t, "rollback")
+	defer func() {
+		if s != nil {
+			_ = s.Close()
+		}
+	}()
+	before := s.Snapshot(ctx)
+	jobs := labBatchJobs()[:2]
+	jobs[1].Request.IdempotencyKey = jobs[0].Request.IdempotencyKey
+	if got, _, e := s.LabApplyReady(ctx, jobs); got != nil || !errors.Is(e, store.ErrOutcomeConflict) {
+		t.Fatal("unsealed conflict", e)
+	}
+	if s.Snapshot(ctx) != before {
+		t.Fatal("published an aborted snapshot")
+	}
+	if e := s.Close(); e != nil {
+		t.Fatal(e)
+	}
+	s = nil
+	var e error
+	s, e = Open(cfg)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if s.Snapshot(ctx) != before {
+		t.Fatal("aborted group was durable")
+	}
+	if _, e = s.GetBayesianPosterior(ctx, "tenant-a", "event"); !errors.Is(e, store.ErrPosteriorNotFound) {
+		t.Fatal(e)
+	}
+	if got, e := labStock(ctx, s, jobs[0]); e != nil || got.Duplicate {
+		t.Fatal("aborted outcome remained", e)
+	}
+}

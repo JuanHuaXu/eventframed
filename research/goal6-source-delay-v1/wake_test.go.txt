@@ -1,0 +1,47 @@
+package epistemic_test
+
+import (
+ "context"
+ "crypto/ed25519"
+ "encoding/json"
+ "path/filepath"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/epistemic"
+ "github.com/JuanHuaXu/eventframed/internal/model"
+)
+
+func TestLabAuditSourceWake(t *testing.T){
+	dir:=t.TempDir()
+	f:=makeHandoffFixture(t,dir,2)
+	now:=time.Now().UTC()
+	for i:=range f.Intents{f.Intents[i].RetryUntil=now.Add(time.Minute).UnixNano()}
+	path:=filepath.Join(dir,"book.sqlite")
+	h:=epistemic.OpenLabAuditHandoff(t,path,false)
+	defer func(){if h!=nil{_ = h.Close()}}()
+	s,r,v,key:=openHandoffStore(t,dir)
+	defer s.Close()
+	if n,e:=h.Book(f.Intents,nil);e!=nil||n!=2{t.Fatal(n,e)}
+	if step,e:=h.Poll(now,nil,v,labProbe(s),labNoApply(t));e!=nil||step.Reason!="source-unavailable"{t.Fatal(step,e)}
+	head:=f.Source[f.Intents[0].Observation]
+	if w,e:=h.WakeHead(now,f.Source[f.Intents[1].Observation],v);w||e==nil{t.Fatal("younger source woke FIFO head",e)}
+	var future model.BayesianOutcomeRequest
+	if e:=json.Unmarshal(head,&future);e!=nil{t.Fatal(e)}
+	future.AvailableAt=now.Add(30*time.Second)
+	b,e:=epistemic.OutcomeSigningBytes(future);if e!=nil{t.Fatal(e)}
+	future.Attestation.Signature=ed25519.Sign(key,b)
+	payload,e:=json.Marshal(future);if e!=nil{t.Fatal(e)}
+	if w,e:=h.WakeHead(now,payload,v);w||e==nil{t.Fatal("future evidence woke head",e)}
+	if h.Counts(t)!=(epistemic.LabHandoffCounts{Spent:2,Pending:2}){t.Fatal("invalid wake mutated booking")}
+	if w,e:=h.WakeHead(now.Add(time.Minute),head,v);w||e!=nil{t.Fatal("expired job woke",e)}
+	if w,e:=h.WakeHead(now.Add(time.Millisecond),head,v);!w||e!=nil{t.Fatal("valid arrival did not wake",e)}
+	if h.Counts(t)!=(epistemic.LabHandoffCounts{Spent:2,Pending:1,Ready:1}){t.Fatal("wake did not persist")}
+	if e:=h.Close();e!=nil{t.Fatal(e)}
+	h=nil
+	h=epistemic.OpenLabAuditHandoff(t,path,false)
+	step,e:=h.Poll(now.Add(2*time.Millisecond),nil,v,labProbe(s),handoffApply(s,r))
+	if e!=nil||step.State!="applied"||step.Count!=1||s.Snapshot(context.Background()).PosteriorVersion!=f.Version+1{
+		t.Fatal("saved wake did not resume head",step,e)
+	}
+}

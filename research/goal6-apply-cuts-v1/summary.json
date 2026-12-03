@@ -1,0 +1,574 @@
+{
+  "cuts": [
+    {
+      "width": 1,
+      "phase": "staged",
+      "passed": true
+    },
+    {
+      "width": 1,
+      "phase": "committed",
+      "passed": true
+    },
+    {
+      "width": 1,
+      "phase": "acked",
+      "passed": true
+    },
+    {
+      "width": 8,
+      "phase": "staged",
+      "passed": true
+    },
+    {
+      "width": 8,
+      "phase": "committed",
+      "passed": true
+    },
+    {
+      "width": 8,
+      "phase": "acked",
+      "passed": true
+    }
+  ],
+  "waves": [
+    {
+      "build": "ordinary",
+      "round": 0,
+      "schedule": "phase0",
+      "arm": "serial",
+      "capture": {
+        "timely": 40,
+        "refused": 0,
+        "stale": 0,
+        "p95": 15.839
+      },
+      "recall": {
+        "timely": 93,
+        "refused": 0,
+        "stale": 3,
+        "p95": 92.595
+      },
+      "applied": 96,
+      "auditRefused": 0,
+      "audit20": 24,
+      "audit100": 96,
+      "auditP95": 70.669,
+      "groups": 96,
+      "meanGroup": 1,
+      "maxGroup": 1,
+      "writerWaitP95": 12.876,
+      "writerHoldP95": 4.743,
+      "absolute": false
+    },
+    {
+      "build": "ordinary",
+      "round": 0,
+      "schedule": "phase0",
+      "arm": "ready8",
+      "capture": {
+        "timely": 40,
+        "refused": 0,
+        "stale": 0,
+        "p95": 14.663
+      },
+      "recall": {
+        "timely": 100,
+        "refused": 0,
+        "stale": 0,
+        "p95": 19.563
+      },
+      "applied": 96,
+      "auditRefused": 0,
+      "audit20": 88,
+      "audit100": 96,
+      "auditP95": 20.458,
+      "groups": 12,
+      "meanGroup": 8,
+      "maxGroup": 8,
+      "writerWaitP95": 6.501,
+      "writerHoldP95": 5.739,
+      "absolute": false
+    },
+    {
+      "build": "ordinary",
+      "round": 1,
+      "schedule": "phase5",
+      "arm": "ready8",
+      "capture": {
+        "timely": 40,
+        "refused": 0,
+        "stale": 0,
+        "p95": 14.314
+      },
+      "recall": {
+        "timely": 100,
+        "refused": 0,
+        "stale": 0,
+        "p95": 22.419
+      },
+      "applied": 96,
+      "auditRefused": 0,
+      "audit20": 88,
+      "audit100": 96,
+      "auditP95": 20.053,
+      "groups": 12,
+      "meanGroup": 8,
+      "maxGroup": 8,
+      "writerWaitP95": 9.73,
+      "writerHoldP95": 5.738,
+      "absolute": false
+    },
+    {
+      "build": "ordinary",
+      "round": 1,
+      "schedule": "phase5",
+      "arm": "serial",
+      "capture": {
+        "timely": 40,
+        "refused": 0,
+        "stale": 0,
+        "p95": 16.185
+      },
+      "recall": {
+        "timely": 87,
+        "refused": 0,
+        "stale": 0,
+        "p95": 119.303
+      },
+      "applied": 96,
+      "auditRefused": 0,
+      "audit20": 28,
+      "audit100": 96,
+      "auditP95": 62.13,
+      "groups": 96,
+      "meanGroup": 1,
+      "maxGroup": 1,
+      "writerWaitP95": 12.708,
+      "writerHoldP95": 4.829,
+      "absolute": false
+    },
+    {
+      "build": "ordinary",
+      "round": 2,
+      "schedule": "phase13",
+      "arm": "serial",
+      "capture": {
+        "timely": 40,
+        "refused": 0,
+        "stale": 0,
+        "p95": 16.509
+      },
+      "recall": {
+        "timely": 96,
+        "refused": 0,
+        "stale": 2,
+        "p95": 86.637
+      },
+      "applied": 96,
+      "auditRefused": 0,
+      "audit20": 27,
+      "audit100": 96,
+      "auditP95": 61.529,
+      "groups": 96,
+      "meanGroup": 1,
+      "maxGroup": 1,
+      "writerWaitP95": 12.77,
+      "writerHoldP95": 4.798,
+      "absolute": false
+    },
+    {
+      "build": "ordinary",
+      "round": 2,
+      "schedule": "phase13",
+      "arm": "ready8",
+      "capture": {
+        "timely": 40,
+        "refused": 0,
+        "stale": 0,
+        "p95": 15.942
+      },
+      "recall": {
+        "timely": 100,
+        "refused": 0,
+        "stale": 0,
+        "p95": 19.817
+      },
+      "applied": 96,
+      "auditRefused": 0,
+      "audit20": 80,
+      "audit100": 96,
+      "auditP95": 21.651,
+      "groups": 12,
+      "meanGroup": 8,
+      "maxGroup": 8,
+      "writerWaitP95": 8.124,
+      "writerHoldP95": 5.249,
+      "absolute": false
+    },
+    {
+      "build": "ordinary",
+      "round": 3,
+      "schedule": "spread1",
+      "arm": "ready8",
+      "capture": {
+        "timely": 40,
+        "refused": 0,
+        "stale": 0,
+        "p95": 16.908
+      },
+      "recall": {
+        "timely": 100,
+        "refused": 0,
+        "stale": 0,
+        "p95": 26.874
+      },
+      "applied": 96,
+      "auditRefused": 0,
+      "audit20": 48,
+      "audit100": 96,
+      "auditP95": 37.867,
+      "groups": 29,
+      "meanGroup": 3.310344827586207,
+      "maxGroup": 7,
+      "writerWaitP95": 12.185,
+      "writerHoldP95": 5.044,
+      "absolute": false
+    },
+    {
+      "build": "ordinary",
+      "round": 3,
+      "schedule": "spread1",
+      "arm": "serial",
+      "capture": {
+        "timely": 40,
+        "refused": 0,
+        "stale": 0,
+        "p95": 15.284
+      },
+      "recall": {
+        "timely": 82,
+        "refused": 0,
+        "stale": 6,
+        "p95": 129.391
+      },
+      "applied": 96,
+      "auditRefused": 0,
+      "audit20": 26,
+      "audit100": 96,
+      "auditP95": 65.996,
+      "groups": 96,
+      "meanGroup": 1,
+      "maxGroup": 1,
+      "writerWaitP95": 12.745,
+      "writerHoldP95": 4.768,
+      "absolute": false
+    },
+    {
+      "build": "race",
+      "round": 0,
+      "schedule": "phase0",
+      "arm": "serial",
+      "capture": {
+        "timely": 3,
+        "refused": 2,
+        "stale": 0,
+        "p95": 892.649
+      },
+      "recall": {
+        "timely": 0,
+        "refused": 60,
+        "stale": 1,
+        "p95": 1225.873
+      },
+      "applied": 42,
+      "auditRefused": 54,
+      "audit20": 0,
+      "audit100": 1,
+      "auditP95": 1092.245,
+      "groups": 42,
+      "meanGroup": 1,
+      "maxGroup": 1,
+      "writerWaitP95": 91.408,
+      "writerHoldP95": 5.689,
+      "absolute": false
+    },
+    {
+      "build": "race",
+      "round": 0,
+      "schedule": "phase0",
+      "arm": "ready8",
+      "capture": {
+        "timely": 3,
+        "refused": 4,
+        "stale": 0,
+        "p95": 830.374
+      },
+      "recall": {
+        "timely": 0,
+        "refused": 53,
+        "stale": 0,
+        "p95": 761.645
+      },
+      "applied": 96,
+      "auditRefused": 0,
+      "audit20": 0,
+      "audit100": 64,
+      "auditP95": 132.168,
+      "groups": 12,
+      "meanGroup": 8,
+      "maxGroup": 8,
+      "writerWaitP95": 74.595,
+      "writerHoldP95": 9.278,
+      "absolute": false
+    },
+    {
+      "build": "race",
+      "round": 1,
+      "schedule": "phase5",
+      "arm": "ready8",
+      "capture": {
+        "timely": 3,
+        "refused": 4,
+        "stale": 0,
+        "p95": 812.07
+      },
+      "recall": {
+        "timely": 0,
+        "refused": 53,
+        "stale": 0,
+        "p95": 694.057
+      },
+      "applied": 96,
+      "auditRefused": 0,
+      "audit20": 0,
+      "audit100": 24,
+      "auditP95": 252.721,
+      "groups": 12,
+      "meanGroup": 8,
+      "maxGroup": 8,
+      "writerWaitP95": 79.34,
+      "writerHoldP95": 9.252,
+      "absolute": false
+    },
+    {
+      "build": "race",
+      "round": 1,
+      "schedule": "phase5",
+      "arm": "serial",
+      "capture": {
+        "timely": 3,
+        "refused": 4,
+        "stale": 0,
+        "p95": 921.914
+      },
+      "recall": {
+        "timely": 0,
+        "refused": 61,
+        "stale": 0,
+        "p95": 1459.142
+      },
+      "applied": 43,
+      "auditRefused": 53,
+      "audit20": 0,
+      "audit100": 1,
+      "auditP95": 963.513,
+      "groups": 43,
+      "meanGroup": 1,
+      "maxGroup": 1,
+      "writerWaitP95": 89.719,
+      "writerHoldP95": 5.438,
+      "absolute": false
+    },
+    {
+      "build": "race",
+      "round": 2,
+      "schedule": "phase13",
+      "arm": "serial",
+      "capture": {
+        "timely": 3,
+        "refused": 4,
+        "stale": 0,
+        "p95": 922.239
+      },
+      "recall": {
+        "timely": 0,
+        "refused": 60,
+        "stale": 0,
+        "p95": 1100.285
+      },
+      "applied": 41,
+      "auditRefused": 55,
+      "audit20": 0,
+      "audit100": 2,
+      "auditP95": 1233.918,
+      "groups": 41,
+      "meanGroup": 1,
+      "maxGroup": 1,
+      "writerWaitP95": 92.517,
+      "writerHoldP95": 5.475,
+      "absolute": false
+    },
+    {
+      "build": "race",
+      "round": 2,
+      "schedule": "phase13",
+      "arm": "ready8",
+      "capture": {
+        "timely": 3,
+        "refused": 4,
+        "stale": 0,
+        "p95": 867.966
+      },
+      "recall": {
+        "timely": 0,
+        "refused": 55,
+        "stale": 0,
+        "p95": 827.562
+      },
+      "applied": 96,
+      "auditRefused": 0,
+      "audit20": 0,
+      "audit100": 40,
+      "auditP95": 243.608,
+      "groups": 12,
+      "meanGroup": 8,
+      "maxGroup": 8,
+      "writerWaitP95": 85.357,
+      "writerHoldP95": 9.736,
+      "absolute": false
+    },
+    {
+      "build": "race",
+      "round": 3,
+      "schedule": "spread1",
+      "arm": "ready8",
+      "capture": {
+        "timely": 2,
+        "refused": 5,
+        "stale": 0,
+        "p95": 790.836
+      },
+      "recall": {
+        "timely": 0,
+        "refused": 53,
+        "stale": 0,
+        "p95": 849.968
+      },
+      "applied": 96,
+      "auditRefused": 0,
+      "audit20": 0,
+      "audit100": 58,
+      "auditP95": 163.663,
+      "groups": 15,
+      "meanGroup": 6.4,
+      "maxGroup": 8,
+      "writerWaitP95": 87.787,
+      "writerHoldP95": 9.689,
+      "absolute": false
+    },
+    {
+      "build": "race",
+      "round": 3,
+      "schedule": "spread1",
+      "arm": "serial",
+      "capture": {
+        "timely": 3,
+        "refused": 4,
+        "stale": 0,
+        "p95": 910.868
+      },
+      "recall": {
+        "timely": 0,
+        "refused": 68,
+        "stale": 3,
+        "p95": 1540.798
+      },
+      "applied": 44,
+      "auditRefused": 52,
+      "audit20": 0,
+      "audit100": 1,
+      "auditP95": 1122.527,
+      "groups": 44,
+      "meanGroup": 1,
+      "maxGroup": 1,
+      "writerWaitP95": 91.783,
+      "writerHoldP95": 5.595,
+      "absolute": false
+    }
+  ],
+  "contrasts": [
+    {
+      "build": "ordinary",
+      "round": 0,
+      "schedule": "phase0",
+      "arm": "ready8",
+      "captureDelta": -1.176,
+      "recallDelta": -73.031,
+      "joint": false
+    },
+    {
+      "build": "ordinary",
+      "round": 1,
+      "schedule": "phase5",
+      "arm": "ready8",
+      "captureDelta": -1.871,
+      "recallDelta": -96.883,
+      "joint": false
+    },
+    {
+      "build": "ordinary",
+      "round": 2,
+      "schedule": "phase13",
+      "arm": "ready8",
+      "captureDelta": -0.567,
+      "recallDelta": -66.82,
+      "joint": false
+    },
+    {
+      "build": "ordinary",
+      "round": 3,
+      "schedule": "spread1",
+      "arm": "ready8",
+      "captureDelta": 1.624,
+      "recallDelta": -102.518,
+      "joint": false
+    },
+    {
+      "build": "race",
+      "round": 0,
+      "schedule": "phase0",
+      "arm": "ready8",
+      "captureDelta": -62.275,
+      "recallDelta": -464.228,
+      "joint": false
+    },
+    {
+      "build": "race",
+      "round": 1,
+      "schedule": "phase5",
+      "arm": "ready8",
+      "captureDelta": -109.844,
+      "recallDelta": -765.085,
+      "joint": false
+    },
+    {
+      "build": "race",
+      "round": 2,
+      "schedule": "phase13",
+      "arm": "ready8",
+      "captureDelta": -54.273,
+      "recallDelta": -272.723,
+      "joint": false
+    },
+    {
+      "build": "race",
+      "round": 3,
+      "schedule": "spread1",
+      "arm": "ready8",
+      "captureDelta": -120.032,
+      "recallDelta": -690.83,
+      "joint": false
+    }
+  ]
+}
