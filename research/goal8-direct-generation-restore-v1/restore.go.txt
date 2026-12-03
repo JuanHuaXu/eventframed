@@ -1,0 +1,48 @@
+package libravdbstore
+
+import (
+ "context"
+ "encoding/json"
+ "errors"
+ "os"
+ "path/filepath"
+
+ "github.com/JuanHuaXu/eventframed/internal/journalgen"
+ "github.com/JuanHuaXu/eventframed/internal/model"
+ "golang.org/x/sys/unix"
+)
+
+func (s *Store) ResearchEnableDirectSeal(){
+ if s.gen==nil{panic("direct seal requires generation journal")}
+ s.gen.ResearchEnableDirectSeal()
+}
+
+func (s *Store) ResearchRestoreDirect(ctx context.Context,bundle,dest string,cfg Config)(*Store,error){
+ if !filepath.IsAbs(dest){return nil,errors.New("absolute direct restore path required")}
+ if _,e:=os.Lstat(dest);!errors.Is(e,os.ErrNotExist){return nil,errors.New("restore destination is not new")}
+ stage,e:=os.MkdirTemp(filepath.Dir(dest),".generation-direct-")
+ if e!=nil{return nil,e}
+ defer os.RemoveAll(stage)
+ owner,meta,e:=journalgen.InstallDirectPair(ctx,s.generationRoot(),bundle,stage)
+ if e!=nil{return nil,e}
+ var want model.Snapshot
+ if e=json.Unmarshal(meta,&want);e!=nil{return nil,e}
+ cfg.Path=filepath.Join(stage,journalgen.PeerName)
+ cfg.LabJournalMode="generation-open"
+ // Open checks corpus binding, immutable checksums and owners, and
+ // duplicate receipt IDs across the installed generations.
+ x,e:=Open(cfg)
+ if e!=nil{return nil,e}
+ got,markerErr:=x.generationMarker(ctx)
+ match:=got==owner&&x.Snapshot(ctx)==want
+ if e=errors.Join(markerErr,x.Close());e!=nil{return nil,e}
+ if !match{return nil,errors.New("direct corpus binding or snapshot mismatch")}
+ if e=syncPath(stage);e!=nil{return nil,e}
+ if e=ctx.Err();e!=nil{return nil,e}
+ if s.captureCut!=nil{s.captureCut("direct-before-install")}
+ if e=unix.RenamexNp(stage,dest,unix.RENAME_EXCL);e!=nil{return nil,e}
+ if e=syncPath(filepath.Dir(dest));e!=nil{return nil,e}
+ if s.captureCut!=nil{s.captureCut("direct-after-install")}
+ cfg.Path=filepath.Join(dest,journalgen.PeerName)
+ return Open(cfg)
+}

@@ -1,0 +1,187 @@
+package journalgen
+
+import (
+ "context"
+ "crypto/rand"
+ "crypto/sha256"
+ "encoding/hex"
+ "encoding/json"
+ "errors"
+ "fmt"
+ "io"
+ "os"
+ "path/filepath"
+ "strings"
+
+ "golang.org/x/sys/unix"
+)
+
+const (
+ directBytes = 512 << 20
+ directParts = 32
+ directRows = 4096
+ directPayload = 256 << 10
+ directID = 512
+ directManifest = 64 << 10
+)
+var ErrDirectBudget=errors.New("verified generation installation budget")
+
+type directPlan struct {
+ bundle string
+ manifest manifest
+ parts []Part
+}
+
+func directLayout(root,name string,m manifest)(directPlan,error){
+ if filepath.Base(name)!=name||!strings.HasPrefix(name,"backup-")||
+  len(m.Owner)!=32||m.Peer==nil||m.Peer.Name!=PeerName||m.Active.Name!="active.sqlite"{
+  return directPlan{},errors.New("invalid paired generation layout")
+ }
+ if _,err:=hex.DecodeString(m.Owner);err!=nil{return directPlan{},err}
+ if len(m.Frozen)+1>directParts{return directPlan{},ErrDirectBudget}
+ b:=filepath.Join(root,name)
+ info,e:=os.Lstat(b)
+ if e!=nil{return directPlan{},e}
+ if !info.IsDir(){return directPlan{},errors.New("paired stage is not a directory")}
+ seen:=map[string]bool{}
+ for _,p:=range m.Frozen{
+  if !validName(p.Name)||seen[p.Name]{return directPlan{},errors.New("invalid or repeated generation")}
+  seen[p.Name]=true
+ }
+ parts:=append(append([]Part{},m.Frozen...),m.Active)
+ total:=int64(0)
+ for _,p:=range append(append([]Part{},parts...),*m.Peer){
+  if p.Bytes<=0||p.Bytes>directBytes-total{return directPlan{},ErrDirectBudget}
+  h,e:=hex.DecodeString(p.Hash)
+  if e!=nil||len(h)!=sha256.Size{return directPlan{},errors.New("invalid generation digest")}
+  total+=p.Bytes
+ }
+ return directPlan{b,m,parts},nil
+}
+
+func directPartStats(ctx context.Context,path,owner string)(int64,error){
+ info,e:=os.Lstat(path)
+ if e!=nil{return 0,e}
+ if !info.Mode().IsRegular(){return 0,errors.New("non-regular direct journal part")}
+ db,e:=dbOpen(path,true)
+ if e!=nil{return 0,e}
+ defer db.Close()
+ var got string
+ if e=db.QueryRowContext(ctx,"SELECT value FROM owner").Scan(&got);e!=nil{return 0,e}
+ if got!=owner{return 0,errors.New("direct journal owner mismatch")}
+ var rows,id,payload,invalid int64
+ // Read lengths in SQLite; do not materialize receipt payloads in Go.
+ e=db.QueryRowContext(ctx,`SELECT count(*),coalesce(max(length(CAST(id AS BLOB))),0),
+  coalesce(max(length(payload)),0),coalesce(sum(CASE WHEN typeof(id)!='text' OR length(id)=0
+  OR typeof(payload)!='blob' THEN 1 ELSE 0 END),0) FROM receipts`).Scan(&rows,&id,&payload,&invalid)
+ if e!=nil{return 0,e}
+ if id>directID||payload>directPayload||rows>directRows{return 0,ErrDirectBudget}
+ if invalid!=0{return 0,errors.New("invalid direct receipt shape")}
+ return rows,nil
+}
+
+func checkDirectSeal(ctx context.Context,root,name string,m manifest)error{
+ raw,e:=json.Marshal(m)
+ if e!=nil{return e}
+ if len(raw)+1>directManifest{return ErrDirectBudget}
+ p,e:=directLayout(root,name,m)
+ if e!=nil{return e}
+ var rows int64
+ for i,part:=range p.parts{
+  dir:=root
+  if i==len(p.parts)-1{dir=p.bundle}
+  path:=filepath.Join(dir,part.Name)
+  info,e:=os.Lstat(path)
+  if e!=nil{return e}
+  if !info.Mode().IsRegular()||info.Size()!=part.Bytes{return errors.New("direct component size moved")}
+  n,e:=directPartStats(ctx,path,m.Owner)
+  if e!=nil{return e}
+  rows+=n
+  if rows>directRows{return ErrDirectBudget}
+ }
+ return ctx.Err()
+}
+
+type directReader struct{ctx context.Context; r io.Reader}
+func (r directReader) Read(p []byte)(int,error){
+ if e:=r.ctx.Err();e!=nil{return 0,e}
+ return r.r.Read(p)
+}
+
+func directCopy(ctx context.Context,src,dst string,p Part,buf []byte)error{
+ in,e:=os.OpenFile(src,os.O_RDONLY|unix.O_NOFOLLOW,0)
+ if e!=nil{return e}
+ defer in.Close()
+ info,e:=in.Stat()
+ if e!=nil{return e}
+ if !info.Mode().IsRegular()||info.Size()!=p.Bytes{return errors.New("direct component size mismatch")}
+ out,e:=os.OpenFile(dst,os.O_WRONLY|os.O_CREATE|os.O_EXCL,0600)
+ if e!=nil{return e}
+ h:=sha256.New()
+ n,e:=io.CopyBuffer(io.MultiWriter(out,h),directReader{ctx,io.LimitReader(in,p.Bytes+1)},buf)
+ if e==nil&&(n!=p.Bytes||hex.EncodeToString(h.Sum(nil))!=p.Hash){e=errors.New("direct component checksum mismatch")}
+ if e==nil{e=out.Sync()}
+ return errors.Join(e,out.Close())
+}
+
+// InstallDirectPair populates an existing private empty stage. The caller
+// owns cleanup and must open and validate the bound Store before renaming.
+func InstallDirectPair(ctx context.Context,root,name,stage string)(string,[]byte,error){
+ if e:=ctx.Err();e!=nil{return "",nil,e}
+ if filepath.Base(name)!=name||!strings.HasPrefix(name,"backup-"){return "",nil,errors.New("invalid bundle name")}
+ if !filepath.IsAbs(stage){return "",nil,errors.New("direct stage must be absolute")}
+ entries,e:=os.ReadDir(stage)
+ if e!=nil{return "",nil,e}
+ if len(entries)!=0{return "",nil,errors.New("direct stage must be empty")}
+ b:=filepath.Join(root,name)
+ dir,e:=os.Lstat(b)
+ if e!=nil{return "",nil,e}
+ if !dir.IsDir(){return "",nil,errors.New("invalid bundle directory")}
+ f,e:=os.OpenFile(filepath.Join(b,archiveSeal),os.O_RDONLY|unix.O_NOFOLLOW,0)
+ if e!=nil{return "",nil,e}
+ info,e:=f.Stat()
+ if e!=nil||!info.Mode().IsRegular()||info.Size()>directManifest{
+  _=f.Close()
+  if e!=nil{return "",nil,e}
+  return "",nil,ErrDirectBudget
+ }
+ raw,e:=io.ReadAll(directReader{ctx,io.LimitReader(f,directManifest+1)})
+ if e=errors.Join(e,f.Close());e!=nil{return "",nil,e}
+ if len(raw)>directManifest{return "",nil,ErrDirectBudget}
+ var m manifest
+ if e=json.Unmarshal(raw,&m);e!=nil{return "",nil,e}
+ plan,e:=directLayout(root,name,m)
+ if e!=nil{return "",nil,e}
+ buf:=make([]byte,128<<10)
+ corpus:=filepath.Join(stage,PeerName)
+ if e=directCopy(ctx,filepath.Join(plan.bundle,PeerName),corpus,*m.Peer,buf);e!=nil{return "",nil,e}
+ gen:=corpus+".generations"
+ if e=os.Mkdir(gen,0700);e!=nil{return "",nil,e}
+ var rows int64
+ frozen:=make([]Part,0,len(plan.parts))
+ for i,p:=range plan.parts{
+  from:=root
+  source:=p.Name
+  if i==len(plan.parts)-1{
+   from=plan.bundle
+   token:=make([]byte,16)
+   if _,e=rand.Read(token);e!=nil{return "",nil,e}
+   p.Name="gen-adopted-"+hex.EncodeToString(token)+".sqlite"
+  }
+  target:=filepath.Join(gen,p.Name)
+  if e=directCopy(ctx,filepath.Join(from,source),target,p,buf);e!=nil{return "",nil,e}
+  n,e:=directPartStats(ctx,target,m.Owner)
+  if e!=nil{return "",nil,fmt.Errorf("inspect installed generation: %w",e)}
+  rows+=n
+  if rows>directRows{return "",nil,ErrDirectBudget}
+  frozen=append(frozen,p)
+ }
+ if e=ctx.Err();e!=nil{return "",nil,e}
+ active,e:=makePart(gen,m.Owner)
+ if e!=nil{return "",nil,e}
+ if e=publish(gen,authority,catalog{Owner:m.Owner,Frozen:frozen,Active:active},false);e!=nil{return "",nil,e}
+ return m.Owner,m.Meta,ctx.Err()
+}
+
+// ResearchEnableDirectSeal is set before serving begins for a fresh lab fixture.
+func (j *Journal) ResearchEnableDirectSeal(){j.directSeal=true}

@@ -1,0 +1,67 @@
+package journalgen
+
+import (
+ "context"
+ "errors"
+ "os"
+ "path/filepath"
+ "testing"
+)
+
+func directTestPeer(d *os.File)([]byte,error){
+ return []byte("{}"),os.WriteFile(filepath.Join(d.Name(),PeerName),[]byte("synthetic corpus"),0600)
+}
+
+func TestResearchDirectBudget(t *testing.T){
+ root:=filepath.Join(t.TempDir(),"journal")
+ j,e:=Open(root,true)
+ if e!=nil{t.Fatal(e)}
+ defer j.Close()
+ j.ResearchEnableDirectSeal()
+ if e=j.Put("oversized",make([]byte,directPayload+1));e!=nil{t.Fatal(e)}
+ if _,_,e=j.ArchivePaired("backup-too-large",directTestPeer,nil,nil);!errors.Is(e,ErrDirectBudget){t.Fatalf("unexpected result: %v",e)}
+ if _,e=os.Lstat(filepath.Join(root,"backup-too-large",archiveSeal));!errors.Is(e,os.ErrNotExist){t.Fatalf("oversized archive was sealed: %v",e)}
+ if e=CancelUnsealedPair(root,"backup-too-large");e!=nil{t.Fatal(e)}
+}
+
+func TestResearchDirectPair(t *testing.T){
+ for _,fault:=range []string{"wrong-owner","duplicate"}{
+  t.Run(fault,func(t *testing.T){
+   root:=filepath.Join(t.TempDir(),"journal")
+   j,e:=Open(root,true)
+   if e!=nil{t.Fatal(e)}
+   defer j.Close()
+   if e=j.Put("early",[]byte("frozen"));e!=nil{t.Fatal(e)}
+   if _,e=j.RotateOffLock();e!=nil{t.Fatal(e)}
+   if e=j.Put("late",[]byte("active"));e!=nil{t.Fatal(e)}
+   if _,_,e=j.ArchivePaired("backup-fault",directTestPeer,nil,nil);e!=nil{t.Fatal(e)}
+   dir:=filepath.Join(root,"backup-fault")
+   path:=filepath.Join(dir,"active.sqlite")
+   db,e:=dbOpen(path,false)
+   if e!=nil{t.Fatal(e)}
+   if fault=="wrong-owner"{
+    _,e=db.Exec("UPDATE owner SET value=?", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+   }else{
+    _,e=db.Exec("INSERT INTO receipts VALUES (?,?)","early",[]byte("duplicate"))
+   }
+   if e=errors.Join(e,db.Close());e!=nil{t.Fatal(e)}
+   var m manifest
+   if e=load(filepath.Join(dir,archiveSeal),&m);e!=nil{t.Fatal(e)}
+   m.Active,e=component(path)
+   if e!=nil{t.Fatal(e)}
+   if e=publish(dir,archiveSeal,m,true);e!=nil{t.Fatal(e)}
+   stage:=t.TempDir()
+   owner,_,e:=InstallDirectPair(context.Background(),root,"backup-fault",stage)
+   if fault=="wrong-owner"{
+    if e==nil{t.Fatal("wrong-owner part installed")}
+    return
+   }
+   if e!=nil{t.Fatal(e)}
+   x,e:=OpenBound(filepath.Join(stage,PeerName)+".generations",owner,false)
+   if !errors.Is(e,ErrConflict){
+    if x!=nil{_ =x.Close()}
+    t.Fatalf("duplicate receipt authority accepted: %v",e)
+   }
+  })
+ }
+}

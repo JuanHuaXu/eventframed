@@ -1,0 +1,103 @@
+package libravdbstore
+
+import (
+ "bufio"
+ "context"
+ "errors"
+ "fmt"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "testing"
+ "time"
+)
+
+func TestResearchDirectPair(t *testing.T){
+ ctx:=context.Background()
+ dir:=t.TempDir()
+ s:=openTest(t,filepath.Join(dir,"corpus"),"generation-create")
+ defer s.Close()
+ s.ResearchEnableDirectSeal()
+ a:=pairPut(t,s,"frozen")
+ if _,e:=s.ResearchRotateAuthority(true,true);e!=nil{t.Fatal(e)}
+ b:=pairPut(t,s,"captured")
+ if _,_,e:=s.ResearchGenerationPairAfterProof(ctx,"backup-install",nil);e!=nil{t.Fatal(e)}
+ late:=pairPut(t,s,"too-late")
+ dst:=filepath.Join(dir,"restored")
+ x,e:=s.ResearchRestoreDirect(ctx,"backup-install",dst,recoveryConfig("",""))
+ if e!=nil{t.Fatal(e)}
+ matchPair(t,x,a)
+ matchPair(t,x,b)
+ if _,e=x.GetBayesianJournal(ctx,late.TenantID,late.ID);e==nil{t.Fatal("restored future receipt")}
+ pairPut(t,x,"fresh-after-restore")
+ if e=x.Close();e!=nil{t.Fatal(e)}
+ if y,e:=s.ResearchRestoreDirect(ctx,"backup-install",dst,recoveryConfig("",""));e==nil{_ =y.Close();t.Fatal("replaced destination")}
+ canceled,cancel:=context.WithCancel(ctx)
+ cancel()
+ if _,e=s.ResearchRestoreDirect(canceled,"backup-install",filepath.Join(dir,"canceled"),recoveryConfig("",""));!errors.Is(e,context.Canceled){t.Fatalf("canceled restore: %v",e)}
+ part:=filepath.Join(s.generationRoot(),"backup-install","active.sqlite")
+ f,e:=os.OpenFile(part,os.O_WRONLY,0)
+ if e!=nil{t.Fatal(e)}
+ _,e=f.WriteAt([]byte{0},0)
+ if e=errors.Join(e,f.Close());e!=nil{t.Fatal(e)}
+ bad:=filepath.Join(dir,"tampered")
+ if y,e:=s.ResearchRestoreDirect(ctx,"backup-install",bad,recoveryConfig("",""));e==nil{_ =y.Close();t.Fatal("tampered generation installed")}
+ if _,e=os.Lstat(bad);!errors.Is(e,os.ErrNotExist){t.Fatalf("published failed restore: %v",e)}
+}
+
+func TestResearchDirectCutChild(t *testing.T){
+ dir:=os.Getenv("EF_DIRECT_CUT_ROOT")
+ if dir==""{return}
+ ctx:=context.Background()
+ s:=openTest(t,filepath.Join(dir,"source"),"generation-create")
+ defer s.Close()
+ s.ResearchEnableDirectSeal()
+ pairPut(t,s,"before")
+ if _,_,e:=s.ResearchGenerationPairAfterProof(ctx,"backup-install",nil);e!=nil{t.Fatal(e)}
+ s.captureCut=func(p string){
+  if p!=os.Getenv("EF_DIRECT_CUT_POINT"){return}
+  fmt.Println("DIRECT_CUT",p)
+  time.Sleep(40*time.Second)
+  panic("child was not terminated")
+ }
+ if _,e:=s.ResearchRestoreDirect(ctx,"backup-install",filepath.Join(dir,"restored"),recoveryConfig("",""));e!=nil{t.Fatal(e)}
+ t.Fatal("missed installation boundary")
+}
+
+func TestResearchDirectProcessCuts(t *testing.T){
+ for _,cut:=range []string{"direct-before-install","direct-after-install"}{
+  t.Run(cut,func(t *testing.T){
+   ctx,cancel:=context.WithTimeout(context.Background(),20*time.Second)
+   defer cancel()
+   dir:=t.TempDir()
+   cmd:=exec.CommandContext(ctx,os.Args[0],"-test.run=^TestResearchDirectCutChild$","-test.v")
+   cmd.Env=append(os.Environ(),"EF_DIRECT_CUT_ROOT="+dir,"EF_DIRECT_CUT_POINT="+cut)
+   pipe,e:=cmd.StdoutPipe()
+   if e!=nil{t.Fatal(e)}
+   cmd.Stderr=cmd.Stdout
+   if e=cmd.Start();e!=nil{t.Fatal(e)}
+   scanner:=bufio.NewScanner(pipe)
+   var log []string
+   found:=false
+   for scanner.Scan(){
+    if scanner.Text()=="DIRECT_CUT "+cut{found=true;break}
+    log=append(log,scanner.Text())
+   }
+   kill:=cmd.Process.Kill()
+   waited:=cmd.Wait()
+   if !found||kill!=nil||waited==nil{t.Fatalf("missed process cut: %v %v %v",kill,waited,log)}
+   dst:=filepath.Join(dir,"restored")
+   if cut=="direct-before-install"{
+    if _,e=os.Lstat(dst);!errors.Is(e,os.ErrNotExist){t.Fatalf("partial destination visible: %v",e)}
+    return
+   }
+   s:=openTest(t,filepath.Join(dir,"source"),"generation-open")
+   defer s.Close()
+   x:=openTest(t,filepath.Join(dst,"corpus.libra"),"generation-open")
+   defer x.Close()
+   entries,e:=s.ResearchArchivedJournals(ctx)
+   if e!=nil||len(entries)!=1{t.Fatalf("source replay: %v, %d",e,len(entries))}
+   for _,r:=range entries{matchPair(t,x,r)}
+  })
+ }
+}
