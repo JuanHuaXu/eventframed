@@ -1,0 +1,109 @@
+package service
+
+import (
+ "context"
+ "errors"
+ "reflect"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/embed"
+ "github.com/JuanHuaXu/eventframed/internal/model"
+ "github.com/JuanHuaXu/eventframed/internal/store"
+ "github.com/JuanHuaXu/eventframed/internal/store/libravdbstore"
+ "github.com/JuanHuaXu/eventframed/internal/store/memorystore"
+ "github.com/JuanHuaXu/eventframed/internal/testutil"
+)
+
+type cutoffControlStore interface {
+ store.EventStore
+ store.VectorEventStore
+ ResearchAuditCutoffCompatible(model.Snapshot,time.Time) bool
+}
+
+type afterAuditRead struct {
+ cutoffControlStore
+ mutate func()
+}
+
+func (s *afterAuditRead) GetEventsWithVectors(ctx context.Context, tenant string, ids []string, cutoff time.Time)([]model.Event,error){
+ events,err:=s.cutoffControlStore.GetEventsWithVectors(ctx,tenant,ids,cutoff)
+ if s.mutate!=nil{
+  f:=s.mutate
+  s.mutate=nil
+  f()
+ }
+ return events,err
+}
+
+func TestResearchAuditCutoff(t *testing.T){
+ old:=researchAuditCutoff
+ t.Cleanup(func(){researchAuditCutoff=old})
+ for _,backend:=range []string{"memory","embedded"}{
+  t.Run(backend,func(t *testing.T){
+   for _,mutation:=range []string{"other-future", "same-future", "at-cutoff", "before-cutoff", "delete", "older-anchor", "same-version-mismatch"}{
+    for _,phase:=range []string{"before","after-read"}{
+     if phase=="after-read"&&(mutation=="older-anchor"||mutation=="same-version-mismatch"){continue}
+     t.Run(mutation+"/"+phase,func(t *testing.T){
+      ctx:=context.Background()
+      at:=time.Unix(1700000000,0).UTC()
+      emb,err:=embed.NewHashEmbedder(8)
+      if err!=nil{t.Fatal(err)}
+      var raw cutoffControlStore=memorystore.New()
+      if backend=="embedded"{
+       raw,err=libravdbstore.Open(libravdbstore.Config{Path:t.TempDir()+"/test.libra",Dimension:8,Quantization:"none",EmbeddingModel:emb.ModelKey()})
+       if err!=nil{t.Fatal(err)}
+      }
+      wrapped:=&afterAuditRead{cutoffControlStore:raw}
+      svc,err:=New(wrapped,emb,Config{DefaultRecallK:3,DefaultPackK:2,DefaultTokenBudget:1000})
+      if err!=nil{_ =raw.Close();t.Fatal(err)}
+      t.Cleanup(func(){if err:=svc.Close();err!=nil{t.Error(err)}})
+      v:=[]float32{1,0,0,0,0,0,0,0}
+      put:=func(e model.Event){
+       t.Helper()
+       e.EmbeddingModel=emb.ModelKey()
+       if result,e2:=raw.Put(ctx,e,v,e.ID);e2!=nil||result.Duplicate{t.Fatalf("put %s: %v",e.ID,e2)}
+      }
+      a:=testutil.Event("a","first example",at.Add(-time.Minute))
+      b:=testutil.Event("b","second example",at.Add(-time.Minute))
+      put(a);put(b)
+      policy:=BackgroundFuzzPolicy{StabilityThreshold:.05,RequiredStableProbability:.9,ConfidenceLevel:.9,MinTrials:1}
+      job:=backgroundFuzzJob{tenantID:a.TenantID,asOf:at,snapshot:raw.Snapshot(ctx),queryVector:v,queryDigest:"fixed-query",eventIDs:[]string{a.ID,b.ID},perturbations:backgroundSemanticBundles([]model.Event{a,b},2)}
+      researchAuditCutoff=false
+      reference,err:=svc.executeBackgroundFuzz(ctx,job,policy)
+      if err!=nil||len(reference.Trials)!=2{t.Fatalf("fixed-snapshot reference: %v, %d trials",err,len(reference.Trials))}
+      change:=func(){
+       e:=testutil.Event("extra","additional example",at.Add(time.Minute))
+       switch mutation{
+       case "other-future":e.TenantID="tenant-b"
+       case "at-cutoff":e=testutil.Event("extra","at cutoff",at)
+       case "before-cutoff":e=testutil.Event("extra","before cutoff",at.Add(-time.Nanosecond))
+       case "delete":
+        if r,e2:=raw.Delete(ctx,a.TenantID,a.ID);e2!=nil||!r.Deleted{t.Fatalf("delete: %v",e2)}
+        return
+       case "older-anchor":
+        job.snapshot.RuntimeVersion--
+        job.snapshot.EvidenceEpoch--
+        return
+       case "same-version-mismatch":
+        job.snapshot.EvidenceEpoch--
+        return
+       }
+       put(e)
+      }
+      if phase=="before"{change()}else{wrapped.mutate=change}
+      researchAuditCutoff=true
+      actual,err:=svc.executeBackgroundFuzz(ctx,job,policy)
+      if mutation=="other-future"||mutation=="same-future"{
+       if err!=nil||!reflect.DeepEqual(actual,reference){t.Fatalf("future insert changed the audit: %v",err)}
+       researchAuditCutoff=false
+       if _,err:=svc.executeBackgroundFuzz(ctx,job,policy);!errors.Is(err,store.ErrStaleSnapshot){t.Fatalf("exact control unexpectedly accepted: %v",err)}
+      }else if !errors.Is(err,store.ErrStaleSnapshot){
+       t.Fatalf("unsafe or unknown motion accepted: %v",err)
+      }
+     })
+    }
+   }
+  })
+ }
+}

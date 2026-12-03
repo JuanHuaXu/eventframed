@@ -1,0 +1,208 @@
+{
+  "summaries": {
+    "208593690": {
+      "fast-control": {
+        "serving": {
+          "capture": {
+            "observed": 960,
+            "missed": 0,
+            "p99NS": 78377959
+          },
+          "recall": {
+            "observed": 2400,
+            "missed": 153,
+            "p99NS": 115939417
+          },
+          "audit": {
+            "observed": 288,
+            "missed": 160,
+            "p99NS": 126333792
+          },
+          "rotate": {
+            "observed": 40,
+            "missed": 0,
+            "p99NS": 50929042
+          }
+        },
+        "replays": 960,
+        "journals": 2690,
+        "readyNS": 87681875,
+        "freshNS": 134571458,
+        "worker": {
+          "nominated": 2689,
+          "enqueued": 365,
+          "dropped": 2324,
+          "deduplicated": 0,
+          "completed": 1,
+          "stale": 236,
+          "failed": 0,
+          "backlog": 128,
+          "ticks": 484,
+          "busy": 244,
+          "dispatched": 237,
+          "dispatchP95NS": 16084823000,
+          "completionP95NS": 30661000,
+          "timely": 1
+        }
+      },
+      "fast-cutoff": {
+        "serving": {
+          "capture": {
+            "observed": 960,
+            "missed": 0,
+            "p99NS": 77871458
+          },
+          "recall": {
+            "observed": 2400,
+            "missed": 131,
+            "p99NS": 120751625
+          },
+          "audit": {
+            "observed": 288,
+            "missed": 162,
+            "p99NS": 121495333
+          },
+          "rotate": {
+            "observed": 40,
+            "missed": 0,
+            "p99NS": 47877875
+          }
+        },
+        "replays": 960,
+        "journals": 2690,
+        "readyNS": 89432667,
+        "freshNS": 139164458,
+        "worker": {
+          "nominated": 2689,
+          "enqueued": 423,
+          "dropped": 2266,
+          "deduplicated": 0,
+          "completed": 295,
+          "stale": 0,
+          "failed": 0,
+          "backlog": 128,
+          "ticks": 483,
+          "busy": 185,
+          "dispatched": 295,
+          "dispatchP95NS": 14858696000,
+          "completionP95NS": 14858840000,
+          "timely": 25
+        }
+      }
+    },
+    "1469792172": {
+      "fast-cutoff": {
+        "serving": {
+          "capture": {
+            "observed": 960,
+            "missed": 0,
+            "p99NS": 74946209
+          },
+          "recall": {
+            "observed": 2400,
+            "missed": 157,
+            "p99NS": 120351459
+          },
+          "audit": {
+            "observed": 288,
+            "missed": 166,
+            "p99NS": 120657334
+          },
+          "rotate": {
+            "observed": 40,
+            "missed": 0,
+            "p99NS": 55049125
+          }
+        },
+        "replays": 960,
+        "journals": 2690,
+        "readyNS": 87145916,
+        "freshNS": 126997250,
+        "worker": {
+          "nominated": 2689,
+          "enqueued": 371,
+          "dropped": 2318,
+          "deduplicated": 0,
+          "completed": 243,
+          "stale": 0,
+          "failed": 0,
+          "backlog": 128,
+          "ticks": 483,
+          "busy": 237,
+          "dispatched": 243,
+          "dispatchP95NS": 16978487000,
+          "completionP95NS": 16978676000,
+          "timely": 14
+        }
+      },
+      "fast-control": {
+        "serving": {
+          "capture": {
+            "observed": 960,
+            "missed": 0,
+            "p99NS": 76227833
+          },
+          "recall": {
+            "observed": 2400,
+            "missed": 141,
+            "p99NS": 114387250
+          },
+          "audit": {
+            "observed": 288,
+            "missed": 155,
+            "p99NS": 110791875
+          },
+          "rotate": {
+            "observed": 40,
+            "missed": 0,
+            "p99NS": 52710166
+          }
+        },
+        "replays": 960,
+        "journals": 2690,
+        "readyNS": 89426125,
+        "freshNS": 126404875,
+        "worker": {
+          "nominated": 2689,
+          "enqueued": 447,
+          "dropped": 2242,
+          "deduplicated": 0,
+          "completed": 1,
+          "stale": 318,
+          "failed": 0,
+          "backlog": 128,
+          "ticks": 483,
+          "busy": 161,
+          "dispatched": 319,
+          "dispatchP95NS": 13459378000,
+          "completionP95NS": 1075000,
+          "timely": 1
+        }
+      }
+    }
+  },
+  "gates": {
+    "208593690": {
+      "moreTimely": true,
+      "noAuditErrors": true,
+      "serving": {
+        "capture": true,
+        "recall": true,
+        "audit": false
+      },
+      "component": false,
+      "absolute": false
+    },
+    "1469792172": {
+      "moreTimely": true,
+      "noAuditErrors": true,
+      "serving": {
+        "capture": true,
+        "recall": false,
+        "audit": false
+      },
+      "component": false,
+      "absolute": false
+    }
+  }
+}
