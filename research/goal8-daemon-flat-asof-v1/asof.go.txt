@@ -1,0 +1,112 @@
+package libravdbstore
+
+import (
+ "context"
+ "errors"
+ "os"
+ "sort"
+ "sync/atomic"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/store"
+ libra "github.com/xDarkicex/libravdb/libravdb"
+)
+
+const flatAsOfCap=4096
+var flatAsOfEnabled=os.Getenv("EF_LAB_FLAT_ASOF")=="1"
+
+type flatAsOfCatalog struct{
+ stamps map[uint64]time.Time
+ ordered []time.Time
+}
+type flatAsOfMetrics struct{
+ Builds, Filtered, Updates, Fallbacks, BuildNS, UpdateNS atomic.Uint64
+}
+type flatAsOfReport struct{
+ Builds, Filtered, Updates, Fallbacks, BuildNS, UpdateNS uint64
+}
+func (m *flatAsOfMetrics) snapshot() flatAsOfReport {
+ return flatAsOfReport{m.Builds.Load(),m.Filtered.Load(),m.Updates.Load(),m.Fallbacks.Load(),m.BuildNS.Load(),m.UpdateNS.Load()}
+}
+type flatAsOfMask struct{
+ catalog *flatAsOfCatalog
+ cutoff time.Time
+}
+func (f flatAsOfMask) Test(ordinal uint64) bool{
+ at,ok:=f.catalog.stamps[ordinal]
+ return ok&&!at.After(f.cutoff)
+}
+
+// Readers hold eventMu; flatAsOfMu serializes cold construction between readers.
+func (s *Store) loadFlatAsOf(ctx context.Context, coll *libra.Collection, live int) *flatAsOfCatalog{
+ s.flatAsOfMu.Lock()
+ defer s.flatAsOfMu.Unlock()
+ if x:=s.flatAsOfView;x!=nil&&len(x.ordered)==live{return x}
+ s.flatAsOfView=nil
+ started:=time.Now()
+ defer func(){s.flatAsOfStats.BuildNS.Add(uint64(time.Since(started).Nanoseconds()))}()
+ s.flatAsOfStats.Builds.Add(1)
+ x:=&flatAsOfCatalog{make(map[uint64]time.Time,live),make([]time.Time,0,live)}
+ err:=coll.Iterate(ctx,func(r libra.Record)error{
+  event,err:=decodeStoredEvent(r.Metadata,true)
+  if err!=nil||event.TenantID!="captures"||event.ID!=r.ID||event.AvailableAt.IsZero(){
+   return errors.New("unverified availability inventory")
+  }
+  ordinal:=uint64(r.Ordinal)
+  if _,exists:=x.stamps[ordinal];exists||len(x.ordered)>=live{return errors.New("incomplete ordinal inventory")}
+  x.stamps[ordinal]=event.AvailableAt
+  x.ordered=append(x.ordered,event.AvailableAt)
+  return nil
+ })
+ if err!=nil||len(x.ordered)!=live{return nil}
+ sort.Slice(x.ordered,func(i,j int)bool{return x.ordered[i].Before(x.ordered[j])})
+ s.flatAsOfView=x
+ return x
+}
+
+func (s *Store) researchFlatAsOf(ctx context.Context, coll *libra.Collection, tenant string, q []float32, cut time.Time, limit,live int)([]store.SearchResult,bool){
+ if !flatAsOfEnabled||tenant!="captures"||limit<=0||live<=0||live>flatAsOfCap{return nil,false}
+ cfg:=coll.Config()
+ if cfg.Sharded||cfg.IndexType!=libra.Flat{return nil,false}
+ x:=s.loadFlatAsOf(ctx,coll,live)
+ if x==nil{s.flatAsOfStats.Fallbacks.Add(1);return nil,false}
+ n:=sort.Search(live,func(i int)bool{return x.ordered[i].After(cut)})
+ if n==live{return nil,false}
+ if n==0{s.flatAsOfStats.Filtered.Add(1);return nil,true}
+ want:=min(limit,n)
+ result,err:=coll.SearchWithGraphFilter(ctx,q,want,flatAsOfMask{x,cut})
+ if err!=nil{s.flatAsOfStats.Fallbacks.Add(1);return nil,false}
+ out:=decodeEligible(result.Results,cut,want)
+ if len(out)!=want{s.flatAsOfStats.Fallbacks.Add(1);return nil,false}
+ seen:=make(map[string]bool,len(out))
+ for _,r:=range out{
+  if r.Event.TenantID!=tenant||seen[r.Event.ID]{s.flatAsOfStats.Fallbacks.Add(1);return nil,false}
+  seen[r.Event.ID]=true
+ }
+ s.flatAsOfStats.Filtered.Add(1)
+ return out,true
+}
+
+// Called after a successful new-row commit with the event writer lock held.
+// Unknown state is invalidated, never repaired from the uncommitted job.
+func (s *Store) noteFlatAsOfCapture(ctx context.Context, coll *libra.Collection, job captureGroupJob){
+ x:=s.flatAsOfView
+ if x==nil||job.tenant!="captures"{return}
+ started:=time.Now()
+ defer func(){s.flatAsOfStats.UpdateNS.Add(uint64(time.Since(started).Nanoseconds()))}()
+ r,err:=coll.Get(ctx,job.id)
+ at:=job.at
+ stamp,_:=r.Metadata["available_at"].(string)
+ stored,stampErr:=time.Parse(time.RFC3339Nano,stamp)
+ ordinal:=uint64(r.Ordinal)
+ if _,known:=x.stamps[ordinal];err!=nil||stampErr!=nil||!stored.Equal(at)||r.ID!=job.id||known||len(x.ordered)>=flatAsOfCap{
+  s.flatAsOfView=nil
+  return
+ }
+ i:=sort.Search(len(x.ordered),func(i int)bool{return x.ordered[i].After(at)})
+ x.ordered=append(x.ordered,time.Time{})
+ copy(x.ordered[i+1:],x.ordered[i:])
+ x.ordered[i]=at
+ x.stamps[ordinal]=at
+ s.flatAsOfStats.Updates.Add(1)
+}
