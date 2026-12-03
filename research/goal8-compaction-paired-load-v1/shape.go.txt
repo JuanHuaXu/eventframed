@@ -1,0 +1,13 @@
+package journalgen
+
+type ResearchGenerationShape struct {
+ Frozen int
+ Retired int
+ Pending bool
+}
+
+func (j *Journal) ResearchGenerationShape()ResearchGenerationShape{
+ j.mu.Lock()
+ defer j.mu.Unlock()
+ return ResearchGenerationShape{len(j.cat.Frozen),len(j.retired),j.cat.Pending!=nil}
+}

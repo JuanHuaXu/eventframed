@@ -1,0 +1,79 @@
+package libravdbstore
+
+import (
+ "context"
+ "errors"
+ "os"
+ "path/filepath"
+ "strings"
+ "syscall"
+
+ "github.com/JuanHuaXu/eventframed/internal/journalgen"
+)
+
+type ResearchPartBytes struct{
+ Files int
+ Logical int64
+ Allocated int64
+}
+type ResearchPartInventory struct {
+ Shape journalgen.ResearchGenerationShape
+ RootSQLite ResearchPartBytes
+ ArchiveFiles ResearchPartBytes
+ Archives int
+}
+type ResearchPartWork struct{
+ Requested int
+ Status string
+ Compact journalgen.ResearchCompactStats
+ Reclaimed int
+}
+
+func (s *Store) ResearchEnableLocalParts(){s.gen.ResearchLocalArchivedParts()}
+
+func (s *Store) ResearchPartMaintenance(ctx context.Context,request int)(ResearchPartWork,error){
+ stats,e:=s.gen.ResearchCompactFrozen(ctx,4)
+ r:=ResearchPartWork{Requested:request,Status:"published",Compact:stats}
+ switch{
+ case errors.Is(e,journalgen.ErrPending):r.Status="conflict"
+ case errors.Is(e,journalgen.ErrDirectBudget):r.Status="budget"
+ case e!=nil:return r,e
+ }
+ r.Reclaimed,e=s.gen.ResearchReclaimCompacted()
+ return r,e
+}
+func (s *Store) ResearchReclaimParts()(int,error){return s.gen.ResearchReclaimCompacted()}
+
+func countPartBytes(path string,into *ResearchPartBytes)error{
+ info,e:=os.Lstat(path)
+ if e!=nil{return e}
+ stat,ok:=info.Sys().(*syscall.Stat_t)
+ if !ok||!info.Mode().IsRegular()||stat.Blocks<0{return errors.New("unexpected part inventory entry")}
+ into.Files++
+ into.Logical+=info.Size()
+ into.Allocated+=stat.Blocks*512
+ return nil
+}
+
+// Sample only after handler and maintenance workers have joined.
+func (s *Store) ResearchPartInventory()(r ResearchPartInventory,err error){
+ r.Shape=s.gen.ResearchGenerationShape()
+ root:=s.generationRoot()
+ list,e:=os.ReadDir(root)
+ if e!=nil{return r,e}
+ for _,item:=range list{
+  path:=filepath.Join(root,item.Name())
+  if strings.HasPrefix(item.Name(),"gen-")&&strings.HasSuffix(item.Name(),".sqlite"){
+   if e=countPartBytes(path,&r.RootSQLite);e!=nil{return r,e}
+  }
+  if !strings.HasPrefix(item.Name(),"backup-"){continue}
+  if _,e=os.Lstat(filepath.Join(path,"MANIFEST.json"));errors.Is(e,os.ErrNotExist){continue}else if e!=nil{return r,e}
+  r.Archives++
+  files,e:=os.ReadDir(path)
+  if e!=nil{return r,e}
+  for _,f:=range files{
+   if e=countPartBytes(filepath.Join(path,f.Name()),&r.ArchiveFiles);e!=nil{return r,e}
+  }
+ }
+ return r,nil
+}
