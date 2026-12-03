@@ -19,15 +19,16 @@ catch(e){if(e.code!=='ENOENT')throw e;raw=gunzipSync(readFileSync(join(dir,'cont
 assert.match(raw,/^--- PASS: TestResearchDaemonContract \(/m);
 const tag='DAEMON_WAVE ',rows=raw.split('\n').filter(l=>l.startsWith(tag)).map(l=>JSON.parse(l.slice(tag.length)));
 assert.equal(rows.length,8);
-const suffix=['asof-boot','asof-reserve-boot','large-asof-boot','large-asof-reserve-boot'];
-const names=['small','smallReserve','large','largeReserve'];
+const suffix=schedule?.suffix??['asof-boot','asof-reserve-boot','large-asof-boot','large-asof-reserve-boot'];
+const names=schedule?.names??['small','smallReserve','large','largeReserve'];
+assert.ok(suffix.length===4&&new Set(suffix).size===4&&names.length===4&&new Set(names).size===4);
 const tiers={capture:[240,100],recall:[600,100],audit:[72,20],rotate:[10,100]};
 const foreground=['capture','recall','audit'];
 const nn=n=>Number.isSafeInteger(n)&&n>=0;
 const p99=xs=>xs.slice().sort((a,b)=>a-b)[Math.ceil(xs.length*.99)-1];
 const waves={},digest={};
 for(const [i,r] of rows.entries()){
-  const seed=seeds[i<4?0:1],k=i<4?i:7-i,n=k>=2?960:320;
+  const seed=seeds[i<4?0:1],k=i<4?i:7-i,n=schedule?.prefill?.(k)??(k>=2?960:320);
   assert.equal(r.Seed,seed,'unexpected schedule seed');
   assert.equal(r.Policy,'fast-wake-pair-flat-'+suffix[k]);
   assert.ok(r.Prefill===n&&!r.Profile&&r.CadenceMS===50&&r.Archives===0&&!r.AfterIdle.enabled);
@@ -52,7 +53,7 @@ for(const [i,r] of rows.entries()){
     const misses=[0,0,0,0];
     for(const [j,o] of xs.entries()){
       const b=Math.floor(j/count),m=j%count,burst=(b+seed%2)%2===1;
-      const tick=schedule?schedule.tick(seed,b,m,op):op==='capture'?(burst?Math.floor(m/4)*100+m%4*2:m*25)
+      const tick=schedule?schedule.tick(seed,b,m,op,k):op==='capture'?(burst?Math.floor(m/4)*100+m%4*2:m*25)
         :op==='recall'?(burst?Math.floor(m/10)*100+m%10*2:m*10)+1
         :op==='audit'?Math.floor(m/3)*250+3:m*500+495;
       assert.equal(o.Offer,(b*6000+tick)*1e6,'retimed offer');
@@ -108,7 +109,10 @@ function compare(x,y){
   const relative=Object.values(serving).every(Boolean)&&Object.values(gains).every(Boolean)&&y.worker.failed===0;
   return {serving,gains,relative,absolute:y.freshNS<=1e8&&foreground.every(k=>y.service[k].late===0)};
 }
-const gates=Object.fromEntries(Object.entries(waves).map(([seed,w])=>[seed,
-  {small:compare(w.small,w.smallReserve),large:compare(w.large,w.largeReserve)}]));
-console.log(JSON.stringify({digest,waves,gates,repeatable:Object.fromEntries(['small','large'].map(k=>
-  [k,Object.values(gates).every(g=>g[k].relative)]))},null,2));
+function reserveComparison(){
+  const gates=Object.fromEntries(Object.entries(waves).map(([seed,w])=>[seed,
+    {small:compare(w.small,w.smallReserve),large:compare(w.large,w.largeReserve)}]));
+  return {gates,repeatable:Object.fromEntries(['small','large'].map(k=>
+    [k,Object.values(gates).every(g=>g[k].relative)]))};
+}
+console.log(JSON.stringify({digest,waves,...(schedule?.summarize??reserveComparison)(waves)},null,2));
