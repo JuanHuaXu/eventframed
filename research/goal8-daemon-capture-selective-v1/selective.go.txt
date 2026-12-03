@@ -1,0 +1,37 @@
+package libravdbstore
+
+import "time"
+
+const captureNearGap=8*time.Millisecond
+
+type captureArrival struct{
+ at time.Time
+ tenant string
+}
+
+func useSelectiveCaptureWindow(prior captureArrival,batch []captureGroupJob)bool{
+ first:=batch[0]
+ if first.queued.IsZero()||first.ctx.Err()!=nil{return false}
+ near:=func(t time.Time, tenant string)bool{
+  if tenant!=first.tenant||t.IsZero(){return false}
+  gap:=first.queued.Sub(t)
+  return gap>=0&&gap<=captureNearGap
+ }
+ if near(prior.at,prior.tenant){return true}
+ for _,job:=range batch[1:]{
+  if job.tenant!=first.tenant||job.queued.IsZero()||job.ctx.Err()!=nil{continue}
+  // Concurrent enqueue order need not agree with timestamp order.
+  gap:=job.queued.Sub(first.queued)
+  if gap>=-captureNearGap&&gap<=captureNearGap{return true}
+ }
+ return false
+}
+
+func latestCaptureArrival(previous captureArrival,batch []captureGroupJob)captureArrival{
+ for _,job:=range batch{
+  if job.ctx.Err()==nil&&job.queued.After(previous.at){
+   previous=captureArrival{job.queued,job.tenant}
+  }
+ }
+ return previous
+}

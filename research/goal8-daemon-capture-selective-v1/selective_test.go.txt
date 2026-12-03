@@ -1,0 +1,39 @@
+package libravdbstore
+
+import (
+ "context"
+ "testing"
+ "time"
+)
+
+func testResearchCaptureSelective(t *testing.T){
+ now:=time.Now()
+ job:=func(tenant string,at time.Time)captureGroupJob{
+  return captureGroupJob{ctx:context.Background(),tenant:tenant,queued:at}
+ }
+ first:=job("a",now)
+ if useSelectiveCaptureWindow(captureArrival{},[]captureGroupJob{first}){t.Fatal("first isolated arrival waited")}
+ if useSelectiveCaptureWindow(captureArrival{now.Add(-9*time.Millisecond),"a"},[]captureGroupJob{first}){
+  t.Fatal("stale cluster influenced a singleton")
+ }
+ if useSelectiveCaptureWindow(captureArrival{now.Add(-time.Millisecond),"b"},
+  []captureGroupJob{first,job("b",now.Add(time.Millisecond))}){t.Fatal("cross-tenant arrival influenced wait")}
+ if useSelectiveCaptureWindow(captureArrival{now.Add(time.Millisecond),"a"},[]captureGroupJob{first}){
+  t.Fatal("out-of-order history treated as a previous arrival")
+ }
+ if !useSelectiveCaptureWindow(captureArrival{now.Add(-captureNearGap),"a"},[]captureGroupJob{first}){
+  t.Fatal("known close prior arrival was dropped")
+ }
+ if !useSelectiveCaptureWindow(captureArrival{},[]captureGroupJob{first,job("a",now.Add(-time.Millisecond))}){
+  t.Fatal("known ready neighbor was dropped")
+ }
+ cancelled,cancel:=context.WithCancel(context.Background())
+ cancel()
+ neighbor:=job("a",now.Add(time.Millisecond));neighbor.ctx=cancelled
+ if useSelectiveCaptureWindow(captureArrival{},[]captureGroupJob{first,neighbor}){
+  t.Fatal("cancelled neighbor caused delay")
+ }
+ latest:=latestCaptureArrival(captureArrival{now.Add(3*time.Millisecond),"c"},
+  []captureGroupJob{first,job("a",now.Add(2*time.Millisecond))})
+ if latest.tenant!="c"||!latest.at.Equal(now.Add(3*time.Millisecond)){t.Fatal("arrival watermark moved backward")}
+}
