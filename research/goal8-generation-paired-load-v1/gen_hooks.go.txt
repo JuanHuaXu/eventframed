@@ -1,0 +1,54 @@
+package journalgen
+
+import (
+	"database/sql"
+	"encoding/hex"
+	"errors"
+	"path/filepath"
+	"strings"
+)
+
+const PeerName="corpus.libra"
+
+func OpenBound(root,owner string,create bool)(*Journal,error){
+	b,e:=hex.DecodeString(owner)
+	if e!=nil||len(b)!=16{return nil,errors.New("invalid external journal owner")}
+	return openBound(root,owner,create)
+}
+func (j *Journal) Lookup(id string)([]byte,error){
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.db==nil{return nil,errors.New("journal is closed")}
+	name,ok:=j.ids[id]
+	if !ok{return nil,sql.ErrNoRows}
+	db:=j.db
+	if name!=j.cat.Active{
+		var err error
+		db,err=dbOpen(filepath.Join(j.root,name),true)
+		if err!=nil{return nil,err}
+		defer db.Close()
+	}
+	var b []byte
+	err:=db.QueryRow("SELECT payload FROM receipts WHERE id=?",id).Scan(&b)
+	return b,err
+}
+func (j *Journal) Entries()(map[string][]byte,error){
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.db==nil||j.cat.Pending!=nil{return nil,ErrPending}
+	rows:=map[string][]byte{}
+	for _,p:=range j.cat.Frozen{
+		db,err:=dbOpen(filepath.Join(j.root,p.Name),true)
+		if err!=nil{return nil,err}
+		if err=errors.Join(collect(db,j.cat.Owner,rows),db.Close());err!=nil{return nil,err}
+	}
+	return rows,collect(j.db,j.cat.Owner,rows)
+}
+
+func PairedArchiveHeader(root,name string)(owner,digest string,meta []byte,err error){
+	if filepath.Base(name)!=name||!strings.HasPrefix(name,"backup-"){err=errors.New("invalid bundle name");return}
+	var m manifest
+	if err=load(filepath.Join(root,name,archiveSeal),&m);err!=nil{return}
+	if m.Peer==nil||m.Peer.Name!=PeerName||len(m.Meta)==0{err=errors.New("paired manifest required");return}
+	return m.Owner,m.Peer.Hash,m.Meta,nil
+}

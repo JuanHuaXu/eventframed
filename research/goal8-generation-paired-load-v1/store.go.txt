@@ -1,0 +1,101 @@
+package libravdbstore
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/journalgen"
+	"github.com/JuanHuaXu/eventframed/internal/model"
+	libra "github.com/xDarkicex/libravdb/libravdb"
+)
+
+const generationKey="research-generation-journal-v1"
+var ErrGenerationPending=journalgen.ErrPending
+
+func (s *Store) generationRoot()string{return s.config.Path+".generations"}
+func (s *Store) generationMarker(ctx context.Context)(string,error){
+	c,err:=s.db.GetCollection(systemCollection)
+	if err!=nil{return "",err}
+	record,err:=c.Get(ctx,generationKey)
+	if errors.Is(err,libra.ErrRecordNotFound){return "",nil}
+	if err!=nil{return "",err}
+	owner,ok:=record.Metadata["owner"].(string)
+	if !ok||owner==""{return "",errors.New("invalid generation binding")}
+	return owner,nil
+}
+func (s *Store) openGeneration(ctx context.Context,create bool)error{
+	marker,err:=s.generationMarker(ctx)
+	if err!=nil{return err}
+	if !create{
+		owner,err:=s.labJournalOwner(ctx,false)
+		if err!=nil{return err}
+		if owner==""||marker!=owner{return errors.New("corpus is not bound to generation journal")}
+		s.gen,err=journalgen.OpenBound(s.generationRoot(),owner,false)
+		return err
+	}
+	if marker!=""{return errors.New("generation binding already active")}
+	if _,err=os.Lstat(s.generationRoot());!errors.Is(err,os.ErrNotExist){return errors.New("refuse unowned generation journal")}
+	owner,err:=s.labJournalOwner(ctx,true)
+	if err!=nil{return err}
+	s.gen,err=journalgen.OpenBound(s.generationRoot(),owner,true)
+	if err!=nil{return err}
+	col,err:=s.db.GetCollection(systemCollection)
+	if err!=nil{return err}
+	return col.Insert(ctx,generationKey,nil,map[string]any{"owner":owner})
+}
+func (s *Store) ResearchRotateGeneration()error{
+	if s.gen==nil{return errors.New("generation backend required")}
+	_,err:=s.gen.RotateOffLock()
+	return err
+}
+func (s *Store) ResearchGenerationPair(ctx context.Context,name string,before func()error)(int64,time.Duration,error){
+	if s.gen==nil{return 0,0,errors.New("generation backend required")}
+	s.writeMu.Lock()
+	acquired:=time.Now()
+	locked:=true
+	var held time.Duration
+	release:=func(){
+		if locked{
+			held=time.Since(acquired)
+			locked=false
+			s.writeMu.Unlock()
+		}
+	}
+	defer release()
+	n,_,err:=s.gen.ArchivePaired(name,func(dir *os.File)([]byte,error){
+		if err:=s.db.ResearchCloneDurableFile(ctx,dir,journalgen.PeerName);err!=nil{return nil,err}
+		return json.Marshal(s.snapshot)
+	},release,before)
+	release()
+	return n,held,err
+}
+func (s *Store) ResearchRestoreGenerationPair(bundle,dest string,cfg Config)(*Store,error){
+	root:=s.generationRoot()
+	owner,digest,meta,err:=journalgen.PairedArchiveHeader(root,bundle)
+	if err!=nil{return nil,err}
+	rows,_,err:=journalgen.Restore(root,bundle)
+	if err!=nil{return nil,err}
+	var snap model.Snapshot
+	if err=json.Unmarshal(meta,&snap);err!=nil{return nil,err}
+	if !filepath.IsAbs(dest){return nil,errors.New("absolute restore path required")}
+	if err=os.Mkdir(dest,0700);err!=nil{return nil,err}
+	cfg.Path=filepath.Join(dest,journalgen.PeerName)
+	cfg.LabJournalMode="generation-open"
+	got,err:=hashCopy(filepath.Join(root,bundle,journalgen.PeerName),cfg.Path)
+	if err!=nil{return nil,err}
+	if got!=digest{return nil,errors.New("paired corpus digest mismatch")}
+	j,err:=journalgen.OpenBound(cfg.Path+".generations",owner,true)
+	if err!=nil{return nil,err}
+	for id,body:=range rows{
+		if err=j.Put(id,body);err!=nil{_ =j.Close();return nil,err}
+	}
+	if err=j.Close();err!=nil{return nil,err}
+	x,err:=Open(cfg)
+	if err!=nil{return nil,err}
+	if x.Snapshot(context.Background())!=snap{_ =x.Close();return nil,errors.New("paired corpus snapshot mismatch")}
+	return x,nil
+}

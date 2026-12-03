@@ -1,0 +1,169 @@
+package journalgen
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestWritesDuringPending(t *testing.T){
+	root:=filepath.Join(t.TempDir(),"root")
+	j:=start(t,root,true)
+	defer j.Close()
+	a,b:=[]byte("predecessor"),[]byte("successor")
+	must(t,j.Put("a",a))
+	ready,release:=make(chan struct{}),make(chan struct{})
+	j.cut=func(phase string){
+		if phase=="pending-published"{close(ready);<-release}
+	}
+	done:=make(chan error,1)
+	go func(){_,e:=j.RotateOffLock();done<-e}()
+	joined:=false
+	defer func(){if !joined{close(release);<-done}}()
+	select{case <-ready:case e:=<-done:done<-e;t.Fatalf("handoff ended early: %v",e);case <-time.After(3*time.Second):t.Fatal("missing pending barrier")}
+	write:=make(chan error,1)
+	go func(){write<-j.Put("b",b)}()
+	select{case e:=<-write:must(t,e);case <-time.After(2*time.Second):t.Fatal("verification blocked successor writes")}
+	must(t,j.Put("a",a))
+	if e:=j.Put("a",b);!errors.Is(e,ErrConflict){t.Fatalf("pending retry must reject different receipt: %v",e)}
+	if _,e:=j.RotateOffLock();!errors.Is(e,ErrPending){t.Fatalf("second rotation: %v",e)}
+	if _,_,e:=j.Archive("backup-pending");!errors.Is(e,ErrPending){t.Fatalf("pending archive: %v",e)}
+	if _,e:=os.Stat(filepath.Join(root,"backup-pending"));!errors.Is(e,os.ErrNotExist){t.Fatalf("created a pending bundle: %v",e)}
+	close(release)
+	e:=<-done
+	joined=true
+	must(t,e)
+	_,_,e=j.Archive("backup-finished");must(t,e)
+	exact(t,root,"backup-finished",map[string][]byte{"a":a,"b":b})
+}
+func TestPendingCutChild(t *testing.T){
+	root:=os.Getenv("PENDING_ROOT")
+	if root==""{return}
+	target:=os.Getenv("PENDING_CUT")
+	j:=start(t,root,false)
+	j.cut=func(phase string){
+		if phase=="pending-published"{must(t,j.Put("next",[]byte("durable successor")))}
+		if phase==target{
+			fmt.Println("PENDING_CUT",phase)
+			time.Sleep(30*time.Second)
+			panic("parent missed cut")
+		}
+	}
+	_,err:=j.RotateOffLock();must(t,err)
+	t.Fatal("child missed cut")
+}
+func pendingKill(t *testing.T,root,phase string){
+	t.Helper()
+	ctx,stop:=context.WithTimeout(context.Background(),8*time.Second)
+	defer stop()
+	c:=exec.CommandContext(ctx,os.Args[0],"-test.run=^TestPendingCutChild$")
+	c.Env=append(os.Environ(),"PENDING_ROOT="+root,"PENDING_CUT="+phase)
+	out,err:=c.StdoutPipe();must(t,err)
+	c.Stderr=c.Stdout
+	must(t,c.Start())
+	sc:=bufio.NewScanner(out)
+	var trace []string
+	for sc.Scan(){
+		line:=sc.Text();trace=append(trace,line)
+		if line=="PENDING_CUT "+phase{
+			must(t,c.Process.Kill())
+			if err=c.Wait();err==nil{t.Fatal("child exited normally")}
+			return
+		}
+	}
+	_ =c.Wait()
+	t.Fatalf("missing pending cut %s: %v",phase,trace)
+}
+func TestPendingRecovery(t *testing.T){
+	for _,phase:=range []string{"offlock-next-ready","pending-published","offlock-verified","offlock-published","corrupted-pending"}{
+		t.Run(phase,func(t *testing.T){
+			root:=filepath.Join(t.TempDir(),"root")
+			j:=start(t,root,true)
+			w:=map[string][]byte{"old":[]byte("durable predecessor")}
+			must(t,j.Put("old",w["old"]));must(t,j.Close())
+			target:=phase
+			if phase=="corrupted-pending"{target="pending-published"}
+			pendingKill(t,root,target)
+			var c catalog
+			must(t,load(filepath.Join(root,authority),&c))
+			if phase=="corrupted-pending"{
+				if c.Pending==nil{t.Fatal("missing pending predecessor")}
+				db,err:=dbOpen(filepath.Join(root,c.Pending.Name),false);must(t,err)
+				_,err=db.Exec("UPDATE receipts SET payload=? WHERE id=?",[]byte("valid SQLite, wrong payload"),"old")
+				must(t,err);must(t,db.Close())
+				if other,err:=Open(root,false);err==nil{_ =other.Close();t.Fatal("blessed a modified pending payload")}
+				return
+			}
+			if phase!="offlock-next-ready"{w["next"]=[]byte("durable successor")}
+			j=start(t,root,false)
+			if j.cat.Pending!=nil{t.Fatal("pending predecessor did not resolve")}
+			if len(j.ids)!=len(w){t.Fatal("restart index missed committed receipt")}
+			for id,data:=range w{must(t,j.Put(id,data))}
+			_,_,err:=j.Archive("backup-verified");must(t,err)
+			exact(t,root,"backup-verified",w)
+			must(t,j.Close())
+		})
+	}
+}
+
+type overlap struct{
+	Mode string
+	Trial,Restored int
+	FenceNS,RotationNS,VerifyNS,PutP99NS,WorstNS,OpenNS,ArchiveNS int64
+}
+func TestPendingOverlap(t *testing.T){
+	for trial:=0;trial<3;trial++{
+		modes:=[]string{"serial","offlock"}
+		if trial%2==1{modes[0],modes[1]=modes[1],modes[0]}
+		for _,mode:=range modes{
+			root:=filepath.Join(t.TempDir(),"root")
+			j:=start(t,root,true)
+			w:=make(map[string][]byte)
+			data:=bytes.Repeat([]byte{byte(trial+5)},96<<10)
+			for i:=0;i<256;i++{
+				id:=fmt.Sprintf("history-%03d",i);w[id]=data;must(t,j.Put(id,data))
+			}
+			base:=time.Now().Add(5*time.Millisecond)
+			type result struct{stats rotationStats;elapsed time.Duration;err error}
+			ch:=make(chan result,1)
+			go func(){
+				time.Sleep(time.Until(base.Add(10*time.Millisecond)))
+				start:=time.Now()
+				var s rotationStats
+				var e error
+				if mode=="serial"{s.Bytes,e=j.Rotate();s.Fence=j.serialFence}else{s,e=j.RotateOffLock()}
+				ch<-result{s,time.Since(start),e}
+			}()
+			var ages []int64
+			for i:=0;i<40;i++{
+				offer:=base.Add(time.Duration(i)*2*time.Millisecond)
+				time.Sleep(time.Until(offer))
+				id:=fmt.Sprintf("later-%03d",i);w[id]=data
+				must(t,j.Put(id,data))
+				ages=append(ages,time.Since(offer).Nanoseconds())
+			}
+			r:=<-ch;must(t,r.err)
+			row:=overlap{Mode:mode,Trial:trial,Restored:len(w),FenceNS:r.stats.Fence.Nanoseconds(),
+				RotationNS:r.elapsed.Nanoseconds(),VerifyNS:r.stats.Validation.Nanoseconds(),PutP99NS:pct99(ages),WorstNS:ages[len(ages)-1]}
+			now:=time.Now()
+			_,_,err:=j.Archive("backup-overlap");must(t,err)
+			row.ArchiveNS=time.Since(now).Nanoseconds()
+			exact(t,root,"backup-overlap",w)
+			must(t,j.Close())
+			now=time.Now()
+			j=start(t,root,false);row.OpenNS=time.Since(now).Nanoseconds()
+			if len(j.ids)!=len(w){t.Fatal("reopen index mismatch")}
+			must(t,j.Close())
+			b,err:=json.Marshal(row);must(t,err)
+			fmt.Printf("PENDING_OVERLAP %s\n",b)
+		}
+	}
+}

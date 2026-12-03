@@ -1,0 +1,30 @@
+package libravdbstore
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestBoundedSidecarDigest(t *testing.T){
+	dir:=t.TempDir()
+	path:=filepath.Join(dir,"blob")
+	for _,n:=range []int{0,1,researchHashBuffer-1,researchHashBuffer,researchHashBuffer+1,2*researchHashBuffer+19}{
+		if err:=os.WriteFile(path,bytes.Repeat([]byte{0x6f},n),0600);err!=nil{t.Fatal(err)}
+		want,err:=hashCopy(path,"")
+		if err!=nil{t.Fatal(err)}
+		for _,uncached:=range []bool{false,true}{
+			d,stats,err:=ResearchHashBuffered(context.Background(),path,uncached)
+			if err!=nil||d!=want||stats.Bytes!=int64(n){t.Fatalf("size=%d uncached=%t stats=%+v err=%v",n,uncached,stats,err)}
+		}
+	}
+	link:=filepath.Join(dir,"link")
+	if err:=os.Symlink(path,link);err!=nil{t.Fatal(err)}
+	if _,_,err:=ResearchHashBuffered(context.Background(),link,true);err==nil{t.Fatal("followed symlink")}
+	ctx,cancel:=context.WithCancel(context.Background())
+	cancel()
+	if _,_,err:=ResearchHashBuffered(ctx,path,false);!errors.Is(err,context.Canceled){t.Fatalf("canceled read returned %v",err)}
+}

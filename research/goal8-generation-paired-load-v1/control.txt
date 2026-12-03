@@ -1,0 +1,36 @@
+=== RUN   TestClonePair
+--- PASS: TestClonePair (0.19s)
+=== RUN   TestGenerationNativePair
+--- PASS: TestGenerationNativePair (0.26s)
+=== RUN   TestPairedBackupCuts
+=== RUN   TestPairedBackupCuts/backup-corpus
+PAIR_CUT backup-corpus refused
+=== RUN   TestPairedBackupCuts/backup-staged
+PAIR_CUT backup-staged refused
+=== RUN   TestPairedBackupCuts/backup-copied
+PAIR_CUT backup-copied refused
+=== RUN   TestPairedBackupCuts/backup-committed
+PAIR_CUT backup-committed restored
+--- PASS: TestPairedBackupCuts (0.43s)
+    --- PASS: TestPairedBackupCuts/backup-corpus (0.11s)
+    --- PASS: TestPairedBackupCuts/backup-staged (0.09s)
+    --- PASS: TestPairedBackupCuts/backup-copied (0.10s)
+    --- PASS: TestPairedBackupCuts/backup-committed (0.13s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/store/libravdbstore	1.103s
+=== RUN   TestWritesDuringPending
+--- PASS: TestWritesDuringPending (0.06s)
+=== RUN   TestPendingRecovery
+=== RUN   TestPendingRecovery/offlock-next-ready
+=== RUN   TestPendingRecovery/pending-published
+=== RUN   TestPendingRecovery/offlock-verified
+=== RUN   TestPendingRecovery/offlock-published
+=== RUN   TestPendingRecovery/corrupted-pending
+--- PASS: TestPendingRecovery (0.50s)
+    --- PASS: TestPendingRecovery/offlock-next-ready (0.07s)
+    --- PASS: TestPendingRecovery/pending-published (0.12s)
+    --- PASS: TestPendingRecovery/offlock-verified (0.12s)
+    --- PASS: TestPendingRecovery/offlock-published (0.11s)
+    --- PASS: TestPendingRecovery/corrupted-pending (0.09s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/journalgen	0.726s

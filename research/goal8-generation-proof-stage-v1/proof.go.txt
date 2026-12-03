@@ -1,0 +1,95 @@
+package journalgen
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"time"
+)
+
+const MaxRestoreRows=2048
+const MaxRestoreBytes=64<<20
+
+func (j *Journal) waitForCapturedProof(ctx context.Context,owner string,prefix []Part,need pendingPart)(Part,error){
+	tick:=time.NewTicker(time.Millisecond)
+	defer tick.Stop()
+	for {
+		if err:=ctx.Err();err!=nil{return Part{},err}
+		j.mu.Lock()
+		part,ready,err:=j.capturedProof(owner,prefix,need)
+		j.mu.Unlock()
+		if ready||err!=nil{return part,err}
+		select{
+		case <-ctx.Done():return Part{},ctx.Err()
+		case <-tick.C:
+		}
+	}
+}
+func (j *Journal) capturedProof(owner string,prefix []Part,need pendingPart)(Part,bool,error){
+	if j.db==nil||j.cat.Owner!=owner||len(j.cat.Frozen)<len(prefix){
+		return Part{},false,errors.New("captured journal authority no longer available")
+	}
+	for i,p:=range prefix{
+		if j.cat.Frozen[i]!=p{return Part{},false,errors.New("captured prefix changed")}
+	}
+	if len(j.cat.Frozen)>len(prefix){
+		p:=j.cat.Frozen[len(prefix)]
+		if p.Name!=need.Name{return Part{},false,errors.New("different predecessor was verified")}
+		return p,true,nil
+	}
+	if j.cat.Pending==nil||*j.cat.Pending!=need{return Part{},false,errors.New("captured pending predecessor changed")}
+	return Part{},false,nil
+}
+func (j *Journal) ArchiveAfterProof(ctx context.Context,name string,peer func(*os.File)([]byte,error),release func(),before func()error)(int64,time.Duration,error){
+	return j.archiveBudgeted(ctx,name,peer,release,before,true)
+}
+func (j *Journal) ImportVerified(rows map[string][]byte)error{
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.db==nil||j.cat.Pending!=nil||len(j.ids)!=0||len(j.cat.Frozen)!=0{
+		return errors.New("verified import requires a new journal")
+	}
+	if len(rows)>MaxRestoreRows{return errors.New("restore row cap exceeded")}
+	var bytes int64
+	ids:=make([]string,0,len(rows))
+	for id,b:=range rows {
+		bytes+=int64(len(b))
+		if bytes>MaxRestoreBytes{return errors.New("restore byte cap exceeded")}
+		ids=append(ids,id)
+	}
+	sort.Strings(ids)
+	tx,err:=j.db.Begin()
+	if err!=nil{return err}
+	defer tx.Rollback()
+	st,err:=tx.Prepare("INSERT INTO receipts VALUES (?,?)")
+	if err!=nil{return err}
+	var w witness
+	for _,id:=range ids{
+		if _,err=st.Exec(id,rows[id]);err!=nil{_ =st.Close();return err}
+		w.add(id,rows[id])
+	}
+	if err=st.Close();err!=nil{return err}
+	if err=tx.Commit();err!=nil{return err}
+	for _,id:=range ids{j.ids[id]=j.cat.Active}
+	j.activeWitness=w
+	return nil
+}
+func CancelUnsealedPair(root,name string)error{
+	if filepath.Base(name)!=name||!strings.HasPrefix(name,"backup-"){return errors.New("invalid bundle name")}
+	dir:=filepath.Join(root,name)
+	if _,err:=os.Lstat(filepath.Join(dir,archiveSeal));!errors.Is(err,os.ErrNotExist){
+		return errors.New("refuse cleanup of sealed or indeterminate bundle")
+	}
+	entries,err:=os.ReadDir(dir)
+	if err!=nil{return err}
+	for _,e:=range entries{
+		if (e.Name()!=PeerName&&e.Name()!="active.sqlite")||!e.Type().IsRegular(){
+			return errors.New("refuse cleanup of unexpected stage contents")
+		}
+	}
+	for _,e:=range entries{if err=os.Remove(filepath.Join(dir,e.Name()));err!=nil{return err}}
+	return os.Remove(dir)
+}

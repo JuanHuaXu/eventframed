@@ -1,0 +1,64 @@
+package journalgen
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestProofRetainsOfferBoundary(t *testing.T){
+	root:=filepath.Join(t.TempDir(),"root")
+	j:=start(t,root,true)
+	defer j.Close()
+	body:=[]byte("known")
+	must(t,j.Put("frozen",body))
+	pending,unblock:=make(chan struct{}),make(chan struct{})
+	j.cut=func(p string){if p=="pending-published"{close(pending);<-unblock}}
+	rotation:=make(chan error,1)
+	go func(){_,e:=j.RotateOffLock();rotation<-e}()
+	finished:=false
+	defer func(){if !finished{close(unblock);<-rotation}}()
+	select{case <-pending:case <-time.After(3*time.Second):t.Fatal("missing pending stage")}
+	must(t,j.Put("offer-suffix",body))
+	ctx,cancel:=context.WithTimeout(context.Background(),10*time.Millisecond)
+	_,_,err:=j.ArchiveAfterProof(ctx,"backup-expired",nil,nil,nil)
+	cancel()
+	if !errors.Is(err,context.DeadlineExceeded){t.Fatalf("expected proof deadline: %v",err)}
+	if _,err:=os.Stat(filepath.Join(root,"backup-expired",archiveSeal));!errors.Is(err,os.ErrNotExist){t.Fatal("expired stage was sealed")}
+	must(t,CancelUnsealedPair(root,"backup-expired"))
+	staged,done:=make(chan struct{}),make(chan error,1)
+	go func(){
+		ctx,cancel:=context.WithTimeout(context.Background(),2*time.Second)
+		defer cancel()
+		_,_,err:=j.ArchiveAfterProof(ctx,"backup-pinned",nil,func(){close(staged)},nil)
+		done<-err
+	}()
+	select{case <-staged:case <-time.After(time.Second):t.Fatal("offer did not stage")}
+	if _,err:=os.Stat(filepath.Join(root,"backup-pinned",archiveSeal));!errors.Is(err,os.ErrNotExist){t.Fatal("manifest appeared before proof")}
+	must(t,j.Put("later",body))
+	close(unblock)
+	err=<-rotation
+	finished=true
+	must(t,err)
+	must(t,<-done)
+	exact(t,root,"backup-pinned",map[string][]byte{"frozen":body,"offer-suffix":body})
+	if err=CancelUnsealedPair(root,"backup-pinned");err==nil{t.Fatal("removed sealed archive")}
+}
+
+func TestVerifiedImportBounds(t *testing.T){
+	j:=start(t,filepath.Join(t.TempDir(),"root"),true)
+	defer j.Close()
+	rows:=map[string][]byte{}
+	for i:=0;i<=MaxRestoreRows;i++{rows[fmt.Sprint(i)]=[]byte("row")}
+	if err:=j.ImportVerified(rows);err==nil{t.Fatal("accepted over-limit import")}
+	empty,err:=j.Entries()
+	must(t,err)
+	if len(empty)!=0{t.Fatal("bound failure produced partial import")}
+	must(t,j.ImportVerified(map[string][]byte{"id":[]byte("receipt")}))
+	must(t,j.Put("id",[]byte("receipt")))
+	if err:=j.ImportVerified(map[string][]byte{});err==nil{t.Fatal("imported into used journal")}
+}

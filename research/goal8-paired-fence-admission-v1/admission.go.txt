@@ -1,0 +1,90 @@
+package libravdbstore
+
+import (
+	"context"
+	"errors"
+	"os"
+	"encoding/json"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/journalgen"
+)
+
+var ErrPairAdmission=errors.New("paired stage admission expired")
+
+type ResearchPairFence struct{
+	AcquireNS int64 `json:"acquire_ns"`
+	InnerWaitNS int64 `json:"inner_wait_ns"`
+	OuterHoldNS int64 `json:"outer_hold_ns"`
+	RejectedHoldNS int64 `json:"rejected_hold_ns"`
+	NativeNS int64 `json:"native_ns"`
+	JournalCriticalNS int64 `json:"journal_critical_ns"`
+	OuterMiss int `json:"outer_miss"`
+	InnerMiss int `json:"inner_miss"`
+}
+func (s *Store) acquireGenerationFences(ctx context.Context,retry bool,tryJournal func()bool,lockJournal,unlockJournal func(),
+	begin time.Time,trace *ResearchPairFence)(time.Time,error){
+	if !retry{
+		s.writeMu.Lock()
+		outer:=time.Now()
+		start:=time.Now()
+		lockJournal()
+		trace.InnerWaitNS=time.Since(start).Nanoseconds()
+		trace.AcquireNS=time.Since(begin).Nanoseconds()
+		return outer,nil
+	}
+	ticker:=time.NewTicker(500*time.Microsecond)
+	defer ticker.Stop()
+	for{
+		if ctx.Err()!=nil{trace.AcquireNS=time.Since(begin).Nanoseconds();return time.Time{},ErrPairAdmission}
+		if s.writeMu.TryLock(){
+			outer:=time.Now()
+			if tryJournal(){
+				if ctx.Err()!=nil{
+					unlockJournal()
+					s.writeMu.Unlock()
+					trace.AcquireNS=time.Since(begin).Nanoseconds()
+					return time.Time{},ErrPairAdmission
+				}
+				trace.AcquireNS=time.Since(begin).Nanoseconds()
+				return outer,nil
+			}
+			trace.InnerMiss++
+			trace.RejectedHoldNS+=time.Since(outer).Nanoseconds()
+			s.writeMu.Unlock()
+		}else{trace.OuterMiss++}
+		select{
+		case <-ctx.Done():
+			trace.AcquireNS=time.Since(begin).Nanoseconds()
+			return time.Time{},ErrPairAdmission
+		case <-ticker.C:
+		}
+	}
+}
+func (s *Store) ResearchGenerationPairFences(ctx,admission context.Context,name string,retry bool,before func()error)(trace ResearchPairFence,err error){
+	if s.gen==nil{return trace,errors.New("generation backend required")}
+	began:=time.Now()
+	var owned time.Time
+	release:=func(){
+		if !owned.IsZero(){
+			trace.OuterHoldNS=time.Since(owned).Nanoseconds()
+			owned=time.Time{}
+			s.writeMu.Unlock()
+		}
+	}
+	defer release()
+	_,critical,err:=s.gen.ArchiveWithStageAdmission(ctx,name,func(dir *os.File)([]byte,error){
+		start:=time.Now()
+		e:=s.db.ResearchCloneDurableFile(ctx,dir,journalgen.PeerName)
+		trace.NativeNS=time.Since(start).Nanoseconds()
+		if e!=nil{return nil,e}
+		return json.Marshal(s.snapshot)
+	},release,before,func(try func()bool,lock,unlock func())error{
+		var err error
+		owned,err=s.acquireGenerationFences(admission,retry,try,lock,unlock,began,&trace)
+		return err
+	})
+	trace.JournalCriticalNS=critical.Nanoseconds()
+	release()
+	return trace,err
+}

@@ -1,0 +1,56 @@
+package libravdbstore
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"time"
+)
+
+func waitQueued(t *testing.T,g *researchCorpusGate){
+	t.Helper()
+	end:=time.Now().Add(time.Second)
+	for time.Now().Before(end){
+		if !g.fair.TryAcquire(1){return}
+		g.fair.Release(1)
+		time.Sleep(time.Millisecond)
+	}
+	t.Fatal("writer never queued")
+}
+func TestFairCorpusWriterPrecedesLateReader(t *testing.T){
+	var g researchCorpusGate
+	g.enableFair()
+	g.RLock()
+	ctx,cancel:=context.WithTimeout(context.Background(),time.Second)
+	defer cancel()
+	done:=make(chan error,1)
+	go func(){done<-g.LockContext(ctx)}()
+	waitQueued(t,&g)
+	reader:=make(chan struct{})
+	go func(){g.RLock();g.RUnlock();close(reader)}()
+	g.RUnlock()
+	if err:=<-done;err!=nil{t.Fatal(err)}
+	select{case <-reader:t.Fatal("reader bypassed writer");default:}
+	g.Unlock()
+	select{case <-reader:case <-ctx.Done():t.Fatal("reader did not resume")}
+}
+func TestFairCorpusCancellationUnqueues(t *testing.T){
+	var g researchCorpusGate
+	g.enableFair()
+	g.RLock()
+	ctx,cancel:=context.WithCancel(context.Background())
+	defer cancel()
+	done:=make(chan error,1)
+	go func(){done<-g.LockContext(ctx)}()
+	waitQueued(t,&g)
+	cancel()
+	select{
+	case err:=<-done:if !errors.Is(err,context.Canceled){t.Fatalf("canceled writer returned %v",err)}
+	case <-time.After(time.Second):t.Fatal("canceled writer did not leave")
+	}
+	if !g.fair.TryAcquire(1){t.Fatal("canceled writer still blocks later readers")}
+	g.RUnlock()
+	g.RUnlock()
+	if !g.TryLock(){t.Fatal("canceled writer acquired later or leaked tokens")}
+	g.Unlock()
+}

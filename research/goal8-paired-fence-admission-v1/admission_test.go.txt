@@ -1,0 +1,50 @@
+package libravdbstore
+
+import (
+	"context"
+	"errors"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+func TestJointFenceRetryReleasesOuter(t *testing.T){
+	var s Store
+	var allow atomic.Bool
+	missed:=make(chan struct{},1)
+	try:=func()bool{
+		if allow.Load(){return true}
+		select{case missed<-struct{}{}:default:}
+		return false
+	}
+	ctx,cancel:=context.WithTimeout(context.Background(),time.Second)
+	defer cancel()
+	done:=make(chan error,1)
+	go func(){
+		var stats ResearchPairFence
+		_,e:=s.acquireGenerationFences(ctx,true,try,func(){panic("blocked on journal")},func(){},time.Now(),&stats)
+		if e==nil{
+			s.writeMu.Unlock()
+			if stats.InnerMiss==0||stats.InnerWaitNS!=0{e=errors.New("missing rejected admission trace")}
+		}
+		done<-e
+	}()
+	select{case <-missed:case <-ctx.Done():t.Fatal("did not probe held journal")}
+	start:=time.Now()
+	for !s.writeMu.TryLock(){
+		if time.Since(start)>100*time.Millisecond{t.Fatal("waiter retained the outer fence")}
+		time.Sleep(time.Millisecond)
+	}
+	s.writeMu.Unlock()
+	allow.Store(true)
+	if err:=<-done;err!=nil{t.Fatal(err)}
+
+	short,stop:=context.WithTimeout(context.Background(),6*time.Millisecond)
+	defer stop()
+	var trace ResearchPairFence
+	_,err:=s.acquireGenerationFences(short,true,func()bool{return false},
+		func(){panic("blocked on journal")},func(){},time.Now(),&trace)
+	if !errors.Is(err,ErrPairAdmission)||trace.InnerMiss==0{t.Fatalf("admission did not expire: %v",err)}
+	if !s.writeMu.TryLock(){t.Fatal("expiry retained the outer fence")}
+	s.writeMu.Unlock()
+}

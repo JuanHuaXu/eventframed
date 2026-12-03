@@ -1,0 +1,142 @@
+package journalgen
+
+import (
+	"crypto/sha256"
+	"database/sql"
+	"encoding/binary"
+	"errors"
+	"path/filepath"
+	"time"
+)
+
+var ErrPending=errors.New("predecessor is awaiting verification")
+
+type witness struct {
+	Count uint64
+	Sum [32]byte
+}
+type pendingPart struct {
+	Name string
+	Witness witness
+}
+type rotationStats struct {
+	Bytes int64
+	Fence time.Duration
+	Validation time.Duration
+}
+
+func (w *witness) add(id string,payload []byte){
+	h:=sha256.New()
+	_,_=h.Write([]byte("eventframed/research/journal-witness/v1"))
+	var n [8]byte
+	binary.BigEndian.PutUint64(n[:],uint64(len(id)))
+	_,_=h.Write(n[:])
+	_,_=h.Write([]byte(id))
+	_,_=h.Write(payload)
+	var digest [32]byte
+	_ = h.Sum(digest[:0])
+	for i,b:=range digest{w.Sum[i]^=b}
+	w.Count++
+}
+func scanWitness(db *sql.DB)(w witness,err error){
+	rs,err:=db.Query("SELECT id,payload FROM receipts")
+	if err!=nil{return w,err}
+	defer rs.Close()
+	for rs.Next(){
+		var id string
+		var payload []byte
+		if err=rs.Scan(&id,&payload);err!=nil{return w,err}
+		w.add(id,payload)
+	}
+	return w,rs.Err()
+}
+func checkedPart(root,owner string,pending pendingPart)(Part,error){
+	if !validName(pending.Name){return Part{},errors.New("invalid pending name")}
+	path:=filepath.Join(root,pending.Name)
+	part,err:=component(path)
+	if err!=nil{return Part{},err}
+	db,err:=dbOpen(path,true)
+	if err!=nil{return Part{},err}
+	defer db.Close()
+	if err=verifyOwner(db,owner);err!=nil{return Part{},err}
+	w,err:=scanWitness(db)
+	if err!=nil{return Part{},err}
+	if w!=pending.Witness{return Part{},errors.New("pending receipt witness mismatch")}
+	return part,nil
+}
+func (j *Journal) resolveOnOpen()error{
+	p:=j.cat.Pending
+	if p==nil{return nil}
+	if p.Name==j.cat.Active{return errors.New("pending aliases active")}
+	for _,old:=range j.cat.Frozen{
+		if p.Name==old.Name{return errors.New("pending aliases frozen")}
+	}
+	part,err:=checkedPart(j.root,j.cat.Owner,*p)
+	if err!=nil{return err}
+	db,err:=dbOpen(filepath.Join(j.root,p.Name),true)
+	if err!=nil{return err}
+	if err=errors.Join(j.index(db,p.Name),db.Close());err!=nil{return err}
+	next:=j.cat
+	next.Pending=nil
+	next.Frozen=append(append([]Part{},next.Frozen...),part)
+	if err=publish(j.root,authority,next,true);err!=nil{return err}
+	j.cat=next
+	return nil
+}
+func (j *Journal) RotateOffLock()(stats rotationStats,err error){
+	if !j.rotating.TryLock(){return stats,ErrPending}
+	defer j.rotating.Unlock()
+	j.mu.Lock()
+	if j.db==nil||j.cat.Pending!=nil{j.mu.Unlock();return stats,ErrPending}
+	owner:=j.cat.Owner
+	j.mu.Unlock()
+	newName,err:=makePart(j.root,owner)
+	if err!=nil{return stats,err}
+	nextDB,err:=openActive(filepath.Join(j.root,newName),owner)
+	if err!=nil{return stats,err}
+	defer func(){if nextDB!=nil{_ =nextDB.Close()}}()
+	j.checkpoint("offlock-next-ready")
+
+	var p pendingPart
+	err=func()error{
+		j.mu.Lock()
+		start:=time.Now()
+		defer func(){stats.Fence+=time.Since(start);j.mu.Unlock()}()
+		p=pendingPart{j.cat.Active,j.activeWitness}
+		next:=j.cat
+		next.Active=newName
+		next.Pending=&p
+		e:=j.db.Close()
+		j.db=nil
+		if e!=nil{return e}
+		if e=publish(j.root,authority,next,true);e!=nil{return e}
+		j.cat=next
+		j.db=nextDB
+		j.activeWitness=witness{}
+		nextDB=nil
+		return nil
+	}()
+	if err!=nil{return stats,err}
+	j.checkpoint("pending-published")
+
+	start:=time.Now()
+	part,err:=checkedPart(j.root,owner,p)
+	stats.Validation=time.Since(start)
+	if err!=nil{return stats,err}
+	stats.Bytes=part.Bytes
+	j.checkpoint("offlock-verified")
+	err=func()error{
+		j.mu.Lock()
+		start:=time.Now()
+		defer func(){stats.Fence+=time.Since(start);j.mu.Unlock()}()
+		if j.cat.Pending==nil||*j.cat.Pending!=p{return errors.New("lost pending authority")}
+		next:=j.cat
+		next.Pending=nil
+		next.Frozen=append(append([]Part{},next.Frozen...),part)
+		if e:=publish(j.root,authority,next,true);e!=nil{return e}
+		j.cat=next
+		return nil
+	}()
+	if err==nil{j.checkpoint("offlock-published")}
+	return stats,err
+}

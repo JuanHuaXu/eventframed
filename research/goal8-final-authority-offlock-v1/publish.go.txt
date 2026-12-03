@@ -1,0 +1,36 @@
+package journalgen
+
+import (
+	"errors"
+	"time"
+)
+
+// The caller retains rotating for this entire operation. Put can change
+// active receipts, but cannot mutate the catalogue or the active name.
+func (j *Journal) finalOutsideReceipt(need pendingPart,part Part,stats *rotationStats)error{
+	j.mu.Lock()
+	held:=time.Now()
+	if j.cat.Pending==nil||*j.cat.Pending!=need{
+		j.mu.Unlock()
+		return errors.New("lost pending authority")
+	}
+	next:=j.cat
+	next.Pending=nil
+	next.Frozen=append(append([]Part{},next.Frozen...),part)
+	stats.FinalHold+=time.Since(held)
+	j.mu.Unlock()
+	j.checkpoint("final-before-disk")
+	began:=time.Now()
+	err:=publish(j.root,authority,next,true)
+	stats.FinalSync=time.Since(began)
+	if err!=nil{return err}
+	j.checkpoint("final-after-disk")
+	j.mu.Lock()
+	held=time.Now()
+	defer func(){stats.FinalHold+=time.Since(held);stats.Fence+=stats.FinalHold;j.mu.Unlock()}()
+	if j.cat.Pending==nil||*j.cat.Pending!=need||j.cat.Active!=next.Active{
+		return errors.New("pending authority changed during final publication")
+	}
+	j.cat=next
+	return nil
+}

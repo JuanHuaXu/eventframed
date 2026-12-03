@@ -1,0 +1,18 @@
+=== RUN   TestClonePair
+--- PASS: TestClonePair (0.15s)
+=== RUN   TestPairedBackupCuts
+=== RUN   TestPairedBackupCuts/backup-corpus
+PAIR_CUT backup-corpus refused
+=== RUN   TestPairedBackupCuts/backup-staged
+PAIR_CUT backup-staged refused
+=== RUN   TestPairedBackupCuts/backup-copied
+PAIR_CUT backup-copied refused
+=== RUN   TestPairedBackupCuts/backup-committed
+PAIR_CUT backup-committed restored
+--- PASS: TestPairedBackupCuts (0.41s)
+    --- PASS: TestPairedBackupCuts/backup-corpus (0.10s)
+    --- PASS: TestPairedBackupCuts/backup-staged (0.09s)
+    --- PASS: TestPairedBackupCuts/backup-copied (0.10s)
+    --- PASS: TestPairedBackupCuts/backup-committed (0.12s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/store/libravdbstore	0.802s

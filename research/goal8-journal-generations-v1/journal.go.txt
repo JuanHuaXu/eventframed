@@ -1,0 +1,317 @@
+package journalgen
+
+import (
+	"bytes"
+	"crypto/rand"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+
+	"golang.org/x/sys/unix"
+	_ "modernc.org/sqlite"
+)
+
+const authority = "CURRENT.json"
+const archiveSeal = "MANIFEST.json"
+var ErrConflict = errors.New("receipt conflict")
+
+type Part struct {
+	Name string
+	Hash string
+	Bytes int64
+}
+type catalog struct {
+	Owner string
+	Frozen []Part
+	Active string
+}
+type manifest struct {
+	Owner string
+	Frozen []Part
+	Active Part
+}
+type Journal struct {
+	mu sync.Mutex
+	root string
+	lock *os.File
+	cat catalog
+	db *sql.DB
+	ids map[string]string
+	cut func(string)
+}
+
+func dbOpen(path string, readOnly bool) (*sql.DB,error) {
+	q:=url.Values{"mode":{"rw"},"_pragma":{"synchronous(FULL)"}}
+	if readOnly { q=url.Values{"mode":{"ro"},"immutable":{"1"}} }
+	u:=url.URL{Scheme:"file",Path:path,RawQuery:q.Encode()}
+	db,err:=sql.Open("sqlite",u.String())
+	if err!=nil{return nil,err}
+	db.SetMaxOpenConns(1)
+	if err=db.Ping();err!=nil{db.Close();return nil,err}
+	return db,nil
+}
+func syncFile(path string) error{
+	f,err:=os.Open(path)
+	if err!=nil{return err}
+	return errors.Join(f.Sync(),f.Close())
+}
+func makePart(root,owner string)(string,error){
+	f,err:=os.CreateTemp(root,"gen-*.sqlite")
+	if err!=nil{return "",err}
+	path:=f.Name()
+	if err=f.Close();err!=nil{return "",err}
+	db,err:=dbOpen(path,false)
+	if err!=nil{return "",err}
+	var mode string
+	err=db.QueryRow("PRAGMA journal_mode=DELETE").Scan(&mode)
+	if err==nil&&mode!="delete"{err=errors.New("journal mode is not DELETE")}
+	if err==nil{
+		var tx *sql.Tx
+		tx,err=db.Begin()
+		if err==nil{
+			if _,err=tx.Exec("CREATE TABLE owner (value TEXT NOT NULL); CREATE TABLE receipts (id TEXT PRIMARY KEY, payload BLOB NOT NULL) WITHOUT ROWID");err==nil{
+				_,err=tx.Exec("INSERT INTO owner(value) VALUES (?)",owner)
+			}
+			if err==nil{err=tx.Commit()}else{_ =tx.Rollback()}
+		}
+	}
+	if err=errors.Join(err,db.Close());err!=nil{return "",err}
+	if err=errors.Join(syncFile(path),syncFile(root));err!=nil{return "",err}
+	return filepath.Base(path),nil
+}
+func load(path string,to any)error{
+	raw,err:=os.ReadFile(path)
+	if err!=nil{return err}
+	return json.Unmarshal(raw,to)
+}
+func publish(root,name string,value any,replace bool)error{
+	f,err:=os.CreateTemp(root,".publication-")
+	if err!=nil{return err}
+	defer os.Remove(f.Name())
+	if err=errors.Join(json.NewEncoder(f).Encode(value),f.Sync(),f.Close());err!=nil{return err}
+	dst:=filepath.Join(root,name)
+	if replace{err=os.Rename(f.Name(),dst)}else{err=os.Link(f.Name(),dst)}
+	if err!=nil{return err}
+	return syncFile(root)
+}
+func component(path string)(Part,error){
+	f,err:=os.OpenFile(path,os.O_RDONLY|unix.O_NOFOLLOW,0)
+	if err!=nil{return Part{},err}
+	defer f.Close()
+	info,err:=f.Stat()
+	if err!=nil{return Part{},err}
+	if !info.Mode().IsRegular(){return Part{},errors.New("not a regular journal component")}
+	h:=sha256.New()
+	n,err:=io.Copy(h,f)
+	if err!=nil{return Part{},err}
+	if n!=info.Size(){return Part{},errors.New("journal component size moved")}
+	return Part{filepath.Base(path),hex.EncodeToString(h.Sum(nil)),n},nil
+}
+func validName(name string)bool{
+	return filepath.Base(name)==name&&strings.HasPrefix(name,"gen-")&&strings.HasSuffix(name,".sqlite")
+}
+func verifyOwner(db *sql.DB,owner string)error{
+	var got string
+	if err:=db.QueryRow("SELECT value FROM owner").Scan(&got);err!=nil{return err}
+	if got!=owner{return errors.New("journal owner mismatch")}
+	return nil
+}
+func openActive(path,owner string)(*sql.DB,error){
+	db,err:=dbOpen(path,false)
+	if err!=nil{return nil,err}
+	var mode string
+	if err=db.QueryRow("PRAGMA journal_mode").Scan(&mode);err==nil&&mode!="delete"{err=errors.New("active journal mode is not DELETE")}
+	if err==nil{err=verifyOwner(db,owner)}
+	if err!=nil{db.Close();return nil,err}
+	return db,nil
+}
+func Open(root string,create bool)(*Journal,error){
+	if !filepath.IsAbs(root){return nil,errors.New("absolute root required")}
+	if create{if err:=os.Mkdir(root,0700);err!=nil{return nil,err}}
+	f,err:=os.OpenFile(filepath.Join(root,".writer"),os.O_RDWR|os.O_CREATE|unix.O_NOFOLLOW,0600)
+	if err!=nil{return nil,err}
+	if err=unix.Flock(int(f.Fd()),unix.LOCK_EX|unix.LOCK_NB);err!=nil{f.Close();return nil,err}
+	j:=&Journal{root:root,lock:f,ids:map[string]string{}}
+	if err=j.open(create);err!=nil{_ =j.Close();return nil,err}
+	return j,nil
+}
+func (j *Journal) open(create bool)error{
+	if create{
+		var owner [16]byte
+		if _,err:=rand.Read(owner[:]);err!=nil{return err}
+		j.cat.Owner=hex.EncodeToString(owner[:])
+		part,err:=makePart(j.root,j.cat.Owner)
+		if err!=nil{return err}
+		j.cat.Active=part
+		if err=publish(j.root,authority,j.cat,false);err!=nil{return err}
+	}else if err:=load(filepath.Join(j.root,authority),&j.cat);err!=nil{return err}
+	if !validName(j.cat.Active)||len(j.cat.Owner)!=32{return errors.New("invalid journal authority")}
+	seen:=map[string]bool{j.cat.Active:true}
+	for _,p:=range j.cat.Frozen{
+		if !validName(p.Name)||seen[p.Name]{return errors.New("invalid frozen component name")}
+		seen[p.Name]=true
+		path:=filepath.Join(j.root,p.Name)
+		got,err:=component(path)
+		if err!=nil{return err}
+		if got!=p{return errors.New("frozen journal checksum mismatch")}
+		db,err:=dbOpen(path,true)
+		if err!=nil{return err}
+		err=errors.Join(j.index(db,p.Name),db.Close())
+		if err!=nil{return err}
+	}
+	var err error
+	j.db,err=openActive(filepath.Join(j.root,j.cat.Active),j.cat.Owner)
+	if err!=nil{return err}
+	return j.index(j.db,j.cat.Active)
+}
+func (j *Journal) index(db *sql.DB,name string)error{
+	if err:=verifyOwner(db,j.cat.Owner);err!=nil{return err}
+	rs,err:=db.Query("SELECT id FROM receipts")
+	if err!=nil{return err}
+	defer rs.Close()
+	for rs.Next(){
+		var id string
+		if err=rs.Scan(&id);err!=nil{return err}
+		if _,ok:=j.ids[id];ok{return ErrConflict}
+		j.ids[id]=name
+	}
+	return rs.Err()
+}
+func (j *Journal) Close()error{
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	var err error
+	if j.db!=nil{err=j.db.Close();j.db=nil}
+	if j.lock!=nil{err=errors.Join(err,j.lock.Close());j.lock=nil}
+	return err
+}
+func (j *Journal) Put(id string,payload []byte)error{
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.db==nil{return errors.New("journal closed or needs recovery")}
+	if old,ok:=j.ids[id];ok{
+		db:=j.db
+		if old!=j.cat.Active{
+			var err error
+			db,err=dbOpen(filepath.Join(j.root,old),true)
+			if err!=nil{return err}
+			defer db.Close()
+		}
+		var want []byte
+		if err:=db.QueryRow("SELECT payload FROM receipts WHERE id=?",id).Scan(&want);err!=nil{return err}
+		if !bytes.Equal(want,payload){return ErrConflict}
+		return nil
+	}
+	if _,err:=j.db.Exec("INSERT INTO receipts VALUES (?,?)",id,payload);err!=nil{return err}
+	j.ids[id]=j.cat.Active
+	return nil
+}
+func (j *Journal) checkpoint(phase string){if j.cut!=nil{j.cut(phase)}}
+func (j *Journal) Rotate()(int64,error){
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.db==nil{return 0,errors.New("journal closed or needs recovery")}
+	newName,err:=makePart(j.root,j.cat.Owner)
+	if err!=nil{return 0,err}
+	j.checkpoint("next-ready")
+	err=j.db.Close()
+	j.db=nil
+	if err!=nil{return 0,err}
+	p,err:=component(filepath.Join(j.root,j.cat.Active))
+	if err!=nil{return 0,err}
+	j.checkpoint("old-hashed")
+	next:=catalog{j.cat.Owner,append(append([]Part{},j.cat.Frozen...),p),newName}
+	if err=publish(j.root,authority,next,true);err!=nil{return 0,err}
+	j.checkpoint("authority-published")
+	j.cat=next
+	j.db,err=openActive(filepath.Join(j.root,newName),next.Owner)
+	return p.Bytes,err
+}
+func (j *Journal) Archive(name string)(bytesHashed int64,fence time.Duration,err error){
+	if filepath.Base(name)!=name||!strings.HasPrefix(name,"backup-"){return 0,0,errors.New("invalid bundle name")}
+	bundle:=filepath.Join(j.root,name)
+	if err=os.Mkdir(bundle,0700);err!=nil{return}
+	var m manifest
+	fence,err=func()(time.Duration,error){
+		j.mu.Lock()
+		start:=time.Now()
+		defer j.mu.Unlock()
+		if j.db==nil{return 0,errors.New("journal closed or needs recovery")}
+		m.Owner=j.cat.Owner
+		m.Frozen=append([]Part{},j.cat.Frozen...)
+		active:=filepath.Join(j.root,j.cat.Active)
+		for _,suffix:=range []string{"-journal","-wal","-shm"}{
+			if _,err:=os.Lstat(active+suffix);!errors.Is(err,os.ErrNotExist){return 0,errors.New("active journal is not quiescent")}
+		}
+		source,err:=os.OpenFile(active,os.O_RDONLY|unix.O_NOFOLLOW,0)
+		if err!=nil{return 0,err}
+		defer source.Close()
+		d,err:=os.Open(bundle)
+		if err!=nil{return 0,err}
+		defer d.Close()
+		err=unix.Fclonefileat(int(source.Fd()),int(d.Fd()),"active.sqlite",unix.CLONE_NOFOLLOW)
+		return time.Since(start),err
+	}()
+	if err!=nil{return}
+	p:=filepath.Join(bundle,"active.sqlite")
+	if err=syncFile(p);err!=nil{return}
+	m.Active,err=component(p)
+	if err!=nil{return}
+	bytesHashed=m.Active.Bytes
+	j.checkpoint("archive-unsealed")
+	if err=publish(bundle,archiveSeal,m,false);err!=nil{return}
+	if err=syncFile(j.root);err!=nil{return}
+	j.checkpoint("archive-sealed")
+	return
+}
+func Restore(root,name string)(map[string][]byte,int64,error){
+	if filepath.Base(name)!=name||!strings.HasPrefix(name,"backup-"){return nil,0,errors.New("invalid bundle name")}
+	bundle:=filepath.Join(root,name)
+	var m manifest
+	if err:=load(filepath.Join(bundle,archiveSeal),&m);err!=nil{return nil,0,err}
+	if len(m.Owner)!=32||m.Active.Name!="active.sqlite"{return nil,0,errors.New("invalid bundle seal")}
+	want:=map[string][]byte{}
+	seen:=map[string]bool{}
+	var total int64
+	parts:=append(append([]Part{},m.Frozen...),m.Active)
+	for i,p:=range parts{
+		base:=root
+		if i==len(parts)-1{base=bundle}else if !validName(p.Name){return nil,0,errors.New("invalid frozen name")}
+		if seen[p.Name]{return nil,0,errors.New("duplicate component")}
+		seen[p.Name]=true
+		path:=filepath.Join(base,p.Name)
+		got,err:=component(path)
+		if err!=nil{return nil,0,err}
+		if got!=p{return nil,0,fmt.Errorf("archive component checksum mismatch: %s",p.Name)}
+		total+=got.Bytes
+		db,err:=dbOpen(path,true)
+		if err!=nil{return nil,0,err}
+		err=errors.Join(collect(db,m.Owner,want),db.Close())
+		if err!=nil{return nil,0,err}
+	}
+	return want,total,nil
+}
+func collect(db *sql.DB,owner string,to map[string][]byte)error{
+	if err:=verifyOwner(db,owner);err!=nil{return err}
+	rs,err:=db.Query("SELECT id,payload FROM receipts")
+	if err!=nil{return err}
+	defer rs.Close()
+	for rs.Next(){
+		var id string
+		var payload []byte
+		if err=rs.Scan(&id,&payload);err!=nil{return err}
+		if _,ok:=to[id];ok{return ErrConflict}
+		to[id]=payload
+	}
+	return rs.Err()
+}

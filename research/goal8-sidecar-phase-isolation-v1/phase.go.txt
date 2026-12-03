@@ -1,0 +1,69 @@
+package libravdbstore
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"time"
+)
+
+var ErrResearchDiagnosticOnly = errors.New("research stopped before manifest publication")
+
+func (s *Store) ResearchClonePairProfile(ctx context.Context,out string,beforeSeal func()error,
+	gap time.Duration,diagnostic bool,observe func(string,time.Time,time.Time)) (time.Duration,error) {
+	if !filepath.IsAbs(out) { return 0,errors.New("paired clone needs an absolute destination") }
+	if err:=os.Mkdir(out,0700);err!=nil{return 0,err}
+	dir,err:=os.Open(out)
+	if err!=nil{return 0,err}
+	defer dir.Close()
+
+	run:=func(label string,fn func()error)error{
+		if observe==nil{return fn()}
+		began:=time.Now()
+		err:=fn()
+		observe(label,began,time.Now())
+		return err
+	}
+	pause:=func()error{
+		if gap<=0{return nil}
+		t:=time.NewTimer(gap)
+		defer t.Stop()
+		select{
+		case <-ctx.Done():return ctx.Err()
+		case <-t.C:return ctx.Err()
+		}
+	}
+	var m pairedManifest
+	var held time.Duration
+	err=run("clone",func()error{
+		var e error
+		m,held,e=s.researchClonePairFiles(ctx,dir)
+		return e
+	})
+	if err!=nil{return held,err}
+	cut("backup-staged")
+	if beforeSeal!=nil{
+		if err=beforeSeal();err!=nil{return held,err}
+	}
+	for _,p:=range []struct{label,name string}{{"sync-corpus",pairCorpus},{"sync-sidecar",pairSide}}{
+		if err=run(p.label,func()error{
+			dst:=filepath.Join(out,p.name)
+			if e:=os.Chmod(dst,0600);e!=nil{return e}
+			return syncPath(dst)
+		});err!=nil{return held,err}
+		if err=pause();err!=nil{return held,err}
+	}
+	for _,p:=range []struct{label,name string;digest *string}{
+		{"hash-corpus",pairCorpus,&m.Corpus},{"hash-sidecar",pairSide,&m.Sidecar}}{
+		if err=run(p.label,func()error{
+			var e error
+			*p.digest,e=hashCopy(filepath.Join(out,p.name),"")
+			return e
+		});err!=nil{return held,err}
+	}
+	cut("backup-copied")
+	if diagnostic{return held,ErrResearchDiagnosticOnly}
+	if err=pause();err!=nil{return held,err}
+	return held,run("manifest",func()error{return sealResearchPair(out,m)})
+}

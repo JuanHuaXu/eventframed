@@ -1,0 +1,41 @@
+package handleraudit
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+)
+
+const stageBudget = 64 << 20
+var errStageTooLarge = errors.New("staged backup exceeds logical byte budget")
+var stageFiles = [...]string{"corpus.libra", "corpus.libra.journal.sqlite"}
+
+func stagedBytes(bundle string) (int64,error) {
+	var n int64
+	for _,name:=range stageFiles {
+		info,err:=os.Lstat(filepath.Join(bundle,name))
+		if err!=nil{return 0,err}
+		if !info.Mode().IsRegular(){return 0,fmt.Errorf("not a regular staged component: %s",name)}
+		n+=info.Size()
+	}
+	return n,nil
+}
+
+func removeUnsealed(bundle string) error {
+	if _,err:=os.Lstat(filepath.Join(bundle,"paired-manifest.json")); !errors.Is(err,os.ErrNotExist) {
+		return errors.New("refuse cleanup of sealed or indeterminate bundle")
+	}
+	items,err:=os.ReadDir(bundle)
+	if err!=nil{return err}
+	for _,item:=range items {
+		if item.Name()!=stageFiles[0] && item.Name()!=stageFiles[1]{
+			return fmt.Errorf("refuse cleanup of unexpected component: %s",item.Name())
+		}
+		if !item.Type().IsRegular(){return errors.New("refuse nonregular staged component")}
+	}
+	for _,item:=range items{
+		if err:=os.Remove(filepath.Join(bundle,item.Name()));err!=nil{return err}
+	}
+	return os.Remove(bundle)
+}

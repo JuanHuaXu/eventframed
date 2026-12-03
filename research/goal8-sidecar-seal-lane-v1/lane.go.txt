@@ -1,0 +1,70 @@
+package handleraudit
+
+import (
+	"context"
+	"sync"
+	"time"
+)
+
+type sealLane struct {
+	mu sync.Mutex
+	pending int
+	idleSince time.Time
+	reserved bool
+}
+
+func (l *sealLane) tryReserve() bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.reserved { return false }
+	l.reserved = true
+	return true
+}
+
+func (l *sealLane) release() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.reserved = false
+}
+
+func (l *sealLane) offer() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.pending++
+}
+
+func (l *sealLane) done() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.pending--
+	if l.pending < 0 { panic("unmatched work completion") }
+	if l.pending == 0 { l.idleSince = time.Now() }
+}
+
+func (l *sealLane) state() (int,time.Duration) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.pending, time.Since(l.idleSince)
+}
+
+func (l *sealLane) waitQuiet(ctx context.Context, quiet time.Duration) error {
+	ticker := time.NewTicker(2*time.Millisecond)
+	defer ticker.Stop()
+	for {
+		if err := ctx.Err(); err != nil { return err }
+		if pending, age := l.state(); pending == 0 && age >= quiet { return nil }
+		select {
+		case <-ctx.Done(): return ctx.Err()
+		case <-ticker.C:
+		}
+	}
+}
+
+func waitSealTimer(ctx context.Context, at time.Time) error {
+	timer:=time.NewTimer(time.Until(at))
+	defer timer.Stop()
+	select {
+	case <-ctx.Done(): return ctx.Err()
+	case <-timer.C: return ctx.Err()
+	}
+}

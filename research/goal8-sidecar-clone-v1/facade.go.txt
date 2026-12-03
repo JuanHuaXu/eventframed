@@ -1,0 +1,22 @@
+package libravdb
+
+import (
+	"context"
+	"errors"
+	"os"
+)
+
+func (db *Database) ResearchCloneDurableFile(ctx context.Context, dir *os.File, name string) error {
+	db.mu.RLock()
+	defer db.mu.RUnlock()
+	if db.closed {
+		return ErrDatabaseClosed
+	}
+	engine, ok := db.storage.(interface {
+		ResearchCloneDurableFile(context.Context, *os.File, string) error
+	})
+	if !ok {
+		return errors.New("native engine cannot clone durable file")
+	}
+	return engine.ResearchCloneDurableFile(ctx, dir, name)
+}

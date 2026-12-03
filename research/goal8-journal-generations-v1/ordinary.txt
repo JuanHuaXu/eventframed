@@ -1,0 +1,26 @@
+=== RUN   TestGenerationContracts
+--- PASS: TestGenerationContracts (0.11s)
+=== RUN   TestGenerationChild
+--- PASS: TestGenerationChild (0.00s)
+=== RUN   TestGenerationProcessCuts
+=== RUN   TestGenerationProcessCuts/next-ready
+=== RUN   TestGenerationProcessCuts/old-hashed
+=== RUN   TestGenerationProcessCuts/authority-published
+=== RUN   TestGenerationProcessCuts/archive-unsealed
+=== RUN   TestGenerationProcessCuts/archive-sealed
+--- PASS: TestGenerationProcessCuts (0.40s)
+    --- PASS: TestGenerationProcessCuts/next-ready (0.09s)
+    --- PASS: TestGenerationProcessCuts/old-hashed (0.08s)
+    --- PASS: TestGenerationProcessCuts/authority-published (0.07s)
+    --- PASS: TestGenerationProcessCuts/archive-unsealed (0.07s)
+    --- PASS: TestGenerationProcessCuts/archive-sealed (0.09s)
+=== RUN   TestJournalGenerationScreen
+GENERATION_SCREEN {"Mode":"single","Prefix":64,"Receipts":80,"Restored":5,"Refs":0,"RotationBytes":0,"SealBytes":6090752,"RestoreBytes":6090752,"LastSealBytes":2027520,"RotationNS":0,"SealNS":94546291,"RestoreNS":7739418,"LastSealNS":18776125,"FenceP99":186792,"PutP99":1295541,"OpenNS":400750}
+GENERATION_SCREEN {"Mode":"segmented","Prefix":64,"Receipts":80,"Restored":5,"Refs":2,"RotationBytes":1630208,"SealBytes":1265664,"RestoreBytes":6156288,"LastSealBytes":413696,"RotationNS":25505250,"SealNS":82115793,"RestoreNS":8714291,"LastSealNS":16147167,"FenceP99":209458,"PutP99":718625,"OpenNS":1582375}
+GENERATION_SCREEN {"Mode":"single","Prefix":256,"Receipts":272,"Restored":17,"Refs":0,"RotationBytes":0,"SealBytes":61779968,"RestoreBytes":61779968,"LastSealBytes":6852608,"RotationNS":0,"SealNS":320723166,"RestoreNS":51204791,"LastSealNS":22055417,"FenceP99":143625,"PutP99":955458,"OpenNS":466667}
+GENERATION_SCREEN {"Mode":"segmented","Prefix":256,"Receipts":272,"Restored":17,"Refs":8,"RotationBytes":6520832,"SealBytes":3821568,"RestoreBytes":62509056,"LastSealBytes":413696,"RotationNS":102058540,"SealNS":279753416,"RestoreNS":64235376,"LastSealNS":18668167,"FenceP99":156084,"PutP99":790333,"OpenNS":6331625}
+GENERATION_SCREEN {"Mode":"single","Prefix":512,"Receipts":528,"Restored":33,"Refs":0,"RotationBytes":0,"SealBytes":226177024,"RestoreBytes":226177024,"LastSealBytes":13291520,"RotationNS":0,"SealNS":690149417,"RestoreNS":170084789,"LastSealNS":26411125,"FenceP99":121125,"PutP99":1045750,"OpenNS":562750}
+GENERATION_SCREEN {"Mode":"segmented","Prefix":512,"Receipts":528,"Restored":33,"Refs":16,"RotationBytes":13041664,"SealBytes":7229440,"RestoreBytes":228937728,"LastSealBytes":413696,"RotationNS":134526416,"SealNS":375949292,"RestoreNS":181133081,"LastSealNS":12843542,"FenceP99":311584,"PutP99":828500,"OpenNS":7568500}
+--- PASS: TestJournalGenerationScreen (3.49s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/journalgen	4.139s

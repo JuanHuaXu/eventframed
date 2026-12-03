@@ -1,0 +1,21 @@
+package singlefile
+
+import (
+	"context"
+	"errors"
+	"os"
+
+	"golang.org/x/sys/unix"
+)
+
+func (e *Engine) ResearchCloneDurableFile(ctx context.Context, dir *os.File, name string) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if e.closed.Load() || e.writesDisabled.Load() || !e.walSync || e.file == nil {
+		return errors.New("native clone requires an open, healthy synchronous WAL")
+	}
+	return unix.Fclonefileat(int(e.file.Fd()), int(dir.Fd()), name, unix.CLONE_NOFOLLOW)
+}

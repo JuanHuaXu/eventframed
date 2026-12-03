@@ -1,0 +1,84 @@
+package libravdbstore
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"time"
+
+	"golang.org/x/sys/unix"
+)
+
+func (s *Store) ResearchClonePair(ctx context.Context, out string) (time.Duration, error) {
+	if !filepath.IsAbs(out) {
+		return 0, errors.New("paired clone needs an absolute destination")
+	}
+	if err := os.Mkdir(out, 0700); err != nil {
+		return 0, err
+	}
+	dir, err := os.Open(out)
+	if err != nil {
+		return 0, err
+	}
+	defer dir.Close()
+
+	m, held, err := s.researchClonePairFiles(ctx, dir)
+	if err != nil {
+		return held, err
+	}
+	for _, name := range []string{pairCorpus, pairSide} {
+		dst := filepath.Join(out, name)
+		if err := os.Chmod(dst, 0600); err != nil {
+			return held, err
+		}
+		if err := syncPath(dst); err != nil {
+			return held, err
+		}
+	}
+	m.Corpus, err = hashCopy(filepath.Join(out, pairCorpus), "")
+	if err != nil {
+		return held, err
+	}
+	m.Sidecar, err = hashCopy(filepath.Join(out, pairSide), "")
+	if err != nil {
+		return held, err
+	}
+	cut("backup-copied")
+	return held, sealResearchPair(out, m)
+}
+
+func (s *Store) researchClonePairFiles(ctx context.Context, dir *os.File) (m pairedManifest, held time.Duration, err error) {
+	s.writeMu.Lock()
+	begin := time.Now()
+	defer func() {
+		s.writeMu.Unlock()
+		held = time.Since(begin)
+	}()
+	if err := ctx.Err(); err != nil {
+		return m, 0, err
+	}
+	if s.splitJournal == nil || (s.config.LabJournalMode != "safe-create" && s.config.LabJournalMode != "safe-open") {
+		return m, 0, errors.New("paired clone requires a bound DELETE/FULL sidecar")
+	}
+	journal := s.config.Path + ".journal.sqlite"
+	for _, suffix := range []string{"-journal", "-wal", "-shm"} {
+		if _, err := os.Lstat(journal + suffix); !errors.Is(err, os.ErrNotExist) {
+			return m, 0, errors.New("active or indeterminate SQLite companion")
+		}
+	}
+	side, err := os.Open(journal)
+	if err != nil {
+		return m, 0, err
+	}
+	defer side.Close()
+	m = pairedManifest{Version: 1, Snapshot: s.snapshot}
+	if err := s.db.ResearchCloneDurableFile(ctx, dir, pairCorpus); err != nil {
+		return m, 0, err
+	}
+	cut("backup-corpus")
+	if err := unix.Fclonefileat(int(side.Fd()), int(dir.Fd()), pairSide, unix.CLONE_NOFOLLOW); err != nil {
+		return m, 0, err
+	}
+	return m, 0, nil
+}

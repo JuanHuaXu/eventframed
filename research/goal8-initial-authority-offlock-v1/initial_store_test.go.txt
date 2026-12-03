@@ -1,0 +1,54 @@
+package libravdbstore
+
+import (
+	"context"
+	"errors"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/store"
+)
+
+func TestInitialHandoffWaitDoesNotHoldCorpus(t *testing.T){
+	root:=t.TempDir()
+	s:=openTest(t,filepath.Join(root,"corpus.libra"),"generation-create")
+	defer s.Close()
+	prior:=pairPut(t,s,"before")
+	ready,release:=make(chan struct{}),make(chan struct{})
+	waiting:=make(chan struct{},1)
+	s.gen.SetResearchHook(func(p string){
+		switch p{
+		case "initial-before-disk":close(ready);<-release
+		case "receipt-wait":select{case waiting<-struct{}{}:default:}
+		}
+	})
+	rotated:=make(chan error,1)
+	go func(){_,e:=s.ResearchRotateAuthority(true,true);rotated<-e}()
+	joined:=false
+	defer func(){if !joined{close(release);<-rotated}}()
+	select{case <-ready:case <-time.After(3*time.Second):t.Fatal("missing initial authority barrier")}
+	ctx,cancel:=context.WithTimeout(context.Background(),3*time.Second)
+	defer cancel()
+	late:=prior
+	late.ID="after"
+	written:=make(chan error,1)
+	go func(){written<-s.PutBayesianJournal(ctx,late)}()
+	select{case <-waiting:case e:=<-written:t.Fatalf("receipt completed before successor publication: %v",e);case <-ctx.Done():t.Fatal(ctx.Err())}
+	select{case e:=<-written:t.Fatalf("receipt completed during durable pause: %v",e);default:}
+	if !s.writeMu.TryLock(){t.Fatal("paused receipt retained the corpus fence")}
+	s.writeMu.Unlock()
+	if _,_,e:=s.ResearchGenerationPairAfterProof(ctx,"backup-during-pause",nil);e!=nil{t.Fatal(e)}
+	close(release)
+	e:=<-rotated
+	joined=true
+	if e!=nil{t.Fatal(e)}
+	if e=<-written;e!=nil{t.Fatal(e)}
+	x,e:=s.ResearchRestoreGenerationPair("backup-during-pause",filepath.Join(root,"restored"),recoveryConfig("",""))
+	if e!=nil{t.Fatal(e)}
+	defer x.Close()
+	matchPair(t,x,prior)
+	if _,e=x.GetBayesianJournal(ctx,late.TenantID,late.ID);!errors.Is(e,store.ErrJournalNotFound){
+		t.Fatalf("successor write leaked into paused archive: %v",e)
+	}
+}

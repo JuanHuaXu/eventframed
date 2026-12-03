@@ -1,0 +1,2218 @@
+{
+  "ordinary": {
+    "steady/807317": {
+      "none": {
+        "rotations": [],
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 13528125
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 12344625
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 10302000
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 5208,
+              "activeP95NS": 5208,
+              "tailMedianNS": 2208,
+              "tailMaxNS": 5250
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 1500,
+              "activeP95NS": 1500,
+              "tailMedianNS": 708,
+              "tailMaxNS": 1500
+            },
+            "corpusWait": {
+              "n": 492,
+              "p95NS": 83,
+              "activeP95NS": 83,
+              "tailMedianNS": 42,
+              "tailMaxNS": 458
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 1029791,
+              "activeP95NS": 1029791,
+              "tailMedianNS": 1029417,
+              "tailMaxNS": 1422417
+            },
+            "commit": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "witness": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            }
+          }
+        }
+      },
+      "timer": {
+        "rotations": [],
+        "backups": [
+          {
+            "status": "sealed",
+            "completionNS": 98872458,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 95876458,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 100786458,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 98980458,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 106946958,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 108086875,
+            "onTime": true
+          }
+        ],
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 17015333
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 14277541
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 6882916
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 4209,
+              "activeP95NS": 4209,
+              "tailMedianNS": 2875,
+              "tailMaxNS": 5708
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 1542,
+              "activeP95NS": 1542,
+              "tailMedianNS": 917,
+              "tailMaxNS": 1959
+            },
+            "corpusWait": {
+              "n": 448,
+              "p95NS": 84,
+              "activeP95NS": 125,
+              "tailMedianNS": 41,
+              "tailMaxNS": 125
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 1044792,
+              "activeP95NS": 1044792,
+              "tailMedianNS": 1649125,
+              "tailMaxNS": 2279542
+            },
+            "commit": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "witness": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            }
+          }
+        }
+      },
+      "gen-final": {
+        "rotations": [
+          33663209,
+          48700958,
+          33905042
+        ],
+        "backups": [
+          {
+            "status": "sealed",
+            "completionNS": 90872791,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 94706000,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 90705375,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 93840958,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 91835958,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 94849666,
+            "onTime": true
+          }
+        ],
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 15681125
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 14838916
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 3971291
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 4125,
+              "activeP95NS": 4125,
+              "tailMedianNS": 1125,
+              "tailMaxNS": 5000
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 1541,
+              "activeP95NS": 1541,
+              "tailMedianNS": 1375,
+              "tailMaxNS": 3125
+            },
+            "corpusWait": {
+              "n": 559,
+              "p95NS": 125,
+              "activeP95NS": 166,
+              "tailMedianNS": 83,
+              "tailMaxNS": 7684999
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 431,
+              "p95NS": 83,
+              "activeP95NS": 84,
+              "tailMedianNS": 42,
+              "tailMaxNS": 84
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 1245875,
+              "activeP95NS": 1245875,
+              "tailMedianNS": 823500,
+              "tailMaxNS": 1471000
+            },
+            "commit": {
+              "n": 600,
+              "p95NS": 1200416,
+              "activeP95NS": 1200416,
+              "tailMedianNS": 797958,
+              "tailMaxNS": 1454000
+            },
+            "witness": {
+              "n": 600,
+              "p95NS": 23166,
+              "activeP95NS": 23166,
+              "tailMedianNS": 14375,
+              "tailMaxNS": 22500
+            }
+          }
+        }
+      },
+      "gen-initial": {
+        "rotations": [
+          32942458,
+          34930417,
+          33310875
+        ],
+        "backups": [
+          {
+            "status": "sealed",
+            "completionNS": 102986708,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 91760166,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 94684375,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 92740500,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 97683583,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 93681166,
+            "onTime": true
+          }
+        ],
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 12632000
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 13154500
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 9051500
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 2541,
+              "activeP95NS": 2541,
+              "tailMedianNS": 750,
+              "tailMaxNS": 1875
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 1333,
+              "activeP95NS": 1333,
+              "tailMedianNS": 750,
+              "tailMaxNS": 1125
+            },
+            "corpusWait": {
+              "n": 529,
+              "p95NS": 125,
+              "activeP95NS": 125,
+              "tailMedianNS": 42,
+              "tailMaxNS": 84
+            },
+            "handoff": {
+              "n": 1,
+              "p95NS": 0,
+              "activeP95NS": 2026459,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 435,
+              "p95NS": 42,
+              "activeP95NS": 42,
+              "tailMedianNS": 42,
+              "tailMaxNS": 42
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 1068750,
+              "activeP95NS": 1068750,
+              "tailMedianNS": 695750,
+              "tailMaxNS": 15148041
+            },
+            "commit": {
+              "n": 600,
+              "p95NS": 1048334,
+              "activeP95NS": 1048334,
+              "tailMedianNS": 681542,
+              "tailMaxNS": 15124708
+            },
+            "witness": {
+              "n": 600,
+              "p95NS": 22417,
+              "activeP95NS": 22417,
+              "tailMedianNS": 22292,
+              "tailMaxNS": 22542
+            }
+          }
+        }
+      }
+    },
+    "steady/964657": {
+      "gen-initial": {
+        "rotations": [
+          34900250,
+          29880917,
+          33923000
+        ],
+        "backups": [
+          {
+            "status": "sealed",
+            "completionNS": 96815375,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 114931583,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 88442291,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 91786958,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 95763625,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 92899625,
+            "onTime": true
+          }
+        ],
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 15359083
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 15193291
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 5987333
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 2500,
+              "activeP95NS": 2500,
+              "tailMedianNS": 1042,
+              "tailMaxNS": 1959
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 1375,
+              "activeP95NS": 1375,
+              "tailMedianNS": 792,
+              "tailMaxNS": 1500
+            },
+            "corpusWait": {
+              "n": 554,
+              "p95NS": 125,
+              "activeP95NS": 125,
+              "tailMedianNS": 42,
+              "tailMaxNS": 125
+            },
+            "handoff": {
+              "n": 1,
+              "p95NS": 0,
+              "activeP95NS": 1588541,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 446,
+              "p95NS": 83,
+              "activeP95NS": 83,
+              "tailMedianNS": 42,
+              "tailMaxNS": 42
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 1109334,
+              "activeP95NS": 1109334,
+              "tailMedianNS": 792708,
+              "tailMaxNS": 21591125
+            },
+            "commit": {
+              "n": 600,
+              "p95NS": 1082542,
+              "activeP95NS": 1082542,
+              "tailMedianNS": 765500,
+              "tailMaxNS": 21573667
+            },
+            "witness": {
+              "n": 600,
+              "p95NS": 25750,
+              "activeP95NS": 25750,
+              "tailMedianNS": 17958,
+              "tailMaxNS": 26375
+            }
+          }
+        }
+      },
+      "gen-final": {
+        "rotations": [
+          32608917,
+          35495459,
+          35394750
+        ],
+        "backups": [
+          {
+            "status": "sealed",
+            "completionNS": 88738125,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 91992166,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 90680208,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 94790375,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 90607125,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 92695666,
+            "onTime": true
+          }
+        ],
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 14481791
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 14962000
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 6842000
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 3333,
+              "activeP95NS": 3333,
+              "tailMedianNS": 2042,
+              "tailMaxNS": 2333
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 1292,
+              "activeP95NS": 1292,
+              "tailMedianNS": 625,
+              "tailMaxNS": 42292
+            },
+            "corpusWait": {
+              "n": 548,
+              "p95NS": 167,
+              "activeP95NS": 208,
+              "tailMedianNS": 42,
+              "tailMaxNS": 83
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 418,
+              "p95NS": 83,
+              "activeP95NS": 125,
+              "tailMedianNS": 42,
+              "tailMaxNS": 790542
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 1099917,
+              "activeP95NS": 1099917,
+              "tailMedianNS": 1067041,
+              "tailMaxNS": 3599708
+            },
+            "commit": {
+              "n": 600,
+              "p95NS": 1076542,
+              "activeP95NS": 1076542,
+              "tailMedianNS": 814708,
+              "tailMaxNS": 3584125
+            },
+            "witness": {
+              "n": 600,
+              "p95NS": 22500,
+              "activeP95NS": 22500,
+              "tailMedianNS": 19875,
+              "tailMaxNS": 22667
+            }
+          }
+        }
+      },
+      "timer": {
+        "rotations": [],
+        "backups": [
+          {
+            "status": "sealed",
+            "completionNS": 99002209,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 96922834,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 98922375,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 137019375,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 111260209,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 107110792,
+            "onTime": true
+          }
+        ],
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 39253542
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 38027542
+        },
+        "audit": {
+          "success": 72,
+          "missed": 3,
+          "p99NS": 27769042
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 2750,
+              "activeP95NS": 2750,
+              "tailMedianNS": 2458,
+              "tailMaxNS": 65791
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 1334,
+              "activeP95NS": 1334,
+              "tailMedianNS": 500,
+              "tailMaxNS": 625
+            },
+            "corpusWait": {
+              "n": 478,
+              "p95NS": 83,
+              "activeP95NS": 83,
+              "tailMedianNS": 3719750,
+              "tailMaxNS": 5454125
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 1086834,
+              "activeP95NS": 1086834,
+              "tailMedianNS": 1229334,
+              "tailMaxNS": 2676666
+            },
+            "commit": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "witness": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            }
+          }
+        }
+      },
+      "none": {
+        "rotations": [],
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 13524042
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 12815750
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 5836084
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 2833,
+              "activeP95NS": 2833,
+              "tailMedianNS": 2083,
+              "tailMaxNS": 8250
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 1333,
+              "activeP95NS": 1333,
+              "tailMedianNS": 1084,
+              "tailMaxNS": 2125
+            },
+            "corpusWait": {
+              "n": 477,
+              "p95NS": 83,
+              "activeP95NS": 83,
+              "tailMedianNS": 42,
+              "tailMaxNS": 125
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 965875,
+              "activeP95NS": 965875,
+              "tailMedianNS": 913250,
+              "tailMaxNS": 1566709
+            },
+            "commit": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "witness": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            }
+          }
+        }
+      }
+    },
+    "burst/807317": {
+      "timer": {
+        "rotations": [],
+        "backups": [
+          {
+            "status": "sealed",
+            "completionNS": 156887667,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 94966834,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 152582584,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 97917084,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 101896500,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 108957792,
+            "onTime": true
+          }
+        ],
+        "capture": {
+          "success": 240,
+          "missed": 4,
+          "p99NS": 111042084
+        },
+        "recall": {
+          "success": 600,
+          "missed": 16,
+          "p99NS": 149321584
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 7652542
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 44021958,
+              "activeP95NS": 44021958,
+              "tailMedianNS": 113050375,
+              "tailMaxNS": 136195208
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 2583,
+              "activeP95NS": 2583,
+              "tailMedianNS": 917,
+              "tailMaxNS": 386083
+            },
+            "corpusWait": {
+              "n": 554,
+              "p95NS": 11148458,
+              "activeP95NS": 11190917,
+              "tailMedianNS": 8123917,
+              "tailMaxNS": 33928667
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 2467042,
+              "activeP95NS": 2467042,
+              "tailMedianNS": 913250,
+              "tailMaxNS": 1545958
+            },
+            "commit": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "witness": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            }
+          }
+        }
+      },
+      "gen-final": {
+        "rotations": [
+          50660792,
+          45588625,
+          44127083
+        ],
+        "backups": [
+          {
+            "status": "sealed",
+            "completionNS": 87837125,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 91528458,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 93534583,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 90233042,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 87460250,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 89435292,
+            "onTime": true
+          }
+        ],
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 44062875
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 47534375
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 6645042
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 30998125,
+              "activeP95NS": 30998125,
+              "tailMedianNS": 1625,
+              "tailMaxNS": 44829750
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 3124,
+              "activeP95NS": 3124,
+              "tailMedianNS": 916,
+              "tailMaxNS": 1291
+            },
+            "corpusWait": {
+              "n": 583,
+              "p95NS": 10679000,
+              "activeP95NS": 10855542,
+              "tailMedianNS": 6003875,
+              "tailMaxNS": 9917126
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 507,
+              "p95NS": 125,
+              "activeP95NS": 166,
+              "tailMedianNS": 42,
+              "tailMaxNS": 125
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 1280208,
+              "activeP95NS": 1280208,
+              "tailMedianNS": 532500,
+              "tailMaxNS": 1405542
+            },
+            "commit": {
+              "n": 600,
+              "p95NS": 1143959,
+              "activeP95NS": 1143959,
+              "tailMedianNS": 511958,
+              "tailMaxNS": 767375
+            },
+            "witness": {
+              "n": 600,
+              "p95NS": 29333,
+              "activeP95NS": 29333,
+              "tailMedianNS": 17958,
+              "tailMaxNS": 18209
+            }
+          }
+        }
+      },
+      "gen-initial": {
+        "rotations": [
+          48261583,
+          41314041,
+          37910042
+        ],
+        "backups": [
+          {
+            "status": "sealed",
+            "completionNS": 92782000,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 91240541,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 88704666,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 92986125,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 87844583,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 91911125,
+            "onTime": true
+          }
+        ],
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 40196625
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 43444333
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 593708
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 30603542,
+              "activeP95NS": 30603542,
+              "tailMedianNS": 2458,
+              "tailMaxNS": 33314792
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 3042,
+              "activeP95NS": 3042,
+              "tailMedianNS": 666,
+              "tailMaxNS": 7443209
+            },
+            "corpusWait": {
+              "n": 589,
+              "p95NS": 10979416,
+              "activeP95NS": 11095000,
+              "tailMedianNS": 6751042,
+              "tailMaxNS": 12485209
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 510,
+              "p95NS": 125,
+              "activeP95NS": 125,
+              "tailMedianNS": 0,
+              "tailMaxNS": 84
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 1252875,
+              "activeP95NS": 1252875,
+              "tailMedianNS": 646042,
+              "tailMaxNS": 1163500
+            },
+            "commit": {
+              "n": 600,
+              "p95NS": 1160875,
+              "activeP95NS": 1160875,
+              "tailMedianNS": 628375,
+              "tailMaxNS": 1136209
+            },
+            "witness": {
+              "n": 600,
+              "p95NS": 27000,
+              "activeP95NS": 27000,
+              "tailMedianNS": 16292,
+              "tailMaxNS": 26125
+            }
+          }
+        }
+      },
+      "none": {
+        "rotations": [],
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 47829959
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 58193625
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 15559042
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 32573417,
+              "activeP95NS": 32573417,
+              "tailMedianNS": 20899250,
+              "tailMaxNS": 55327500
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 6208,
+              "activeP95NS": 6208,
+              "tailMedianNS": 667,
+              "tailMaxNS": 14042
+            },
+            "corpusWait": {
+              "n": 558,
+              "p95NS": 11225625,
+              "activeP95NS": 11318250,
+              "tailMedianNS": 42,
+              "tailMaxNS": 38342166
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 2201292,
+              "activeP95NS": 2201292,
+              "tailMedianNS": 833708,
+              "tailMaxNS": 1537833
+            },
+            "commit": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "witness": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            }
+          }
+        }
+      }
+    },
+    "burst/964657": {
+      "none": {
+        "rotations": [],
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 38150917
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 42198750
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 1479542
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 28519791,
+              "activeP95NS": 28519791,
+              "tailMedianNS": 1166,
+              "tailMaxNS": 29581000
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 2666,
+              "activeP95NS": 2666,
+              "tailMedianNS": 583,
+              "tailMaxNS": 3375
+            },
+            "corpusWait": {
+              "n": 557,
+              "p95NS": 11263084,
+              "activeP95NS": 11330041,
+              "tailMedianNS": 12303459,
+              "tailMaxNS": 12481750
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 2506041,
+              "activeP95NS": 2506041,
+              "tailMedianNS": 747875,
+              "tailMaxNS": 1644875
+            },
+            "commit": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "witness": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            }
+          }
+        }
+      },
+      "gen-initial": {
+        "rotations": [
+          36695000,
+          41349666,
+          45132375
+        ],
+        "backups": [
+          {
+            "status": "sealed",
+            "completionNS": 91952041,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 90860708,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 94483041,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 90412583,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 94332166,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 90367708,
+            "onTime": true
+          }
+        ],
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 38448125
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 44273666
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 6372708
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 29800750,
+              "activeP95NS": 29800750,
+              "tailMedianNS": 1584,
+              "tailMaxNS": 34224375
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 4042,
+              "activeP95NS": 4042,
+              "tailMedianNS": 666,
+              "tailMaxNS": 1125
+            },
+            "corpusWait": {
+              "n": 587,
+              "p95NS": 11298084,
+              "activeP95NS": 11310583,
+              "tailMedianNS": 7306458,
+              "tailMaxNS": 17488959
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 517,
+              "p95NS": 125,
+              "activeP95NS": 125,
+              "tailMedianNS": 42,
+              "tailMaxNS": 83
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 1360083,
+              "activeP95NS": 1360083,
+              "tailMedianNS": 588792,
+              "tailMaxNS": 654792
+            },
+            "commit": {
+              "n": 600,
+              "p95NS": 1273000,
+              "activeP95NS": 1273000,
+              "tailMedianNS": 568292,
+              "tailMaxNS": 633750
+            },
+            "witness": {
+              "n": 600,
+              "p95NS": 28417,
+              "activeP95NS": 28417,
+              "tailMedianNS": 19833,
+              "tailMaxNS": 19959
+            }
+          }
+        }
+      },
+      "gen-final": {
+        "rotations": [
+          41408959,
+          41964167,
+          42909167
+        ],
+        "backups": [
+          {
+            "status": "sealed",
+            "completionNS": 85881084,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 92797209,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 88883792,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 93839334,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 88933625,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 92772750,
+            "onTime": true
+          }
+        ],
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 39447542
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 44429917
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 7030750
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 30416917,
+              "activeP95NS": 30416917,
+              "tailMedianNS": 1166,
+              "tailMaxNS": 3792
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 3250,
+              "activeP95NS": 3250,
+              "tailMedianNS": 1334,
+              "tailMaxNS": 9001708
+            },
+            "corpusWait": {
+              "n": 584,
+              "p95NS": 10879250,
+              "activeP95NS": 10879584,
+              "tailMedianNS": 5313458,
+              "tailMaxNS": 11823166
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 492,
+              "p95NS": 125,
+              "activeP95NS": 125,
+              "tailMedianNS": 42,
+              "tailMaxNS": 84
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 1333959,
+              "activeP95NS": 1333959,
+              "tailMedianNS": 573708,
+              "tailMaxNS": 989250
+            },
+            "commit": {
+              "n": 600,
+              "p95NS": 1194916,
+              "activeP95NS": 1194916,
+              "tailMedianNS": 559916,
+              "tailMaxNS": 972333
+            },
+            "witness": {
+              "n": 600,
+              "p95NS": 26167,
+              "activeP95NS": 26167,
+              "tailMedianNS": 16292,
+              "tailMaxNS": 22250
+            }
+          }
+        }
+      },
+      "timer": {
+        "rotations": [],
+        "backups": [
+          {
+            "status": "sealed",
+            "completionNS": 92054500,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 93350666,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 97232916,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 97994666,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 104988916,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 106042833,
+            "onTime": true
+          }
+        ],
+        "capture": {
+          "success": 240,
+          "missed": 0,
+          "p99NS": 40207416
+        },
+        "recall": {
+          "success": 600,
+          "missed": 0,
+          "p99NS": 42176416
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 3919166
+        },
+        "receipt": {
+          "traceCount": 600,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 600,
+              "p95NS": 29963458,
+              "activeP95NS": 29963458,
+              "tailMedianNS": 1000,
+              "tailMaxNS": 1709
+            },
+            "stripeWait": {
+              "n": 600,
+              "p95NS": 3500,
+              "activeP95NS": 3500,
+              "tailMedianNS": 584,
+              "tailMaxNS": 1431417
+            },
+            "corpusWait": {
+              "n": 555,
+              "p95NS": 11065125,
+              "activeP95NS": 11116250,
+              "tailMedianNS": 12345750,
+              "tailMaxNS": 13391833
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "writeSpan": {
+              "n": 600,
+              "p95NS": 2580209,
+              "activeP95NS": 2580209,
+              "tailMedianNS": 674917,
+              "tailMaxNS": 1484625
+            },
+            "commit": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "witness": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "race": {
+    "burst/807317": {
+      "timer": {
+        "rotations": [],
+        "backups": [
+          {
+            "status": "sealed",
+            "completionNS": 93698541,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 94860541,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 104761000,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 98722583,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 104813375,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 112045541,
+            "onTime": true
+          }
+        ],
+        "capture": {
+          "success": 219,
+          "missed": 141,
+          "p99NS": 1487427541
+        },
+        "recall": {
+          "success": 350,
+          "missed": 497,
+          "p99NS": 1280029250
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 4636291
+        },
+        "receipt": {
+          "traceCount": 350,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 350,
+              "p95NS": 1107691291,
+              "activeP95NS": 1107691291,
+              "tailMedianNS": 1164438875,
+              "tailMaxNS": 1208141708
+            },
+            "stripeWait": {
+              "n": 350,
+              "p95NS": 11958,
+              "activeP95NS": 11958,
+              "tailMedianNS": 5583,
+              "tailMaxNS": 6292
+            },
+            "corpusWait": {
+              "n": 350,
+              "p95NS": 43380542,
+              "activeP95NS": 43380542,
+              "tailMedianNS": 22044042,
+              "tailMaxNS": 51987292
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "writeSpan": {
+              "n": 350,
+              "p95NS": 3342750,
+              "activeP95NS": 3342750,
+              "tailMedianNS": 1922958,
+              "tailMaxNS": 4168750
+            },
+            "commit": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "witness": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            }
+          }
+        }
+      },
+      "gen-final": {
+        "rotations": [
+          34631583,
+          39860917,
+          35738708
+        ],
+        "backups": [
+          {
+            "status": "sealed",
+            "completionNS": 87682542,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 90774833,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 85621375,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 91858750,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 91678083,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 86763250,
+            "onTime": true
+          }
+        ],
+        "capture": {
+          "success": 219,
+          "missed": 143,
+          "p99NS": 1498356750
+        },
+        "recall": {
+          "success": 356,
+          "missed": 483,
+          "p99NS": 1217991792
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 9855208
+        },
+        "receipt": {
+          "traceCount": 356,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 356,
+              "p95NS": 1046019917,
+              "activeP95NS": 1046019917,
+              "tailMedianNS": 1044510416,
+              "tailMaxNS": 1109498375
+            },
+            "stripeWait": {
+              "n": 356,
+              "p95NS": 11376,
+              "activeP95NS": 11376,
+              "tailMedianNS": 5416,
+              "tailMaxNS": 5917
+            },
+            "corpusWait": {
+              "n": 356,
+              "p95NS": 45533209,
+              "activeP95NS": 45533209,
+              "tailMedianNS": 23835625,
+              "tailMaxNS": 44287875
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 356,
+              "p95NS": 890791,
+              "activeP95NS": 890791,
+              "tailMedianNS": 167,
+              "tailMaxNS": 836167
+            },
+            "writeSpan": {
+              "n": 356,
+              "p95NS": 1893416,
+              "activeP95NS": 1893416,
+              "tailMedianNS": 976250,
+              "tailMaxNS": 1898417
+            },
+            "commit": {
+              "n": 356,
+              "p95NS": 1313208,
+              "activeP95NS": 1313208,
+              "tailMedianNS": 957458,
+              "tailMaxNS": 1142083
+            },
+            "witness": {
+              "n": 356,
+              "p95NS": 16541,
+              "activeP95NS": 16541,
+              "tailMedianNS": 15458,
+              "tailMaxNS": 16167
+            }
+          }
+        }
+      },
+      "gen-initial": {
+        "rotations": [
+          41516292,
+          39765833,
+          41617292
+        ],
+        "backups": [
+          {
+            "status": "sealed",
+            "completionNS": 90575000,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 86670000,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 90586083,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 92570708,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 94625000,
+            "onTime": true
+          },
+          {
+            "status": "sealed",
+            "completionNS": 85788291,
+            "onTime": true
+          }
+        ],
+        "capture": {
+          "success": 219,
+          "missed": 149,
+          "p99NS": 1447244041
+        },
+        "recall": {
+          "success": 348,
+          "missed": 510,
+          "p99NS": 1195080333
+        },
+        "audit": {
+          "success": 72,
+          "missed": 3,
+          "p99NS": 25359458
+        },
+        "receipt": {
+          "traceCount": 348,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 348,
+              "p95NS": 1020902167,
+              "activeP95NS": 1020902167,
+              "tailMedianNS": 1069114167,
+              "tailMaxNS": 1100502083
+            },
+            "stripeWait": {
+              "n": 348,
+              "p95NS": 11167,
+              "activeP95NS": 11167,
+              "tailMedianNS": 6000,
+              "tailMaxNS": 6791
+            },
+            "corpusWait": {
+              "n": 348,
+              "p95NS": 43001834,
+              "activeP95NS": 43001834,
+              "tailMedianNS": 22445709,
+              "tailMaxNS": 24257834
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 348,
+              "p95NS": 958125,
+              "activeP95NS": 958125,
+              "tailMedianNS": 250,
+              "tailMaxNS": 882833
+            },
+            "writeSpan": {
+              "n": 348,
+              "p95NS": 2168542,
+              "activeP95NS": 2168542,
+              "tailMedianNS": 886708,
+              "tailMaxNS": 1750791
+            },
+            "commit": {
+              "n": 348,
+              "p95NS": 1496292,
+              "activeP95NS": 1496292,
+              "tailMedianNS": 822917,
+              "tailMaxNS": 1146667
+            },
+            "witness": {
+              "n": 348,
+              "p95NS": 16584,
+              "activeP95NS": 16584,
+              "tailMedianNS": 15208,
+              "tailMaxNS": 16417
+            }
+          }
+        }
+      },
+      "none": {
+        "rotations": [],
+        "capture": {
+          "success": 220,
+          "missed": 138,
+          "p99NS": 1463750500
+        },
+        "recall": {
+          "success": 358,
+          "missed": 486,
+          "p99NS": 1256656708
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 11578083
+        },
+        "receipt": {
+          "traceCount": 358,
+          "tailCount": 6,
+          "phases": {
+            "handlerQueue": {
+              "n": 358,
+              "p95NS": 1075016083,
+              "activeP95NS": 1075016083,
+              "tailMedianNS": 1126860583,
+              "tailMaxNS": 1192120709
+            },
+            "stripeWait": {
+              "n": 358,
+              "p95NS": 12833,
+              "activeP95NS": 12833,
+              "tailMedianNS": 5125,
+              "tailMaxNS": 5583
+            },
+            "corpusWait": {
+              "n": 358,
+              "p95NS": 45052875,
+              "activeP95NS": 45052875,
+              "tailMedianNS": 25230417,
+              "tailMaxNS": 48812292
+            },
+            "handoff": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "journalQueue": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "writeSpan": {
+              "n": 358,
+              "p95NS": 3438833,
+              "activeP95NS": 3438833,
+              "tailMedianNS": 1427125,
+              "tailMaxNS": 2037917
+            },
+            "commit": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            },
+            "witness": {
+              "n": 0,
+              "p95NS": 0,
+              "activeP95NS": null,
+              "tailMedianNS": 0,
+              "tailMaxNS": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "gates": {
+    "steady/807317": {
+      "timer": {
+        "absolute": true,
+        "relative": false,
+        "onTime": 6,
+        "joint": false
+      },
+      "gen-final": {
+        "absolute": true,
+        "relative": false,
+        "onTime": 6,
+        "joint": false
+      },
+      "gen-initial": {
+        "absolute": true,
+        "relative": false,
+        "onTime": 6,
+        "joint": false
+      }
+    },
+    "steady/964657": {
+      "timer": {
+        "absolute": false,
+        "relative": false,
+        "onTime": 6,
+        "joint": false
+      },
+      "gen-final": {
+        "absolute": true,
+        "relative": false,
+        "onTime": 6,
+        "joint": false
+      },
+      "gen-initial": {
+        "absolute": true,
+        "relative": false,
+        "onTime": 6,
+        "joint": false
+      }
+    },
+    "burst/807317": {
+      "timer": {
+        "absolute": false,
+        "relative": false,
+        "onTime": 6,
+        "joint": false
+      },
+      "gen-final": {
+        "absolute": true,
+        "relative": true,
+        "onTime": 6,
+        "joint": true
+      },
+      "gen-initial": {
+        "absolute": true,
+        "relative": true,
+        "onTime": 6,
+        "joint": true
+      }
+    },
+    "burst/964657": {
+      "timer": {
+        "absolute": true,
+        "relative": false,
+        "onTime": 6,
+        "joint": false
+      },
+      "gen-final": {
+        "absolute": true,
+        "relative": false,
+        "onTime": 6,
+        "joint": false
+      },
+      "gen-initial": {
+        "absolute": true,
+        "relative": true,
+        "onTime": 6,
+        "joint": true
+      }
+    }
+  }
+}

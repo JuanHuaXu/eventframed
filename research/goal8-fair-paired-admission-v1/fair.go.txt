@@ -1,0 +1,42 @@
+package libravdbstore
+
+import (
+	"context"
+	"errors"
+	"sync"
+
+	"golang.org/x/sync/semaphore"
+)
+
+const allCorpusTokens int64 = 1<<32
+
+// The fair branch is selected before a research Store becomes visible.
+type researchCorpusGate struct {
+	plain sync.RWMutex
+	fair *semaphore.Weighted
+}
+func (g *researchCorpusGate) enableFair(){g.fair=semaphore.NewWeighted(allCorpusTokens)}
+func (g *researchCorpusGate) LockContext(ctx context.Context)error{
+	if g.fair==nil{return errors.New("cancellable admission requires fair corpus gate")}
+	return g.fair.Acquire(ctx,allCorpusTokens)
+}
+func (g *researchCorpusGate) Lock(){
+	if g.fair==nil{g.plain.Lock();return}
+	if err:=g.LockContext(context.Background());err!=nil{panic(err)}
+}
+func (g *researchCorpusGate) TryLock()bool{
+	if g.fair==nil{return g.plain.TryLock()}
+	return g.fair.TryAcquire(allCorpusTokens)
+}
+func (g *researchCorpusGate) Unlock(){
+	if g.fair==nil{g.plain.Unlock();return}
+	g.fair.Release(allCorpusTokens)
+}
+func (g *researchCorpusGate) RLock(){
+	if g.fair==nil{g.plain.RLock();return}
+	if err:=g.fair.Acquire(context.Background(),1);err!=nil{panic(err)}
+}
+func (g *researchCorpusGate) RUnlock(){
+	if g.fair==nil{g.plain.RUnlock();return}
+	g.fair.Release(1)
+}

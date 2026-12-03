@@ -1,0 +1,38 @@
+=== RUN   TestWritesDuringPending
+--- PASS: TestWritesDuringPending (0.06s)
+=== RUN   TestPendingRecovery
+=== RUN   TestPendingRecovery/offlock-next-ready
+=== RUN   TestPendingRecovery/pending-published
+=== RUN   TestPendingRecovery/offlock-verified
+=== RUN   TestPendingRecovery/offlock-published
+=== RUN   TestPendingRecovery/corrupted-pending
+--- PASS: TestPendingRecovery (0.29s)
+    --- PASS: TestPendingRecovery/offlock-next-ready (0.05s)
+    --- PASS: TestPendingRecovery/pending-published (0.06s)
+    --- PASS: TestPendingRecovery/offlock-verified (0.06s)
+    --- PASS: TestPendingRecovery/offlock-published (0.07s)
+    --- PASS: TestPendingRecovery/corrupted-pending (0.04s)
+=== RUN   TestPendingOverlap
+PENDING_OVERLAP {"Mode":"serial","Trial":0,"Restored":296,"FenceNS":22834750,"RotationNS":23414416,"VerifyNS":0,"PutP99NS":23642334,"WorstNS":23642334,"OpenNS":12321542,"ArchiveNS":20716583}
+PENDING_OVERLAP {"Mode":"offlock","Trial":0,"Restored":296,"FenceNS":14679167,"RotationNS":53789000,"VerifyNS":26373125,"PutP99NS":9508583,"WorstNS":9508583,"OpenNS":11398708,"ArchiveNS":18230125}
+PENDING_OVERLAP {"Mode":"offlock","Trial":1,"Restored":296,"FenceNS":16186541,"RotationNS":53354583,"VerifyNS":25853916,"PutP99NS":9038042,"WorstNS":9038042,"OpenNS":11401833,"ArchiveNS":16906208}
+PENDING_OVERLAP {"Mode":"serial","Trial":1,"Restored":296,"FenceNS":24907791,"RotationNS":25510083,"VerifyNS":0,"PutP99NS":24669416,"WorstNS":24669416,"OpenNS":12342333,"ArchiveNS":18686333}
+PENDING_OVERLAP {"Mode":"serial","Trial":2,"Restored":296,"FenceNS":24433542,"RotationNS":24435291,"VerifyNS":0,"PutP99NS":25605666,"WorstNS":25605666,"OpenNS":12698166,"ArchiveNS":20598709}
+PENDING_OVERLAP {"Mode":"offlock","Trial":2,"Restored":296,"FenceNS":18363458,"RotationNS":58838458,"VerifyNS":27628834,"PutP99NS":10761917,"WorstNS":10761917,"OpenNS":11743167,"ArchiveNS":17310375}
+--- PASS: TestPendingOverlap (1.73s)
+=== RUN   TestGenerationContracts
+--- PASS: TestGenerationContracts (0.09s)
+=== RUN   TestGenerationProcessCuts
+=== RUN   TestGenerationProcessCuts/next-ready
+=== RUN   TestGenerationProcessCuts/old-hashed
+=== RUN   TestGenerationProcessCuts/authority-published
+=== RUN   TestGenerationProcessCuts/archive-unsealed
+=== RUN   TestGenerationProcessCuts/archive-sealed
+--- PASS: TestGenerationProcessCuts (0.35s)
+    --- PASS: TestGenerationProcessCuts/next-ready (0.07s)
+    --- PASS: TestGenerationProcessCuts/old-hashed (0.06s)
+    --- PASS: TestGenerationProcessCuts/authority-published (0.07s)
+    --- PASS: TestGenerationProcessCuts/archive-unsealed (0.07s)
+    --- PASS: TestGenerationProcessCuts/archive-sealed (0.08s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/journalgen	2.674s

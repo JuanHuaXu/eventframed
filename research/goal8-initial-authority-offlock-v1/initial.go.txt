@@ -1,0 +1,66 @@
+package journalgen
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"time"
+)
+
+var ErrInitialWritePaused=errors.New("new journal receipt waits for durable successor")
+
+// Test hooks are set only while the fixture is quiescent.
+func (j *Journal) SetResearchHook(fn func(string)){j.cut=fn}
+
+func (j *Journal) WaitInitialWrite(ctx context.Context)error{
+	j.mu.Lock()
+	wait:=j.writePaused
+	j.mu.Unlock()
+	if wait==nil{return ctx.Err()}
+	j.checkpoint("receipt-wait")
+	select{
+	case <-ctx.Done():return ctx.Err()
+	case <-wait:return ctx.Err()
+	}
+}
+
+// The caller owns rotating, including across the disk publication.
+func (j *Journal) initialOutsideReceipt(nextDB **sql.DB,name string,stats *rotationStats)(p pendingPart,err error){
+	j.mu.Lock()
+	held:=time.Now()
+	if j.db==nil||j.cat.Pending!=nil||j.writePaused!=nil{
+		j.mu.Unlock()
+		return p,ErrPending
+	}
+	p=pendingPart{j.cat.Active,j.activeWitness}
+	paused:=make(chan struct{})
+	j.writePaused=paused
+	next:=j.cat
+	next.Active=name
+	next.Pending=&p
+	stats.InitialHold+=time.Since(held)
+	j.mu.Unlock()
+
+	j.checkpoint("initial-before-disk")
+	start:=time.Now()
+	err=publish(j.root,authority,next,true)
+	stats.InitialSync=time.Since(start)
+	if err==nil{j.checkpoint("initial-after-disk")}
+	j.mu.Lock()
+	held=time.Now()
+	defer func(){
+		j.writePaused=nil
+		close(paused)
+		stats.InitialHold+=time.Since(held)
+		stats.Fence+=stats.InitialHold
+		j.mu.Unlock()
+	}()
+	err=errors.Join(err,j.db.Close())
+	j.db=nil
+	if err!=nil{return p,err}
+	j.cat=next
+	j.db=*nextDB
+	j.activeWitness=witness{}
+	*nextDB=nil
+	return p,nil
+}

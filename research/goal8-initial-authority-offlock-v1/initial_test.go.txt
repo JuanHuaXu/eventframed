@@ -1,0 +1,27 @@
+package journalgen
+
+import (
+	"path/filepath"
+	"testing"
+)
+
+func TestInitialAuthorityProcessCuts(t *testing.T){
+	for _,phase:=range []string{"initial-before-disk","initial-after-disk"}{
+		t.Run(phase,func(t *testing.T){
+			root:=filepath.Join(t.TempDir(),"root")
+			j:=start(t,root,true)
+			body:=[]byte("acknowledged predecessor")
+			must(t,j.Put("old",body))
+			must(t,j.Close())
+			pendingKill(t,root,phase)
+			var c catalog
+			must(t,load(filepath.Join(root,authority),&c))
+			if (c.Pending!=nil)!=(phase=="initial-after-disk"){t.Fatal("unexpected durable initial state")}
+			j=start(t,root,false)
+			defer j.Close()
+			if j.cat.Pending!=nil||len(j.ids)!=1{t.Fatal("restart changed the acknowledged receipt set")}
+			_,_,err:=j.Archive("backup-recovered");must(t,err)
+			exact(t,root,"backup-recovered",map[string][]byte{"old":body})
+		})
+	}
+}
