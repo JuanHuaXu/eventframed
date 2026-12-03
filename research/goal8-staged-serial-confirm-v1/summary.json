@@ -1,0 +1,607 @@
+{
+  "ordinary": {
+    "mixed/3934265699": {
+      "group-fixed": {
+        "group": {
+          "cap": 4,
+          "transactions": 720,
+          "sizes": [
+            600,
+            0,
+            120,
+            0
+          ],
+          "multiRows": 360,
+          "holdNS": 9279222673,
+          "txNS": 8843166534,
+          "maxHoldNS": 38143709
+        },
+        "restored": null,
+        "capture": {
+          "success": 960,
+          "missed": 0,
+          "p99NS": 48872041
+        },
+        "recall": {
+          "success": 2400,
+          "missed": 0,
+          "p99NS": 51752750
+        },
+        "audit": {
+          "success": 288,
+          "missed": 0,
+          "p99NS": 8852041
+        }
+      },
+      "group-fixed-backup": {
+        "group": {
+          "cap": 4,
+          "transactions": 720,
+          "sizes": [
+            600,
+            0,
+            120,
+            0
+          ],
+          "multiRows": 360,
+          "holdNS": 9122662875,
+          "txNS": 8928794251,
+          "maxHoldNS": 41058834
+        },
+        "restored": 24,
+        "capture": {
+          "success": 960,
+          "missed": 0,
+          "p99NS": 54552792
+        },
+        "recall": {
+          "success": 2400,
+          "missed": 0,
+          "p99NS": 60235875
+        },
+        "audit": {
+          "success": 288,
+          "missed": 0,
+          "p99NS": 11287000
+        }
+      },
+      "group-fixed-serial-backup": {
+        "group": {
+          "cap": 4,
+          "transactions": 720,
+          "sizes": [
+            600,
+            0,
+            120,
+            0
+          ],
+          "multiRows": 360,
+          "holdNS": 9055791080,
+          "txNS": 8884843010,
+          "maxHoldNS": 39256584
+        },
+        "restored": 24,
+        "capture": {
+          "success": 960,
+          "missed": 0,
+          "p99NS": 49179292
+        },
+        "recall": {
+          "success": 2400,
+          "missed": 0,
+          "p99NS": 50379042
+        },
+        "audit": {
+          "success": 288,
+          "missed": 0,
+          "p99NS": 10042417
+        }
+      }
+    },
+    "mixed/2552473779": {
+      "group-fixed-serial-backup": {
+        "group": {
+          "cap": 4,
+          "transactions": 720,
+          "sizes": [
+            600,
+            0,
+            120,
+            0
+          ],
+          "multiRows": 360,
+          "holdNS": 9518348034,
+          "txNS": 9231297526,
+          "maxHoldNS": 32519125
+        },
+        "restored": 24,
+        "capture": {
+          "success": 960,
+          "missed": 0,
+          "p99NS": 43835250
+        },
+        "recall": {
+          "success": 2400,
+          "missed": 0,
+          "p99NS": 44533000
+        },
+        "audit": {
+          "success": 288,
+          "missed": 0,
+          "p99NS": 16058125
+        }
+      },
+      "group-fixed-backup": {
+        "group": {
+          "cap": 4,
+          "transactions": 720,
+          "sizes": [
+            600,
+            0,
+            120,
+            0
+          ],
+          "multiRows": 360,
+          "holdNS": 9428340417,
+          "txNS": 9019108538,
+          "maxHoldNS": 33714875
+        },
+        "restored": 24,
+        "capture": {
+          "success": 960,
+          "missed": 0,
+          "p99NS": 44572417
+        },
+        "recall": {
+          "success": 2400,
+          "missed": 0,
+          "p99NS": 49893292
+        },
+        "audit": {
+          "success": 288,
+          "missed": 0,
+          "p99NS": 10669833
+        }
+      },
+      "group-fixed": {
+        "group": {
+          "cap": 4,
+          "transactions": 721,
+          "sizes": [
+            601,
+            1,
+            119,
+            0
+          ],
+          "multiRows": 359,
+          "holdNS": 9587715016,
+          "txNS": 9139711385,
+          "maxHoldNS": 33503333
+        },
+        "restored": null,
+        "capture": {
+          "success": 960,
+          "missed": 0,
+          "p99NS": 43385333
+        },
+        "recall": {
+          "success": 2400,
+          "missed": 0,
+          "p99NS": 44285833
+        },
+        "audit": {
+          "success": 288,
+          "missed": 0,
+          "p99NS": 16222250
+        }
+      }
+    }
+  },
+  "race": {
+    "burst/414197": {
+      "group-fixed-serial-backup": {
+        "group": {
+          "cap": 4,
+          "transactions": 118,
+          "sizes": [
+            56,
+            4,
+            56,
+            2
+          ],
+          "multiRows": 184,
+          "holdNS": 4247506212,
+          "txNS": 3075019249,
+          "maxHoldNS": 87951417
+        },
+        "restored": 6,
+        "capture": {
+          "success": 240,
+          "missed": 78,
+          "p99NS": 306421333
+        },
+        "recall": {
+          "success": 363,
+          "missed": 428,
+          "p99NS": 1652363708
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 19741500
+        }
+      },
+      "group-fixed": {
+        "group": {
+          "cap": 4,
+          "transactions": 118,
+          "sizes": [
+            29,
+            58,
+            29,
+            2
+          ],
+          "multiRows": 211,
+          "holdNS": 4733060172,
+          "txNS": 3515525872,
+          "maxHoldNS": 90003875
+        },
+        "restored": null,
+        "capture": {
+          "success": 240,
+          "missed": 90,
+          "p99NS": 693507542
+        },
+        "recall": {
+          "success": 358,
+          "missed": 426,
+          "p99NS": 2251064125
+        },
+        "audit": {
+          "success": 72,
+          "missed": 3,
+          "p99NS": 20531667
+        }
+      },
+      "group-fixed-backup": {
+        "group": {
+          "cap": 4,
+          "transactions": 118,
+          "sizes": [
+            53,
+            10,
+            53,
+            2
+          ],
+          "multiRows": 187,
+          "holdNS": 4033517880,
+          "txNS": 3034126339,
+          "maxHoldNS": 88300542
+        },
+        "restored": 6,
+        "capture": {
+          "success": 240,
+          "missed": 54,
+          "p99NS": 204783125
+        },
+        "recall": {
+          "success": 371,
+          "missed": 423,
+          "p99NS": 1578245959
+        },
+        "audit": {
+          "success": 72,
+          "missed": 0,
+          "p99NS": 18495042
+        }
+      }
+    }
+  },
+  "detail": {
+    "ordinary": {
+      "mixed/3934265699": {
+        "group-fixed": {
+          "published": 10,
+          "sealed": 0,
+          "postCallbackP95": null,
+          "backupP95": null,
+          "reopenNS": 60154667
+        },
+        "group-fixed-backup": {
+          "published": 10,
+          "sealed": 24,
+          "postCallbackP95": 106901208,
+          "backupP95": 172582708,
+          "reopenNS": 60263791
+        },
+        "group-fixed-serial-backup": {
+          "published": 10,
+          "sealed": 24,
+          "postCallbackP95": 67272916,
+          "backupP95": 132290083,
+          "reopenNS": 60400000
+        }
+      },
+      "mixed/2552473779": {
+        "group-fixed-serial-backup": {
+          "published": 10,
+          "sealed": 24,
+          "postCallbackP95": 68848167,
+          "backupP95": 134541792,
+          "reopenNS": 60244708
+        },
+        "group-fixed-backup": {
+          "published": 10,
+          "sealed": 24,
+          "postCallbackP95": 115656666,
+          "backupP95": 181576708,
+          "reopenNS": 60166334
+        },
+        "group-fixed": {
+          "published": 10,
+          "sealed": 0,
+          "postCallbackP95": null,
+          "backupP95": null,
+          "reopenNS": 59842916
+        }
+      }
+    },
+    "race": {
+      "burst/414197": {
+        "group-fixed-serial-backup": {
+          "published": 2,
+          "sealed": 6,
+          "postCallbackP95": 65382084,
+          "backupP95": 130971292,
+          "reopenNS": 72821708
+        },
+        "group-fixed": {
+          "published": 2,
+          "sealed": 0,
+          "postCallbackP95": null,
+          "backupP95": null,
+          "reopenNS": 73440834
+        },
+        "group-fixed-backup": {
+          "published": 2,
+          "sealed": 6,
+          "postCallbackP95": 83796375,
+          "backupP95": 149033334,
+          "reopenNS": 75754291
+        }
+      }
+    }
+  },
+  "restart": {
+    "ordinary": {
+      "2552473779": {
+        "archive-unsealed": {
+          "0": {
+            "ack_ns": 27830916,
+            "archive_restored": false,
+            "captures": 257,
+            "cut": "archive-unsealed",
+            "journals": 16,
+            "open_ns": 20055416,
+            "seed": 2552473779,
+            "width": 0
+          },
+          "1": {
+            "ack_ns": 27895042,
+            "archive_restored": false,
+            "captures": 257,
+            "cut": "archive-unsealed",
+            "journals": 16,
+            "open_ns": 18455667,
+            "seed": 2552473779,
+            "width": 1
+          }
+        },
+        "archive-sealed": {
+          "0": {
+            "ack_ns": 26720708,
+            "archive_restored": true,
+            "captures": 257,
+            "cut": "archive-sealed",
+            "journals": 16,
+            "open_ns": 18615833,
+            "seed": 2552473779,
+            "width": 0
+          },
+          "1": {
+            "ack_ns": 28724709,
+            "archive_restored": true,
+            "captures": 257,
+            "cut": "archive-sealed",
+            "journals": 16,
+            "open_ns": 20395667,
+            "seed": 2552473779,
+            "width": 1
+          }
+        }
+      },
+      "3934265699": {
+        "archive-unsealed": {
+          "0": {
+            "ack_ns": 37533834,
+            "archive_restored": false,
+            "captures": 257,
+            "cut": "archive-unsealed",
+            "journals": 16,
+            "open_ns": 23074000,
+            "seed": 3934265699,
+            "width": 0
+          },
+          "1": {
+            "ack_ns": 28103708,
+            "archive_restored": false,
+            "captures": 257,
+            "cut": "archive-unsealed",
+            "journals": 16,
+            "open_ns": 19010833,
+            "seed": 3934265699,
+            "width": 1
+          }
+        },
+        "archive-sealed": {
+          "0": {
+            "ack_ns": 29675333,
+            "archive_restored": true,
+            "captures": 257,
+            "cut": "archive-sealed",
+            "journals": 16,
+            "open_ns": 20636958,
+            "seed": 3934265699,
+            "width": 0
+          },
+          "1": {
+            "ack_ns": 27709875,
+            "archive_restored": true,
+            "captures": 257,
+            "cut": "archive-sealed",
+            "journals": 16,
+            "open_ns": 19945709,
+            "seed": 3934265699,
+            "width": 1
+          }
+        }
+      }
+    },
+    "race": {
+      "2552473779": {
+        "archive-unsealed": {
+          "0": {
+            "ack_ns": 195622416,
+            "archive_restored": false,
+            "captures": 257,
+            "cut": "archive-unsealed",
+            "journals": 16,
+            "open_ns": 160497791,
+            "seed": 2552473779,
+            "width": 0
+          },
+          "1": {
+            "ack_ns": 197070000,
+            "archive_restored": false,
+            "captures": 257,
+            "cut": "archive-unsealed",
+            "journals": 16,
+            "open_ns": 159930292,
+            "seed": 2552473779,
+            "width": 1
+          }
+        },
+        "archive-sealed": {
+          "0": {
+            "ack_ns": 193319000,
+            "archive_restored": true,
+            "captures": 257,
+            "cut": "archive-sealed",
+            "journals": 16,
+            "open_ns": 160352209,
+            "seed": 2552473779,
+            "width": 0
+          },
+          "1": {
+            "ack_ns": 196315292,
+            "archive_restored": true,
+            "captures": 257,
+            "cut": "archive-sealed",
+            "journals": 16,
+            "open_ns": 160020708,
+            "seed": 2552473779,
+            "width": 1
+          }
+        }
+      },
+      "3934265699": {
+        "archive-unsealed": {
+          "0": {
+            "ack_ns": 193891875,
+            "archive_restored": false,
+            "captures": 257,
+            "cut": "archive-unsealed",
+            "journals": 16,
+            "open_ns": 160700125,
+            "seed": 3934265699,
+            "width": 0
+          },
+          "1": {
+            "ack_ns": 196280375,
+            "archive_restored": false,
+            "captures": 257,
+            "cut": "archive-unsealed",
+            "journals": 16,
+            "open_ns": 159311500,
+            "seed": 3934265699,
+            "width": 1
+          }
+        },
+        "archive-sealed": {
+          "0": {
+            "ack_ns": 194445208,
+            "archive_restored": true,
+            "captures": 257,
+            "cut": "archive-sealed",
+            "journals": 16,
+            "open_ns": 160582667,
+            "seed": 3934265699,
+            "width": 0
+          },
+          "1": {
+            "ack_ns": 207073042,
+            "archive_restored": true,
+            "captures": 257,
+            "cut": "archive-sealed",
+            "journals": 16,
+            "open_ns": 170004917,
+            "seed": 3934265699,
+            "width": 1
+          }
+        }
+      }
+    }
+  },
+  "servingGates": {
+    "mixed/3934265699": {
+      "absolute": true,
+      "exact": true,
+      "vsNoBackup": true,
+      "vsInterleaved": true,
+      "joint": true
+    },
+    "mixed/2552473779": {
+      "absolute": true,
+      "exact": true,
+      "vsNoBackup": true,
+      "vsInterleaved": true,
+      "joint": true
+    }
+  },
+  "restartGates": {
+    "2552473779": {
+      "archive-unsealed": {
+        "absolute": true,
+        "relative": true,
+        "joint": true
+      },
+      "archive-sealed": {
+        "absolute": true,
+        "relative": false,
+        "joint": false
+      }
+    },
+    "3934265699": {
+      "archive-unsealed": {
+        "absolute": true,
+        "relative": true,
+        "joint": true
+      },
+      "archive-sealed": {
+        "absolute": true,
+        "relative": true,
+        "joint": true
+      }
+    }
+  }
+}

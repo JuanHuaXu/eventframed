@@ -1,0 +1,161 @@
+package libravdbstore
+
+import (
+ "bufio"
+ "context"
+ "encoding/json"
+ "errors"
+ "fmt"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "reflect"
+ "strconv"
+ "syscall"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/journalgen"
+ "github.com/JuanHuaXu/eventframed/internal/model"
+)
+
+const serialRestartBackup = "backup-serial-confirm"
+
+func serialRestartEvent(seed int64,i int)model.Event{
+ e:=timedRestartEvent(i)
+ e.ID=fmt.Sprintf("serial-restart-%d-%d",seed,i)
+ return e
+}
+
+func serialRestartJournal(e model.Event,snap model.Snapshot)model.BayesianJournalEntry{
+ return model.BayesianJournalEntry{ID:e.ID,TenantID:e.TenantID,SessionID:e.SessionID,
+  AsOf:e.AvailableAt.Add(time.Hour),QueryDigest:"serial-restart:"+e.ID,Snapshot:snap}
+}
+
+func TestResearchSerialTimedRestartChild(t *testing.T){
+ path:=os.Getenv("EF_SERIAL_RESTART_PATH")
+ if path==""{return}
+ seed,e:=strconv.ParseInt(os.Getenv("EF_SERIAL_RESTART_SEED"),10,64)
+ if e!=nil{t.Fatal(e)}
+ width,e:=strconv.Atoi(os.Getenv("EF_SERIAL_RESTART_WIDTH"))
+ if e!=nil||width<0||width>1{t.Fatal("invalid serial restart arm")}
+ cut:=os.Getenv("EF_SERIAL_RESTART_CUT")
+ if cut!="archive-unsealed"&&cut!="archive-sealed"{t.Fatal("invalid serial restart cut")}
+ ctx,cancel:=context.WithTimeout(context.Background(),45*time.Second)
+ defer cancel()
+ s,e:=Open(recoveryConfig(path,"generation-create"))
+ if e!=nil{t.Fatal(e)}
+ defer s.Close()
+ s.ResearchEnableCaptureQueue(4,nil)
+ s.ResearchEnableLocalParts()
+ s.ResearchEnableDirectSeal()
+ s.ResearchEnableEarlyPartBudget()
+ for i:=0;i<timedRestartRows;i++{
+  src:=serialRestartEvent(seed,i)
+  ack,e:=s.Put(ctx,src,[]float32{1,0,0,0},src.ID)
+  if e!=nil||ack.Duplicate||ack.Snapshot.RuntimeVersion!=uint64(i+1){t.Fatalf("wrong preload receipt: %+v %v",ack,e)}
+  if (i+1)%16!=0{continue}
+  if e=s.PutBayesianJournal(ctx,serialRestartJournal(src,ack.Snapshot));e!=nil{t.Fatal(e)}
+  if _,e=s.ResearchRotateAuthority(true,true);e!=nil{t.Fatal(e)}
+  if (i+1)%64==0{
+   w,err:=s.ResearchPartMaintenance(ctx,(i+1)/16)
+   if err!=nil||w.Status!="published"{t.Fatalf("fixed compaction failed: %+v %v",w,err)}
+  }
+ }
+ s.gen.SetResearchHook(func(point string){
+  if point!=cut{return}
+  fmt.Println("SERIAL_RESTART_CUT",point)
+  time.Sleep(55*time.Second)
+  panic("process not stopped")
+ })
+ if _,_,e=s.ResearchGenerationPairAfterProof(journalgen.WithResearchFrozenSync(ctx,width),serialRestartBackup,nil);e!=nil{t.Fatal(e)}
+ t.Fatal("archive cut not reached")
+}
+
+func checkSerialRestartPrefix(t *testing.T,ctx context.Context,s *Store,seed int64,afterFresh bool){
+ t.Helper()
+ n:=timedRestartRows
+ if afterFresh{n++}
+ corpus,e:=s.ListAllEvents(ctx)
+ if e!=nil||len(corpus)!=n{t.Fatalf("wrong recovered corpus: %d %v",len(corpus),e)}
+ snap:=s.Snapshot(ctx)
+ if snap.RuntimeVersion!=uint64(n)||snap.EvidenceEpoch!=uint64(n){t.Fatalf("wrong recovered snapshot: %+v",snap)}
+ for i:=0;i<n;i++{
+  src:=serialRestartEvent(seed,i)
+  retry,e:=s.Put(ctx,src,[]float32{1,0,0,0},src.ID)
+  if e!=nil||!retry.Duplicate{t.Fatalf("could not replay %s: %+v %v",src.ID,retry,e)}
+  if (i+1)%16!=0{continue}
+  wantSnap:=snap
+  wantSnap.RuntimeVersion,wantSnap.EvidenceEpoch=uint64(i+1),uint64(i+1)
+  want:=serialRestartJournal(src,wantSnap)
+  got,e:=s.GetBayesianJournal(ctx,want.TenantID,want.ID)
+  if e!=nil||!reflect.DeepEqual(got,want){t.Fatalf("wrong recovered journal %s: %+v %v",src.ID,got,e)}
+ }
+}
+
+func serialTimedRestart(t *testing.T,seed int64,width int,cut string){
+ t.Helper()
+ ctx,cancel:=context.WithTimeout(context.Background(),75*time.Second)
+ defer cancel()
+ root:=t.TempDir()
+ path:=filepath.Join(root,"corpus.libra")
+ cmd:=exec.CommandContext(ctx,os.Args[0],"-test.run=^TestResearchSerialTimedRestartChild$","-test.v")
+ cmd.Env=append(os.Environ(),"EF_SERIAL_RESTART_PATH="+path,
+  "EF_SERIAL_RESTART_WIDTH="+strconv.Itoa(width),"EF_SERIAL_RESTART_CUT="+cut,
+  "EF_SERIAL_RESTART_SEED="+strconv.FormatInt(seed,10))
+ pipe,e:=cmd.StdoutPipe()
+ if e!=nil{t.Fatal(e)}
+ cmd.Stderr=cmd.Stdout
+ if e=cmd.Start();e!=nil{t.Fatal(e)}
+ scanner:=bufio.NewScanner(pipe)
+ var log []string
+ found:=false
+ for scanner.Scan(){
+  line:=scanner.Text()
+  if line=="SERIAL_RESTART_CUT "+cut{found=true;break}
+  log=append(log,line)
+ }
+ killed,waited:=cmd.Process.Kill(),cmd.Wait()
+ started:=time.Now()
+ if !found||killed!=nil||waited==nil||cmd.ProcessState==nil{t.Fatalf("missed cut: %v %v %v",log,killed,waited)}
+ if state,ok:=cmd.ProcessState.Sys().(syscall.WaitStatus);!ok||!state.Signaled()||state.Signal()!=syscall.SIGKILL{
+  t.Fatal("owner was not reaped after SIGKILL")
+ }
+ s,e:=Open(recoveryConfig(path,"generation-open"))
+ opened:=time.Since(started)
+ if e!=nil{t.Fatal(e)}
+ defer s.Close()
+ s.ResearchEnableCaptureQueue(4,nil)
+ fresh:=serialRestartEvent(seed,timedRestartRows)
+ ack,e:=s.Put(ctx,fresh,[]float32{1,0,0,0},fresh.ID)
+ ackTime:=time.Since(started)
+ if e!=nil||ack.Duplicate||ack.Snapshot.RuntimeVersion!=timedRestartRows+1||ack.Snapshot.EvidenceEpoch!=timedRestartRows+1{
+  t.Fatalf("fresh Capture not durable: %+v %v",ack,e)
+ }
+ checkSerialRestartPrefix(t,ctx,s,seed,true)
+ dest:=filepath.Join(root,"restored")
+ archive,e:=s.ResearchRestoreDirect(ctx,serialRestartBackup,dest,recoveryConfig("",""))
+ if cut=="archive-unsealed"{
+  if e==nil{archive.Close();t.Fatal("unsealed archive restored")}
+  if _,e=os.Lstat(dest);!errors.Is(e,os.ErrNotExist){t.Fatalf("unsealed archive made destination visible: %v",e)}
+ }else{
+  if e!=nil{t.Fatal(e)}
+  defer archive.Close()
+  checkSerialRestartPrefix(t,ctx,archive,seed,false)
+ }
+ v,e:=json.Marshal(map[string]any{"seed":seed,"width":width,"cut":cut,"open_ns":opened.Nanoseconds(),
+  "ack_ns":ackTime.Nanoseconds(),"captures":timedRestartRows+1,"journals":16,"archive_restored":cut=="archive-sealed"})
+ if e!=nil{t.Fatal(e)}
+ fmt.Printf("SERIAL_TIMED_RESTART %s\n",v)
+}
+
+func TestResearchSerialTimedRestart(t *testing.T){
+ for i,seed:=range []int64{3934265699,2552473779}{
+  for j,cut:=range []string{"archive-unsealed","archive-sealed"}{
+   for f:=0;f<2;f++{
+    width:=(i+j+f)%2
+    t.Run(fmt.Sprintf("%d/%s/%d",seed,cut,width),func(t *testing.T){serialTimedRestart(t,seed,width,cut)})
+   }
+  }
+ }
+}
