@@ -1,0 +1,46 @@
+package libravdbstore
+
+import (
+ "context"
+ "testing"
+ "time"
+)
+
+func testResearchCaptureDwell(t *testing.T){
+ job:=func(ctx context.Context,queued time.Time)captureGroupJob{return captureGroupJob{ctx:ctx,queued:queued}}
+ t.Run("cap",func(t *testing.T){
+  q:=captureGroupQueue{limit:4,jobs:make(chan captureGroupJob,4)}
+  for range 4{q.jobs<-job(context.Background(),time.Now())}
+  b:=[captureGroupLimit]captureGroupJob{job(context.Background(),time.Now())}
+  if n:=q.fillCaptureWindow(&b,1,time.Second);n!=4||len(q.jobs)!=1{t.Fatalf("n=%d remaining=%d",n,len(q.jobs))}
+ })
+ t.Run("already-waited",func(t *testing.T){
+  q:=captureGroupQueue{limit:4,jobs:make(chan captureGroupJob,1)}
+  q.jobs<-job(context.Background(),time.Now())
+  b:=[captureGroupLimit]captureGroupJob{job(context.Background(),time.Now().Add(-time.Second))}
+  if n:=q.fillCaptureWindow(&b,1,captureDwell);n!=1||len(q.jobs)!=1{t.Fatal("restarted expired window")}
+ })
+ t.Run("cancel",func(t *testing.T){
+  ctx,cancel:=context.WithCancel(context.Background())
+  cancel()
+  q:=captureGroupQueue{limit:4,jobs:make(chan captureGroupJob,1)}
+  q.jobs<-job(context.Background(),time.Now())
+  b:=[captureGroupLimit]captureGroupJob{job(ctx,time.Now())}
+  if n:=q.fillCaptureWindow(&b,1,time.Second);n!=1||len(q.jobs)!=1{t.Fatal("cancelled request collected more work")}
+ })
+ t.Run("solitary",func(t *testing.T){
+  q:=captureGroupQueue{limit:4,jobs:make(chan captureGroupJob)}
+  begin:=time.Now()
+  b:=[captureGroupLimit]captureGroupJob{job(context.Background(),begin)}
+  if n:=q.fillCaptureWindow(&b,1,captureDwell);n!=1||time.Since(begin)<captureDwell{t.Fatal("solitary timer did not expire")}
+ })
+ t.Run("shorten",func(t *testing.T){
+  ctx,cancel:=context.WithDeadline(context.Background(),time.Now().Add(-time.Millisecond))
+  defer cancel()
+  q:=captureGroupQueue{limit:4,jobs:make(chan captureGroupJob,2)}
+  q.jobs<-job(ctx,time.Now())
+  q.jobs<-job(context.Background(),time.Now())
+  b:=[captureGroupLimit]captureGroupJob{job(context.Background(),time.Now())}
+  if n:=q.fillCaptureWindow(&b,1,time.Second);n!=2||len(q.jobs)!=1{t.Fatal("admitted deadline did not stop collection")}
+ })
+}

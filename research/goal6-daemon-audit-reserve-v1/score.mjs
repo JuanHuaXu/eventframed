@@ -96,7 +96,7 @@ for(const [i,r] of rows.entries()){
   assert.equal(done.length,total('Completed'));
   assert.equal(done.filter(x=>x<=1e9).length,total('Timely'),'deadline accounting');
   (waves[seed]??={})[names[k]]={service,freshNS:r.FreshNS,...(schedule?{blockMisses}:{}),
-    ...(schedule?.measure?{owner:schedule.measure(r,k)}:{}),
+    ...(schedule?.measure?{[schedule.measureKey??'owner']:schedule.measure(r,k)}:{}),
     worker:{capacity:q.capacity,ticks:q.LabTicks,
     busyTicks:q.LabBusyTicks,wakeStarts:q.LabWakeStarts,dispatches:dispatch.length,pending:q.queue_depth,
     cohorts:{ordinary:c[0],earlier:c[1]},timely:total('Timely'),stale:total('Stale'),failed:total('Failed')}};

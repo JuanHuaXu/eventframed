@@ -1,0 +1,63 @@
+package libravdbstore
+
+import (
+ "os"
+ "strings"
+ "sync/atomic"
+ "time"
+)
+
+const captureDwell=7*time.Millisecond
+var captureDwellEnabled=os.Getenv("EF_LAB_CAPTURE_DWELL")=="1"
+
+// Bound deliberate waiting by the oldest enqueue plus the window and by
+// each admitted request's deadline. No Store lock is held in this helper.
+func (q *captureGroupQueue) fillCaptureWindow(batch *[captureGroupLimit]captureGroupJob,n int,window time.Duration)int{
+ first:=batch[0]
+ if first.queued.IsZero()||first.ctx.Err()!=nil||n>=q.limit{return n}
+ deadline:=first.queued.Add(window)
+ for _,job:=range batch[:n]{
+  if limit,ok:=job.ctx.Deadline();ok&&limit.Before(deadline){deadline=limit}
+ }
+ until:=time.Until(deadline)
+ if until<=0{return n}
+ timer:=time.NewTimer(until)
+ defer timer.Stop()
+ for n<q.limit{
+  if time.Until(deadline)<=0||first.ctx.Err()!=nil{return n}
+  select{
+  case <-timer.C:return n
+  case <-first.ctx.Done():return n
+  case job,ok:=<-q.jobs:
+   if !ok{return n}
+   batch[n]=job
+   n++
+   if limit,ok:=job.ctx.Deadline();ok&&limit.Before(deadline){
+    deadline=limit
+    timer.Reset(time.Until(deadline))
+   }
+  }
+ }
+ return n
+}
+
+type captureDwellStats struct{
+ Groups [captureGroupLimit+1]atomic.Uint64
+ Windows,WindowNS atomic.Uint64
+}
+type captureDwellReport struct{
+ Groups [captureGroupLimit+1]uint64
+ Windows,WindowNS uint64
+}
+func (c *captureDwellStats) snapshot() captureDwellReport{
+ result:=captureDwellReport{Windows:c.Windows.Load(),WindowNS:c.WindowNS.Load()}
+ for i:=range c.Groups{result.Groups[i]=c.Groups[i].Load()}
+ return result
+}
+
+// Fixture IDs only scope telemetry to offered work; they do not affect admission.
+func (s *Store) noteCaptureWindow(batch []captureGroupJob,inserted []int){
+ n:=0
+ for _,i:=range inserted{if strings.HasPrefix(batch[i].id,"capture-"){n++}}
+ if n>0{s.labCaptureDwell.Groups[n].Add(1)}
+}
