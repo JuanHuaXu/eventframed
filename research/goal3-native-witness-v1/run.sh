@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+here="$(cd "$(dirname "$0")" && pwd -P)"
+out="$(cd "${1:?fresh output directory}" && pwd -P)"
+repo="${2:-$(git -C "$here" rev-parse --show-toplevel)}"
+work="$(mktemp -d /tmp/ef-native-witness-run.XXXXXX)"
+trap 'rm -r "$work"' EXIT
+git -C "$repo" archive -o "$work/src.tar" 86bc7d2591f1d990e678975ebbc736f769925188
+mkdir "$work/repo"
+tar -xf "$work/src.tar" -C "$work/repo"
+cd "$work/repo"
+mkdir -p internal/nativewitness
+cp "$here/witness.go" "$here/witness_test.go" internal/nativewitness/
+export GOCACHE="$work/cache" GOTMPDIR="$work" GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local GOTELEMETRY=off GOWORK=off GOMAXPROCS=4
+set -C
+go test -mod=readonly -count=1 -v -timeout=3m ./internal/nativewitness > "$out/ordinary.txt"
+go test -mod=readonly -race -count=1 -v -timeout=3m -run 'TestScopeAndFailClosed|TestNativeWitnessReplay/^96$/^98317$' ./internal/nativewitness > "$out/race.txt"

@@ -1,0 +1,15 @@
+package singlefile
+
+import "github.com/xDarkicex/libravdb/internal/storage"
+
+func (e *Engine) ResearchListVisible(collection string, lsn uint64, visit func(*storage.TemporalRecord) bool, mark func(bool)) error {
+	return e.listVisibleAtLSN(collection, lsn, func(r *temporalRecord) bool {
+		return visit(&storage.TemporalRecord{ID: r.ID, Vector: r.Vector, Metadata: r.Metadata, Ordinal: r.Ordinal, Version: r.Version})
+	}, mark)
+}
+
+func (e *Engine) ResearchHoldLock(fn func()) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	fn()
+}

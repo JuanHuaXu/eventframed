@@ -1,0 +1,62 @@
+package libravdbstore
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestOptimisticPairMotion(t *testing.T) {
+	for _, kind := range []string{"corpus", "journal", "idle"} {
+		t.Run(kind, func(t *testing.T) {
+			ctx := context.Background()
+			root := t.TempDir()
+			s := openTest(t, filepath.Join(root, "live.libra"), "safe-create")
+			defer s.Close()
+			seed := pairPut(t, s, "first")
+			hit := false
+			researchCut = func(tag string) {
+				if tag != "backup-copied" || kind == "idle" {
+					return
+				}
+				hit = true
+				if kind == "corpus" {
+					pairPut(t, s, "late")
+					return
+				}
+				j := seed
+				j.ID = "journal-only"
+				j.QueryDigest = "new source receipt"
+				if e := s.PutBayesianJournal(ctx, j); e != nil {
+					t.Fatal(e)
+				}
+			}
+			defer func() { researchCut = nil }()
+			bundle := filepath.Join(root, "pair")
+			e := s.ResearchBackupPairOptimistic(ctx, bundle)
+			if kind != "idle" {
+				if !hit || !errors.Is(e, ErrResearchPairChanged) {
+					t.Fatalf("motion not rejected: %v", e)
+				}
+				if _, e = os.Lstat(filepath.Join(bundle, pairManifest)); !errors.Is(e, os.ErrNotExist) {
+					t.Fatal("stale pair sealed")
+				}
+				fmt.Printf("OPTIMISTIC_CONTROL %s stale\n", kind)
+				return
+			}
+			if e != nil {
+				t.Fatal(e)
+			}
+			restore, e := ResearchRestorePair(bundle, filepath.Join(root, "restored"), recoveryConfig("", ""))
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer restore.Close()
+			matchPair(t, restore, seed)
+			fmt.Println("OPTIMISTIC_CONTROL idle restored")
+		})
+	}
+}

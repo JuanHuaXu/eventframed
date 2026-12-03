@@ -1,0 +1,31 @@
+package libravdb
+
+import (
+	"errors"
+	"github.com/xDarkicex/libravdb/internal/storage"
+)
+
+func (c *Collection) ResearchListVisible(lsn uint64, visit func(string, map[string]any) bool, mark func(bool)) error {
+	if c.db == nil {
+		return errors.New("lab: missing database")
+	}
+	r, ok := c.db.storage.(interface {
+		ResearchListVisible(string, uint64, func(*storage.TemporalRecord) bool, func(bool)) error
+	})
+	if !ok {
+		return errors.New("lab: missing historical probe")
+	}
+	return r.ResearchListVisible(c.name, lsn, func(x *storage.TemporalRecord) bool { return visit(x.ID, x.Metadata) }, mark)
+}
+
+func (c *Collection) ResearchHoldLock(fn func()) error {
+	if c.db == nil {
+		return errors.New("lab: missing database")
+	}
+	r, ok := c.db.storage.(interface{ ResearchHoldLock(func()) })
+	if !ok {
+		return errors.New("lab: missing storage barrier")
+	}
+	r.ResearchHoldLock(fn)
+	return nil
+}

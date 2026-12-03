@@ -1,0 +1,196 @@
+package handleraudit
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/model"
+	"github.com/JuanHuaXu/eventframed/internal/store"
+	"github.com/JuanHuaXu/eventframed/internal/store/libravdbstore"
+)
+
+func TestFrozenJournalParity(t *testing.T) {
+	ctx := context.Background()
+	var encoded [][]byte
+	var receipt []model.BayesianJournalEntry
+	for _, mode := range []string{"native", "delete", "wal"} {
+		f := setupJournal(t, ctx, 6441, mode)
+		var packets [][]byte
+		for i := 0; i < 32; i++ {
+			input := model.RecallRequest{ProtocolVersion: model.ProtocolVersion, TenantID: tenants[i%2], SessionID: fmt.Sprintf("frozen-%d", i),
+				Query: fmt.Sprintf("review synthetic project %d", i%13), AsOf: f.base.Add(time.Hour), RecallK: 12, PackK: 4, TokenBudget: 240}
+			body, e := json.Marshal(input)
+			if e != nil {
+				t.Fatal(e)
+			}
+			out := httptest.NewRecorder()
+			f.h.ServeHTTP(out, httptest.NewRequestWithContext(ctx, "POST", "/v1/context:recall", bytes.NewReader(body)))
+			if out.Code != 200 {
+				t.Fatalf("%s frozen recall %d: %s", mode, out.Code, out.Body.String())
+			}
+			var p model.ContextPacket
+			if e = json.Unmarshal(out.Body.Bytes(), &p); e != nil {
+				t.Fatal(e)
+			}
+			raw, e := json.Marshal(p)
+			if e != nil {
+				t.Fatal(e)
+			}
+			packets = append(packets, raw)
+			j, e := f.db.GetBayesianJournal(ctx, input.TenantID, p.BayesianShadow.JournalID)
+			if e != nil || j.ID != p.BayesianShadow.JournalID || !j.Report.JournalDurable {
+				t.Fatalf("missing frozen receipt %v", e)
+			}
+			if mode == "native" {
+				receipt = append(receipt, j)
+			} else if !reflect.DeepEqual(receipt[i], j) {
+				t.Fatalf("stored receipt mismatch mode=%s row=%d", mode, i)
+			}
+		}
+		if mode == "native" {
+			encoded = packets
+		} else if !reflect.DeepEqual(encoded, packets) {
+			t.Fatalf("frozen packet mismatch %s", mode)
+		}
+		if e := f.close(); e != nil {
+			t.Fatal(e)
+		}
+	}
+	fmt.Printf("FROZEN_SIDECAR %d %x\n", len(encoded), sha256.Sum256(bytes.Join(encoded, []byte{0})))
+}
+
+func draft(s *libravdbstore.Store) model.BayesianJournalEntry {
+	return model.BayesianJournalEntry{ID: "after-ack", TenantID: "lab-a", SessionID: "process-test",
+		AsOf: time.Date(2025, 11, 2, 13, 0, 0, 0, time.UTC), Snapshot: s.Snapshot(context.Background()), QueryDigest: "synthetic-digest"}
+}
+func modeConfig(path, mode string) libravdbstore.Config {
+	return libravdbstore.Config{Path: path, Dimension: 4, Quantization: "none", EmbeddingModel: "test:d4", LabJournalMode: mode}
+}
+func TestSidecarChild(t *testing.T) {
+	path := os.Getenv("EF_SIDECAR_CUT")
+	if path == "" {
+		return
+	}
+	ctx := context.Background()
+	s, e := libravdbstore.Open(modeConfig(path, os.Getenv("EF_SIDECAR_MODE")))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	if e = s.PutBayesianJournal(ctx, draft(s)); e != nil {
+		t.Fatal(e)
+	}
+	fmt.Println("SIDECAR_COMMITTED")
+	select {
+	case <-time.After(30 * time.Second):
+		t.Fatal("parent did not cut process")
+	}
+}
+func TestSidecarAfterAckDeath(t *testing.T) {
+	for _, kind := range []string{"delete", "wal"} {
+		t.Run(kind, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+			defer cancel()
+			create, open, other := "create", "open", "open-wal"
+			if kind == "wal" {
+				create, open, other = "create-wal", "open-wal", "open"
+			}
+			path := filepath.Join(t.TempDir(), "child.libra")
+			cfg := modeConfig(path, open)
+			cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestSidecarChild$")
+			cmd.Env = append(os.Environ(), "EF_SIDECAR_CUT="+path, "EF_SIDECAR_MODE="+create)
+			log, e := cmd.StdoutPipe()
+			if e != nil {
+				t.Fatal(e)
+			}
+			cmd.Stderr = cmd.Stdout
+			if e = cmd.Start(); e != nil {
+				t.Fatal(e)
+			}
+			waited := false
+			defer func() {
+				if !waited {
+					_ = cmd.Process.Kill()
+					_ = cmd.Wait()
+				}
+			}()
+			saw := false
+			lines := bufio.NewScanner(log)
+			var diagnostic []string
+			for lines.Scan() {
+				line := lines.Text()
+				if line == "SIDECAR_COMMITTED" {
+					saw = true
+					break
+				}
+				diagnostic = append(diagnostic, line)
+			}
+			if !saw {
+				t.Fatalf("child did not acknowledge: %v %v", diagnostic, lines.Err())
+			}
+			if e = cmd.Process.Kill(); e != nil {
+				t.Fatal(e)
+			}
+			if e = cmd.Wait(); e == nil {
+				t.Fatal("child not cut")
+			}
+			waited = true
+			wrong := cfg
+			wrong.LabJournalMode = other
+			if s, e := libravdbstore.Open(wrong); e == nil {
+				_ = s.Close()
+				t.Fatal("wrong mode accepted")
+			} else if !strings.Contains(e.Error(), "durability mode") {
+				t.Fatal(e)
+			}
+			s, e := libravdbstore.Open(cfg)
+			if e != nil {
+				t.Fatal(e)
+			}
+			want := draft(s)
+			got, e := s.GetBayesianJournal(ctx, want.TenantID, want.ID)
+			if e != nil || !reflect.DeepEqual(want, got) {
+				_ = s.Close()
+				t.Fatalf("after-ACK record mismatch %+v %v", got, e)
+			}
+			if e = s.PutBayesianJournal(ctx, want); e != nil {
+				_ = s.Close()
+				t.Fatalf("equal retry: %v", e)
+			}
+			altered := want
+			altered.QueryDigest = "different"
+			if e = s.PutBayesianJournal(ctx, altered); !errors.Is(e, store.ErrJournalConflict) {
+				_ = s.Close()
+				t.Fatalf("conflict: %v", e)
+			}
+			future := want
+			future.ID = "future"
+			future.Snapshot.RuntimeVersion++
+			if e = s.PutBayesianJournal(ctx, future); !errors.Is(e, store.ErrStaleSnapshot) {
+				_ = s.Close()
+				t.Fatalf("future: %v", e)
+			}
+			if _, e = s.GetBayesianJournal(ctx, want.TenantID, future.ID); !errors.Is(e, store.ErrJournalNotFound) {
+				_ = s.Close()
+				t.Fatalf("future persisted: %v", e)
+			}
+			if e = s.Close(); e != nil {
+				t.Fatal(e)
+			}
+			fmt.Printf("CUT_AFTER_ACK %s\n", kind)
+		})
+	}
+}

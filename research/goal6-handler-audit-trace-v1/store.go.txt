@@ -1,0 +1,91 @@
+package libravdbstore
+
+import (
+	"context"
+	"errors"
+	"sort"
+	"time"
+
+	libra "github.com/xDarkicex/libravdb/libravdb"
+)
+
+type ResearchAuditView struct {
+	db   *libra.Database
+	cols [2]*libra.Collection
+}
+type ResearchNativeSpan struct {
+	Intent   int64 `json:"intent"`
+	Acquired int64 `json:"acquired"`
+	Finished int64 `json:"finished"`
+}
+
+func (s *Store) ResearchAuditView(ctx context.Context, tenants [2]string) (ResearchAuditView, error) {
+	x := ResearchAuditView{db: s.db}
+	for i, id := range tenants {
+		c, e := s.collection(ctx, id)
+		if e != nil {
+			return ResearchAuditView{}, e
+		}
+		x.cols[i] = c
+	}
+	return x, nil
+}
+func (v ResearchAuditView) Latest(ctx context.Context) (uint64, error) {
+	return v.db.LatestCommitLSN(ctx)
+}
+func (v ResearchAuditView) Pin(ctx context.Context, lsn uint64) (*libra.TemporalSnapshot, error) {
+	return v.db.SnapshotAtLSN(ctx, lsn)
+}
+func (v ResearchAuditView) TimedPin(ctx context.Context, lsn uint64, clock func() int64) (*libra.TemporalSnapshot, ResearchNativeSpan, error) {
+	var t ResearchNativeSpan
+	p, e := v.db.ResearchSnapshotAtLSN(ctx, lsn, func(acquired bool) {
+		if acquired {
+			t.Acquired = clock()
+		} else {
+			t.Intent = clock()
+		}
+	})
+	t.Finished = clock()
+	return p, t, e
+}
+func (v ResearchAuditView) Hold(fn func()) error { return v.cols[0].ResearchHoldLock(fn) }
+func (v ResearchAuditView) Scan(ctx context.Context, i int, lsn uint64, clock func() int64) ([]string, ResearchNativeSpan, error) {
+	var t ResearchNativeSpan
+	if e := ctx.Err(); e != nil {
+		return nil, t, e
+	}
+	var rows []string
+	bad := false
+	err := v.cols[i].ResearchListVisible(lsn, func(id string, m map[string]any) bool {
+		if ctx.Err() != nil || id == "" || len(rows) == 192 {
+			bad = true
+			return false
+		}
+		raw, ok := m["available_at"].(string)
+		_, e := time.Parse(time.RFC3339Nano, raw)
+		if !ok || e != nil {
+			bad = true
+			return false
+		}
+		rows = append(rows, id)
+		return true
+	}, func(acquired bool) {
+		if acquired {
+			t.Acquired = clock()
+		} else {
+			t.Intent = clock()
+		}
+	})
+	t.Finished = clock()
+	if err != nil {
+		return nil, t, err
+	}
+	if bad || ctx.Err() != nil {
+		return nil, t, errors.New("lab: incomplete audit scan")
+	}
+	if t.Acquired < t.Intent || t.Finished < t.Acquired || t.Intent == 0 {
+		return nil, t, errors.New("lab: invalid engine trace")
+	}
+	sort.Strings(rows)
+	return rows, t, nil
+}

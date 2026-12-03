@@ -1,0 +1,87 @@
+package handleraudit
+
+import (
+	"context"
+	"reflect"
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/testutil"
+)
+
+func TestReadyFIFO(t *testing.T) {
+	const n = 9
+	input := make(chan int, n)
+	keys := []uint64{3, 3, 3, 3, 3, 7, 3, 3, 7}
+	for i := range n {
+		input <- i
+	}
+	close(input)
+	var got [][]int
+	readyBatches(input, 4, func(i int) uint64 { return keys[i] }, func(x []int) { got = append(got, slices.Clone(x)) })
+	if want := [][]int{{0, 1, 2, 3}, {4}, {5}, {6, 7}, {8}}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("FIFO group=%v, want %v", got, want)
+	}
+}
+
+func TestReadyRetainsActualView(t *testing.T) {
+	ctx := context.Background()
+	f := setup(t, ctx, 79)
+	lsn, e := f.view.Latest(ctx)
+	if e != nil {
+		t.Fatal(e)
+	}
+	base := time.Now()
+	clock := func() int64 { return time.Since(base).Nanoseconds() }
+	pin, _, e := f.view.TimedPin(ctx, lsn, clock)
+	if e != nil || pin == nil || pin.LSN != lsn {
+		t.Fatalf("pin mismatch: %v", e)
+	}
+	defer pin.Close()
+	check := func() {
+		t.Helper()
+		rows, _, e := f.view.Scan(ctx, 0, lsn, clock)
+		if e != nil || !reflect.DeepEqual(rows, f.initial[0]) {
+			t.Fatalf("retained view changed: %v %v", rows, e)
+		}
+		if n, e := f.view.Leases(ctx); e != nil || n != 1 {
+			t.Fatalf("lease disappeared: %d %v", n, e)
+		}
+	}
+	check()
+	event := testutil.Event("later", "synthetic new result", f.base.Add(time.Minute))
+	event.TenantID = tenants[0]
+	if _, e = f.db.Put(ctx, event, []float32{1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, "later"); e != nil {
+		t.Fatal(e)
+	}
+	newer, e := f.view.Latest(ctx)
+	if e != nil || newer <= lsn {
+		t.Fatalf("new commit unavailable: %d %v", newer, e)
+	}
+	check()
+	pin.Close()
+	if n, e := f.view.Leases(ctx); e != nil || n != 0 {
+		t.Fatalf("lease not released: %d %v", n, e)
+	}
+}
+
+func TestReadyDoesNotWait(t *testing.T) {
+	input := make(chan int, 1)
+	out := make(chan []int, 1)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		readyBatches(input, 4, func(int) uint64 { return 1 }, func(x []int) { out <- slices.Clone(x) })
+	}()
+	input <- 0
+	defer func() { close(input); <-done }()
+	select {
+	case got := <-out:
+		if !reflect.DeepEqual(got, []int{0}) {
+			t.Fatalf("unexpected group %v", got)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("worker waited to fill idle group")
+	}
+}

@@ -1,0 +1,37 @@
+package libravdbstore
+
+import "context"
+
+type ResearchFGSpan struct {
+	Enter       int64 `json:"enter"`
+	Encoded     int64 `json:"encoded,omitempty"`
+	Stripe      int64 `json:"stripe,omitempty"`
+	Writer      int64 `json:"writer,omitempty"`
+	Event       int64 `json:"event,omitempty"`
+	InsertStart int64 `json:"insert_start,omitempty"`
+	InsertEnd   int64 `json:"insert_end,omitempty"`
+	Return      int64 `json:"return"`
+}
+type ResearchFGTrace struct {
+	Now      func() int64      `json:"-"`
+	Capture  []*ResearchFGSpan `json:"capture,omitempty"`
+	Journals []*ResearchFGSpan `json:"journals,omitempty"`
+}
+type fgTraceKey struct{}
+
+func WithResearchFGTrace(ctx context.Context, t *ResearchFGTrace) context.Context {
+	return context.WithValue(ctx, fgTraceKey{}, t)
+}
+func researchForeground(ctx context.Context, journal bool) (*ResearchFGTrace, *ResearchFGSpan) {
+	t, _ := ctx.Value(fgTraceKey{}).(*ResearchFGTrace)
+	if t == nil {
+		return nil, nil
+	}
+	z := &ResearchFGSpan{Enter: t.Now()}
+	if journal {
+		t.Journals = append(t.Journals, z)
+	} else {
+		t.Capture = append(t.Capture, z)
+	}
+	return t, z
+}

@@ -1,0 +1,40 @@
+package handleraudit
+
+// A group holds the first different-LSN request as the next FIFO head.
+// Only the worker owns the lookahead and retention lease.
+func readyBatches(in <-chan int, limit int, key func(int) uint64, use func([]int)) {
+	var batch [4]int
+	var next int
+	have := false
+	for {
+		if !have {
+			var ok bool
+			next, ok = <-in
+			if !ok {
+				return
+			}
+		}
+		batch[0] = next
+		have = false
+		n := 1
+	drain:
+		for n < limit {
+			select {
+			case i, ok := <-in:
+				if !ok {
+					break drain
+				}
+				if key(i) != key(batch[0]) {
+					next = i
+					have = true
+					break drain
+				}
+				batch[n] = i
+				n++
+			default:
+				break drain
+			}
+		}
+		use(batch[:n])
+	}
+}

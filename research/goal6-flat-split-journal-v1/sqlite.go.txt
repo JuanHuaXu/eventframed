@@ -1,0 +1,94 @@
+package libravdbstore
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/url"
+	"os"
+	"path/filepath"
+
+	"github.com/JuanHuaXu/eventframed/internal/model"
+	"github.com/JuanHuaXu/eventframed/internal/store"
+	libra "github.com/xDarkicex/libravdb/libravdb"
+	_ "modernc.org/sqlite"
+)
+
+// ResearchOpenSplitJournal is called only on an isolated store before worker startup.
+func (s *Store) ResearchOpenSplitJournal(ctx context.Context, corpus string, create bool) error {
+	if s.splitJournal != nil || corpus != s.config.Path || !filepath.IsAbs(corpus) {
+		return errors.New("bad research journal path or state")
+	}
+	owner, err := s.labJournalOwner(ctx, create)
+	if err != nil { return err }
+	if owner == "" { return errors.New("corpus has no split journal owner") }
+	path := corpus + ".journal.sqlite"
+	if create {
+		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+		if err != nil { return err }
+		if err := f.Close(); err != nil { return err }
+	}
+	info, err := os.Lstat(path)
+	if err != nil { return err }
+	if !info.Mode().IsRegular() || info.Mode().Perm() != 0600 { return errors.New("unsafe research journal file") }
+	dsn := url.URL{Scheme: "file", Path: path, RawQuery: url.Values{
+		"mode": {"rw"}, "_pragma": {"journal_mode(DELETE)", "synchronous(FULL)"},
+	}.Encode()}
+	db, err := sql.Open("sqlite", dsn.String())
+	if err != nil { return err }
+	defer func() { if s.splitJournal == nil { _ = db.Close() } }()
+	db.SetMaxOpenConns(1)
+	if create {
+		tx, err := db.BeginTx(ctx,nil)
+		if err != nil { return err }; defer tx.Rollback()
+		if _, err = tx.ExecContext(ctx, "CREATE TABLE journal (id TEXT PRIMARY KEY, payload BLOB NOT NULL) WITHOUT ROWID"); err != nil { return err }
+		if _, err = tx.ExecContext(ctx, "CREATE TABLE owner (id INTEGER PRIMARY KEY CHECK (id=1), token TEXT NOT NULL)"); err != nil { return err }
+		if _, err = tx.ExecContext(ctx, "INSERT INTO owner(id,token) VALUES (1,?)",owner); err != nil { return err }
+		if err = tx.Commit(); err != nil { return err }
+	}
+	var mode string
+	var sync int
+	if err := db.QueryRowContext(ctx, "PRAGMA journal_mode").Scan(&mode); err != nil { return err }
+	if err := db.QueryRowContext(ctx, "PRAGMA synchronous").Scan(&sync); err != nil { return err }
+	if mode != "delete" || sync != 2 { return fmt.Errorf("bad SQLite durability mode: %s/%d", mode,sync) }
+	if _, err := db.ExecContext(ctx, "SELECT id,payload FROM journal LIMIT 0"); err != nil { return err }
+	var bound string
+	if err := db.QueryRowContext(ctx,"SELECT token FROM owner WHERE id=1").Scan(&bound); err != nil { return err }
+	if bound!=owner { return errors.New("split journal owner mismatch") }
+	s.splitJournal = db
+	return nil
+}
+
+func (s *Store) researchBatchJournalBody(ctx context.Context, key string) (string, error) {
+	if s.splitJournal == nil {
+		r, err := s.bayesian.Get(ctx, key)
+		if err != nil { return "", err }
+		body, _ := r.Metadata["journal_json"].(string)
+		return body, nil
+	}
+	var body string
+	err := s.splitJournal.QueryRowContext(ctx,"SELECT payload FROM journal WHERE id=?", key).Scan(&body)
+	if errors.Is(err, sql.ErrNoRows) { return "", libra.ErrRecordNotFound }
+	return body, err
+}
+
+func (s *Store) readSplitJournal(ctx context.Context, tenant, id string) (model.BayesianJournalEntry, error) {
+	var entry model.BayesianJournalEntry
+	body, err := s.researchBatchJournalBody(ctx, bayesianJournalRecordID(tenant,id))
+	if errors.Is(err, libra.ErrRecordNotFound) { return entry, store.ErrJournalNotFound }
+	if err != nil { return entry, err }
+	if err := json.Unmarshal([]byte(body), &entry); err != nil { return entry, err }
+	if entry.TenantID != tenant || entry.ID != id { return model.BayesianJournalEntry{}, errors.New("split journal identity mismatch") }
+	return entry,nil
+}
+
+// The ready-batch caller retains its snapshot read lock and ordered journal stripes.
+func (s *Store) commitSplitJournal(ctx context.Context, write func(*sql.Tx) error) error {
+	tx, err := s.splitJournal.BeginTx(ctx,nil)
+	if err != nil { return err }
+	defer tx.Rollback()
+	if err := write(tx); err != nil { return err }
+	return tx.Commit()
+}

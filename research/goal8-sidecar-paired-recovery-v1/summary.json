@@ -1,0 +1,58 @@
+{
+  "ordinary": {
+    "legacy": "fail-closed-unrecoverable",
+    "recovered": {
+      "reserved": 21509750,
+      "schema-tx": 18942041,
+      "staged": 18392000,
+      "linked": 9676542,
+      "installed": 9797583,
+      "activated": 1057083
+    },
+    "cuts": [
+      [
+        "backup-corpus",
+        "refused"
+      ],
+      [
+        "backup-copied",
+        "refused"
+      ],
+      [
+        "backup-committed",
+        "restored"
+      ]
+    ],
+    "fencedBackupNS": 44431958,
+    "restoreNS": 34642542,
+    "unheldBackupNS": 32831333
+  },
+  "race": {
+    "legacy": "fail-closed-unrecoverable",
+    "recovered": {
+      "reserved": 30208917,
+      "schema-tx": 25409750,
+      "staged": 26262750,
+      "linked": 12324083,
+      "installed": 13957417,
+      "activated": 2493042
+    },
+    "cuts": [
+      [
+        "backup-corpus",
+        "refused"
+      ],
+      [
+        "backup-copied",
+        "refused"
+      ],
+      [
+        "backup-committed",
+        "restored"
+      ]
+    ],
+    "fencedBackupNS": 45560208,
+    "restoreNS": 34134417,
+    "unheldBackupNS": 32827500
+  }
+}

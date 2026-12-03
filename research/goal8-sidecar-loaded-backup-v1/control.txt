@@ -1,0 +1,16 @@
+=== RUN   TestOptimisticPairMotion
+=== RUN   TestOptimisticPairMotion/corpus
+OPTIMISTIC_CONTROL corpus stale
+=== RUN   TestOptimisticPairMotion/journal
+OPTIMISTIC_CONTROL journal stale
+=== RUN   TestOptimisticPairMotion/idle
+OPTIMISTIC_CONTROL idle restored
+--- PASS: TestOptimisticPairMotion (0.36s)
+    --- PASS: TestOptimisticPairMotion/corpus (0.12s)
+    --- PASS: TestOptimisticPairMotion/journal (0.10s)
+    --- PASS: TestOptimisticPairMotion/idle (0.14s)
+=== RUN   TestPairedBackup
+PAIR_BACKUP 43193917 32928625 29879375
+--- PASS: TestPairedBackup (0.22s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/store/libravdbstore	0.817s

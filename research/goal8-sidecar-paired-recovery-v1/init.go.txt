@@ -1,0 +1,267 @@
+package libravdbstore
+
+import (
+	"context"
+	"crypto/rand"
+	"database/sql"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+
+	libra "github.com/xDarkicex/libravdb/libravdb"
+)
+
+const reservationKey = "research-split-journal-reservation-v2"
+
+var researchCut func(string)
+
+func cut(point string) {
+	if researchCut != nil {
+		researchCut(point)
+	}
+}
+
+func (s *Store) reservation(ctx context.Context) (string, error) {
+	col, e := s.db.GetCollection(systemCollection)
+	if e != nil {
+		return "", e
+	}
+	r, e := col.Get(ctx, reservationKey)
+	if errors.Is(e, libra.ErrRecordNotFound) {
+		return "", nil
+	}
+	if e != nil {
+		return "", e
+	}
+	owner, ok := r.Metadata["owner"].(string)
+	b, e := hex.DecodeString(owner)
+	if !ok || e != nil || len(b) != 16 || r.Metadata["mode"] != "delete" {
+		return "", errors.New("invalid journal reservation")
+	}
+	return owner, nil
+}
+
+func syncPath(path string) error {
+	f, e := os.Open(path)
+	if e != nil {
+		return e
+	}
+	defer f.Close()
+	return f.Sync()
+}
+
+func openInitDB(path string) (*sql.DB, error) {
+	info, e := os.Lstat(path)
+	if e != nil {
+		return nil, e
+	}
+	if !info.Mode().IsRegular() || info.Mode().Perm() != 0600 {
+		return nil, errors.New("unsafe sidecar file")
+	}
+	url := url.URL{Scheme: "file", Path: path, RawQuery: url.Values{"mode": {"rw"}, "_pragma": {"synchronous(FULL)"}}.Encode()}
+	db, e := sql.Open("sqlite", url.String())
+	if e != nil {
+		return nil, e
+	}
+	db.SetMaxOpenConns(1)
+	return db, nil
+}
+
+func stagingPrefix(owner string) string { return ".ef-journal-staging-" + owner + "-" }
+
+func initStaging(ctx context.Context, final, owner string) error {
+	dir := filepath.Dir(final)
+	f, e := os.CreateTemp(dir, stagingPrefix(owner))
+	if e != nil {
+		return e
+	}
+	temp := f.Name()
+	defer os.Remove(temp)
+	if e = f.Close(); e != nil {
+		return e
+	}
+	db, e := openInitDB(temp)
+	if e != nil {
+		return e
+	}
+	if e = func() error {
+		defer db.Close()
+		var mode string
+		if e := db.QueryRowContext(ctx, "PRAGMA journal_mode=DELETE").Scan(&mode); e != nil {
+			return e
+		}
+		if mode != "delete" {
+			return errors.New("unexpected journal mode")
+		}
+		tx, e := db.BeginTx(ctx, nil)
+		if e != nil {
+			return e
+		}
+		defer tx.Rollback()
+		for _, q := range []string{
+			"CREATE TABLE journal (id TEXT PRIMARY KEY, payload BLOB NOT NULL) WITHOUT ROWID",
+			"CREATE TABLE owner (id INTEGER PRIMARY KEY CHECK (id=1), token TEXT NOT NULL)",
+		} {
+			if _, e = tx.ExecContext(ctx, q); e != nil {
+				return e
+			}
+		}
+		cut("schema-tx")
+		if _, e = tx.ExecContext(ctx, "INSERT INTO owner(id,token) VALUES (1,?)", owner); e != nil {
+			return e
+		}
+		if e := tx.Commit(); e != nil {
+			return e
+		}
+		return db.Close()
+	}(); e != nil {
+		return e
+	}
+	if e = syncPath(temp); e != nil {
+		return e
+	}
+	cut("staged")
+	if e = os.Link(temp, final); e != nil {
+		return e
+	}
+	cut("linked")
+	if e = syncPath(dir); e != nil {
+		return e
+	}
+	cut("installed")
+	return nil
+}
+
+func removePublishedAliases(final, owner string) error {
+	f, e := os.Lstat(final)
+	if e != nil {
+		return e
+	}
+	dir := filepath.Dir(final)
+	rows, e := os.ReadDir(dir)
+	if e != nil {
+		return e
+	}
+	for _, r := range rows {
+		if !strings.HasPrefix(r.Name(), stagingPrefix(owner)) {
+			continue
+		}
+		p := filepath.Join(dir, r.Name())
+		s, e := os.Lstat(p)
+		if e != nil {
+			return e
+		}
+		if s.Mode().IsRegular() && os.SameFile(f, s) {
+			if e = os.Remove(p); e != nil {
+				return e
+			}
+		}
+	}
+	return nil
+}
+
+func verifyUnactivated(ctx context.Context, path, owner string) error {
+	db, e := openInitDB(path)
+	if e != nil {
+		return e
+	}
+	defer db.Close()
+	var mode, token string
+	var sync, count int
+	if e = db.QueryRowContext(ctx, "PRAGMA journal_mode").Scan(&mode); e != nil {
+		return e
+	}
+	if e = db.QueryRowContext(ctx, "PRAGMA synchronous").Scan(&sync); e != nil {
+		return e
+	}
+	if e = db.QueryRowContext(ctx, "SELECT token FROM owner WHERE id=1").Scan(&token); e != nil {
+		return e
+	}
+	if e = db.QueryRowContext(ctx, "SELECT COUNT(*) FROM journal").Scan(&count); e != nil {
+		return e
+	}
+	if mode != "delete" || sync != 2 || token != owner || count != 0 {
+		return errors.New("unactivated sidecar failed ownership or emptiness check")
+	}
+	return nil
+}
+
+func (s *Store) openReservedJournal(ctx context.Context, allowReserve bool) error {
+	if !filepath.IsAbs(s.config.Path) {
+		return errors.New("reserved journal requires absolute corpus path")
+	}
+	col, e := s.db.GetCollection(systemCollection)
+	if e != nil {
+		return e
+	}
+	owner, e := s.labJournalOwner(ctx, false)
+	if e != nil {
+		return e
+	}
+	token, e := s.reservation(ctx)
+	if e != nil {
+		return e
+	}
+	if owner != "" {
+		if owner != token {
+			return errors.New("active journal has no matching reservation")
+		}
+		return s.ResearchOpenSplitJournal(ctx, s.config.Path, false)
+	}
+	final := s.config.Path + ".journal.sqlite"
+	if token == "" {
+		if !allowReserve {
+			return errors.New("journal is not reserved")
+		}
+		if _, e = os.Lstat(final); !errors.Is(e, os.ErrNotExist) {
+			if e != nil {
+				return e
+			}
+			return errors.New("unreserved sidecar refused")
+		}
+		n, e := s.bayesian.Count(ctx)
+		if e != nil {
+			return e
+		}
+		if n != 0 {
+			return errors.New("cannot reserve a sidecar for an existing journal")
+		}
+		var raw [16]byte
+		if _, e = rand.Read(raw[:]); e != nil {
+			return e
+		}
+		token = hex.EncodeToString(raw[:])
+		if e = col.Insert(ctx, reservationKey, nil, map[string]any{"owner": token, "mode": "delete"}); e != nil {
+			return e
+		}
+		cut("reserved")
+	}
+	if _, e = os.Lstat(final); errors.Is(e, os.ErrNotExist) {
+		if e = initStaging(ctx, final, token); e != nil {
+			return fmt.Errorf("stage reserved sidecar: %w", e)
+		}
+	} else if e != nil {
+		return e
+	}
+	if e = verifyUnactivated(ctx, final, token); e != nil {
+		return e
+	}
+	if e = removePublishedAliases(final, token); e != nil {
+		return e
+	}
+	if e = syncPath(final); e != nil {
+		return e
+	}
+	if e = syncPath(filepath.Dir(final)); e != nil {
+		return e
+	}
+	if e = col.Insert(ctx, labJournalOwnerKey, nil, map[string]any{"owner": token}); e != nil {
+		return e
+	}
+	cut("activated")
+	return s.ResearchOpenSplitJournal(ctx, s.config.Path, false)
+}

@@ -1,0 +1,185 @@
+package libravdbstore
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"io"
+	"os"
+	"path/filepath"
+
+	"github.com/JuanHuaXu/eventframed/internal/model"
+)
+
+const pairCorpus = "corpus.libra"
+const pairSide = pairCorpus + ".journal.sqlite"
+const pairManifest = "paired-manifest.json"
+
+type pairedManifest struct {
+	Version  int            `json:"version"`
+	Snapshot model.Snapshot `json:"snapshot"`
+	Corpus   string         `json:"corpus_sha256"`
+	Sidecar  string         `json:"sidecar_sha256"`
+}
+
+func hashCopy(path, dest string) (string, error) {
+	info, e := os.Lstat(path)
+	if e != nil {
+		return "", e
+	}
+	if !info.Mode().IsRegular() {
+		return "", errors.New("bundle component is not regular")
+	}
+	in, e := os.Open(path)
+	if e != nil {
+		return "", e
+	}
+	defer in.Close()
+	hash := sha256.New()
+	var writer io.Writer = hash
+	var out *os.File
+	if dest != "" {
+		out, e = os.OpenFile(dest, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if e != nil {
+			return "", e
+		}
+		defer out.Close()
+		writer = io.MultiWriter(hash, out)
+	}
+	if _, e = io.Copy(writer, in); e != nil {
+		return "", e
+	}
+	if out != nil {
+		if e = out.Sync(); e != nil {
+			return "", e
+		}
+	}
+	return hex.EncodeToString(hash.Sum(nil)), nil
+}
+
+func (s *Store) ResearchBackupPair(ctx context.Context, out string) error {
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
+	if e := ctx.Err(); e != nil {
+		return e
+	}
+	if s.splitJournal == nil || (s.config.LabJournalMode != "safe-create" && s.config.LabJournalMode != "safe-open") ||
+		!filepath.IsAbs(out) {
+		return errors.New("paired backup requires a safe bound journal and absolute destination")
+	}
+	if e := os.Mkdir(out, 0700); e != nil {
+		return e
+	}
+	corpus := filepath.Join(out, pairCorpus)
+	side := filepath.Join(out, pairSide)
+	manifest := pairedManifest{Version: 1, Snapshot: s.snapshot}
+	if e := s.db.Backup(ctx, corpus); e != nil {
+		return e
+	}
+	if e := os.Chmod(corpus, 0600); e != nil {
+		return e
+	}
+	if e := syncPath(corpus); e != nil {
+		return e
+	}
+	cut("backup-corpus")
+	if _, e := s.splitJournal.ExecContext(ctx, "VACUUM INTO ?", side); e != nil {
+		return e
+	}
+	if e := os.Chmod(side, 0600); e != nil {
+		return e
+	}
+	if e := syncPath(side); e != nil {
+		return e
+	}
+	var e error
+	if manifest.Corpus, e = hashCopy(corpus, ""); e != nil {
+		return e
+	}
+	if manifest.Sidecar, e = hashCopy(side, ""); e != nil {
+		return e
+	}
+	cut("backup-copied")
+	f, e := os.CreateTemp(out, ".manifest-")
+	if e != nil {
+		return e
+	}
+	defer os.Remove(f.Name())
+	e = json.NewEncoder(f).Encode(manifest)
+	if e == nil {
+		e = f.Sync()
+	}
+	e = errors.Join(e, f.Close())
+	if e != nil {
+		return e
+	}
+	if e = os.Link(f.Name(), filepath.Join(out, pairManifest)); e != nil {
+		return e
+	}
+	if e = syncPath(out); e != nil {
+		return e
+	}
+	if e = syncPath(filepath.Dir(out)); e != nil {
+		return e
+	}
+	cut("backup-committed")
+	return nil
+}
+
+// Parent must be an exclusively owned restore directory. No mutable store
+// is opened until both archive bytes have matched the manifest.
+func ResearchRestorePair(bundle, destination string, cfg Config) (*Store, error) {
+	raw, e := os.ReadFile(filepath.Join(bundle, pairManifest))
+	if e != nil {
+		return nil, e
+	}
+	var m pairedManifest
+	if e = json.Unmarshal(raw, &m); e != nil || m.Version != 1 {
+		return nil, errors.New("invalid paired manifest")
+	}
+	if !filepath.IsAbs(destination) || !filepath.IsAbs(bundle) {
+		return nil, errors.New("absolute pair paths required")
+	}
+	if _, e = os.Lstat(destination); !errors.Is(e, os.ErrNotExist) {
+		return nil, errors.New("restore destination is not new")
+	}
+	parent := filepath.Dir(destination)
+	tmp, e := os.MkdirTemp(parent, ".restore-pair-")
+	if e != nil {
+		return nil, e
+	}
+	defer os.RemoveAll(tmp)
+	for _, x := range []struct{ name, want string }{{pairCorpus, m.Corpus}, {pairSide, m.Sidecar}} {
+		got, e := hashCopy(filepath.Join(bundle, x.name), filepath.Join(tmp, x.name))
+		if e != nil {
+			return nil, e
+		}
+		if got != x.want {
+			return nil, errors.New("paired archive digest mismatch")
+		}
+	}
+	cfg.Path = filepath.Join(tmp, pairCorpus)
+	cfg.LabJournalMode = "safe-open"
+	s, e := Open(cfg)
+	if e != nil {
+		return nil, e
+	}
+	match := s.Snapshot(context.Background()) == m.Snapshot
+	e = s.Close()
+	if e != nil {
+		return nil, e
+	}
+	if !match {
+		return nil, errors.New("paired restore snapshot mismatch")
+	}
+	if e = os.Rename(tmp, destination); e != nil {
+		return nil, e
+	}
+	if e = syncPath(parent); e != nil {
+		return nil, e
+	}
+	cfg.Path = filepath.Join(destination, pairCorpus)
+	return Open(cfg)
+}

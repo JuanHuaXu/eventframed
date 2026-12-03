@@ -1,0 +1,37 @@
+package libravdbstore
+
+import (
+	"context"
+	"errors"
+
+	"github.com/JuanHuaXu/eventframed/internal/model"
+)
+
+var ErrResearchPairChanged = errors.New("paired backup became stale")
+
+type researchPairStamp struct {
+	snap model.Snapshot
+	lsn  uint64
+	rows int
+}
+
+// Caller owns the Store writer fence. Row count is a mutation witness
+// only in this lab's append-only sidecar, with no external writer.
+func (s *Store) researchPairStamp(ctx context.Context) (researchPairStamp, error) {
+	z := researchPairStamp{snap: s.snapshot}
+	var e error
+	z.lsn, e = s.db.LatestCommitLSN(ctx)
+	if e != nil {
+		return z, e
+	}
+	e = s.splitJournal.QueryRowContext(ctx, "SELECT COUNT(*) FROM journal").Scan(&z.rows)
+	return z, e
+}
+
+func (s *Store) ResearchBackupPairOptimistic(ctx context.Context, out string) error {
+	return s.researchBackupPair(ctx, out, true)
+}
+
+func (s *Store) ResearchArchivedJournals(ctx context.Context) ([]model.BayesianJournalEntry, error) {
+	return s.researchInventory(ctx)
+}

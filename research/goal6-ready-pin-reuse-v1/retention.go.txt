@@ -1,0 +1,8 @@
+package libravdbstore
+
+import "context"
+
+func (v ResearchAuditView) Leases(ctx context.Context) (int, error) {
+	s, e := v.db.TemporalStats(ctx)
+	return int(s.ActiveLeaseCount), e
+}

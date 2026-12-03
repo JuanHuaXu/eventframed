@@ -1,0 +1,352 @@
+package libravdbstore
+
+import (
+	"bufio"
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/model"
+	"github.com/JuanHuaXu/eventframed/internal/store"
+	"github.com/JuanHuaXu/eventframed/internal/testutil"
+)
+
+func recoveryConfig(path, mode string) Config {
+	return Config{Path: path, Dimension: 4, Quantization: "none", EmbeddingModel: "test:d4", LabJournalMode: mode}
+}
+
+func TestPairCutChild(t *testing.T) {
+	path := os.Getenv("EF_PAIR_PATH")
+	if path == "" {
+		return
+	}
+	target := os.Getenv("EF_PAIR_CUT")
+	researchCut = func(tag string) {
+		if tag != target {
+			return
+		}
+		fmt.Printf("PAIR_BARRIER %s\n", tag)
+		time.Sleep(30 * time.Second)
+		panic("parent did not cut child")
+	}
+	s, e := Open(recoveryConfig(path, os.Getenv("EF_PAIR_MODE")))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	if out := os.Getenv("EF_PAIR_BACKUP"); out != "" {
+		if e = s.ResearchBackupPair(context.Background(), out); e != nil {
+			t.Fatal(e)
+		}
+	}
+	t.Fatal("cut point not reached")
+}
+
+func cutProcess(t *testing.T, path, mode, point, out string) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+	defer cancel()
+	c := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestPairCutChild$")
+	c.Env = append(os.Environ(), "EF_PAIR_PATH="+path, "EF_PAIR_MODE="+mode, "EF_PAIR_CUT="+point, "EF_PAIR_BACKUP="+out)
+	read, e := c.StdoutPipe()
+	if e != nil {
+		t.Fatal(e)
+	}
+	c.Stderr = c.Stdout
+	if e = c.Start(); e != nil {
+		t.Fatal(e)
+	}
+	waited := false
+	defer func() {
+		if !waited {
+			_ = c.Process.Kill()
+			_ = c.Wait()
+		}
+	}()
+	scan := bufio.NewScanner(read)
+	found := false
+	var notes []string
+	for scan.Scan() {
+		line := scan.Text()
+		if line == "PAIR_BARRIER "+point {
+			found = true
+			break
+		}
+		notes = append(notes, line)
+	}
+	if !found {
+		t.Fatalf("missing process cut %s: %v %v", point, notes, scan.Err())
+	}
+	if e = c.Process.Kill(); e != nil {
+		t.Fatal(e)
+	}
+	if e = c.Wait(); e == nil {
+		t.Fatal("child was not killed")
+	}
+	waited = true
+}
+
+func openTest(t *testing.T, path, mode string) *Store {
+	t.Helper()
+	s, e := Open(recoveryConfig(path, mode))
+	if e != nil {
+		t.Fatal(e)
+	}
+	return s
+}
+func verifyDecline(t *testing.T, path, mode, reason string) {
+	t.Helper()
+	s, e := Open(recoveryConfig(path, mode))
+	if e == nil {
+		_ = s.Close()
+		t.Fatalf("opened disallowed %s", mode)
+	}
+	if reason != "" && !strings.Contains(e.Error(), reason) {
+		t.Fatal(e)
+	}
+}
+
+var fixed = time.Date(2025, 9, 1, 0, 0, 0, 0, time.UTC)
+
+func pairPut(t *testing.T, s *Store, key string) model.BayesianJournalEntry {
+	t.Helper()
+	ctx := context.Background()
+	event := testutil.Event(key, "synthetic pair "+key, fixed)
+	if _, e := s.Put(ctx, event, []float32{1, 2, 3, 4}, key); e != nil {
+		t.Fatal(e)
+	}
+	r := model.BayesianJournalEntry{ID: key, TenantID: event.TenantID, SessionID: event.SessionID,
+		AsOf: fixed.Add(time.Hour), QueryDigest: "pair:" + key, Snapshot: s.Snapshot(ctx)}
+	if e := s.PutBayesianJournal(ctx, r); e != nil {
+		t.Fatal(e)
+	}
+	return r
+}
+func matchPair(t *testing.T, s *Store, want model.BayesianJournalEntry) {
+	t.Helper()
+	ctx := context.Background()
+	got, e := s.GetBayesianJournal(ctx, want.TenantID, want.ID)
+	if e != nil || !reflect.DeepEqual(want, got) {
+		t.Fatalf("journal restore mismatch %v %+v", e, got)
+	}
+	rows, e := s.GetEvents(ctx, want.TenantID, []string{want.ID}, want.AsOf)
+	if e != nil || len(rows) != 1 || rows[0].ID != want.ID || rows[0].TenantID != want.TenantID {
+		t.Fatalf("corpus restore mismatch %v %+v", e, rows)
+	}
+}
+
+func TestReservationCuts(t *testing.T) {
+	t.Run("legacy", func(t *testing.T) {
+		path := filepath.Join(t.TempDir(), "legacy.libra")
+		cutProcess(t, path, "create", "legacy-owner", "")
+		verifyDecline(t, path, "open", "")
+		verifyDecline(t, path, "", "fallback refused")
+		verifyDecline(t, path, "safe-open", "no matching reservation")
+		fmt.Println("PAIR_INIT legacy fail-closed-unrecoverable")
+	})
+	for _, point := range []string{"reserved", "schema-tx", "staged", "linked", "installed", "activated"} {
+		t.Run(point, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "safe.libra")
+			cutProcess(t, path, "safe-create", point, "")
+			verifyDecline(t, path, "", "requires safe mode")
+			verifyDecline(t, path, "open", "requires safe mode")
+			start := time.Now()
+			s := openTest(t, path, "safe-open")
+			recovery := time.Since(start)
+			final, e := os.Stat(path + ".journal.sqlite")
+			if e != nil {
+				t.Fatal(e)
+			}
+			staged, e := filepath.Glob(filepath.Join(filepath.Dir(path), ".ef-journal-staging-*"))
+			if e != nil {
+				t.Fatal(e)
+			}
+			for _, p := range staged {
+				info, e := os.Lstat(p)
+				if e != nil {
+					t.Fatal(e)
+				}
+				if os.SameFile(info, final) {
+					t.Fatal("live SQLite still has a staging alias")
+				}
+			}
+			rec := pairPut(t, s, "post-recovery")
+			if e := s.Close(); e != nil {
+				t.Fatal(e)
+			}
+			s = openTest(t, path, "safe-open")
+			defer s.Close()
+			matchPair(t, s, rec)
+			if e := s.PutBayesianJournal(context.Background(), rec); e != nil {
+				t.Fatal(e)
+			}
+			fmt.Printf("PAIR_INIT %s recovered %d\n", point, recovery.Nanoseconds())
+		})
+	}
+}
+
+func TestRefuseUnreservedAndMissing(t *testing.T) {
+	root := t.TempDir()
+	a := filepath.Join(root, "a.libra")
+	s := openTest(t, a, "safe-create")
+	want := pairPut(t, s, "written")
+	if e := s.Close(); e != nil {
+		t.Fatal(e)
+	}
+	b := filepath.Join(root, "b.libra")
+	if _, e := hashCopy(a+".journal.sqlite", b+".journal.sqlite"); e != nil {
+		t.Fatal(e)
+	}
+	verifyDecline(t, b, "safe-create", "unreserved sidecar refused")
+	m := filepath.Join(root, "held.sqlite")
+	if e := os.Rename(a+".journal.sqlite", m); e != nil {
+		t.Fatal(e)
+	}
+	verifyDecline(t, a, "safe-open", "")
+	if _, e := hashCopy(m, a+".journal.sqlite"); e != nil {
+		t.Fatal(e)
+	}
+	s = openTest(t, a, "safe-open")
+	defer s.Close()
+	matchPair(t, s, want)
+}
+
+func TestPairedBackup(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	src := filepath.Join(root, "live.libra")
+	s := openTest(t, src, "safe-create")
+	defer s.Close()
+	old := pairPut(t, s, "first")
+	if e := s.Backup(ctx, filepath.Join(root, "bare.libra")); e == nil {
+		t.Fatal("bound database exported without its sidecar")
+	}
+	audit := filepath.Join(root, "first-pair")
+	reached, goOn := make(chan struct{}), make(chan struct{})
+	researchCut = func(tag string) {
+		if tag == "backup-corpus" {
+			close(reached)
+			<-goOn
+		}
+	}
+	back := make(chan error, 1)
+	start := time.Now()
+	go func() { back <- s.ResearchBackupPair(ctx, audit) }()
+	select {
+	case <-reached:
+	case e := <-back:
+		t.Fatalf("backup failed before fence: %v", e)
+	}
+	putDone := make(chan error, 1)
+	putIntent := make(chan struct{})
+	go func() {
+		event := testutil.Event("second", "synthetic concurrent write", fixed)
+		close(putIntent)
+		_, e := s.Put(ctx, event, []float32{1, 1, 0, 0}, "second")
+		putDone <- e
+	}()
+	<-putIntent
+	select {
+	case e := <-putDone:
+		close(goOn)
+		<-back
+		researchCut = nil
+		t.Fatalf("write crossed paired backup fence: %v", e)
+	case <-time.After(10 * time.Millisecond):
+	}
+	close(goOn)
+	e := <-back
+	backup := time.Since(start)
+	researchCut = nil
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = <-putDone; e != nil {
+		t.Fatal(e)
+	}
+	// A second receipt advances only the sidecar after the first bundle.
+	late := old
+	late.ID = "second"
+	late.QueryDigest = "pair:second"
+	late.Snapshot = s.Snapshot(ctx)
+	if e = s.PutBayesianJournal(ctx, late); e != nil {
+		t.Fatal(e)
+	}
+	b := filepath.Join(root, "second-pair")
+	unheldStart := time.Now()
+	if e = s.ResearchBackupPair(ctx, b); e != nil {
+		t.Fatal(e)
+	}
+	unheld := time.Since(unheldStart)
+	if e = s.ResearchBackupPair(ctx, b); e == nil {
+		t.Fatal("overwrote existing bundle")
+	}
+	restoreStart := time.Now()
+	restored, e := ResearchRestorePair(audit, filepath.Join(root, "restored"), recoveryConfig("", ""))
+	if e != nil {
+		t.Fatal(e)
+	}
+	restore := time.Since(restoreStart)
+	defer restored.Close()
+	matchPair(t, restored, old)
+	if restored.Snapshot(ctx) != old.Snapshot {
+		t.Fatal("wrong paired snapshot")
+	}
+	if _, e = restored.GetBayesianJournal(ctx, late.TenantID, late.ID); !errors.Is(e, store.ErrJournalNotFound) {
+		t.Fatal("after-fence receipt in restore", e)
+	}
+	if rows, e := restored.GetEvents(ctx, late.TenantID, []string{late.ID}, late.AsOf); e == nil && len(rows) > 0 {
+		t.Fatal("after-fence corpus row in restore")
+	}
+	mixed := filepath.Join(root, "mixed")
+	if e = os.Mkdir(mixed, 0700); e != nil {
+		t.Fatal(e)
+	}
+	for _, q := range []struct{ src, file string }{{audit, pairCorpus}, {audit, pairManifest}, {b, pairSide}} {
+		if _, e = hashCopy(filepath.Join(q.src, q.file), filepath.Join(mixed, q.file)); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if x, e := ResearchRestorePair(mixed, filepath.Join(root, "bad"), recoveryConfig("", "")); e == nil {
+		_ = x.Close()
+		t.Fatal("mixed bundle opened")
+	}
+	fmt.Printf("PAIR_BACKUP %d %d %d\n", backup.Nanoseconds(), restore.Nanoseconds(), unheld.Nanoseconds())
+}
+
+func TestPairedBackupCuts(t *testing.T) {
+	for _, point := range []string{"backup-corpus", "backup-copied", "backup-committed"} {
+		t.Run(point, func(t *testing.T) {
+			root := t.TempDir()
+			path, bundle := filepath.Join(root, "src.libra"), filepath.Join(root, "archive")
+			s := openTest(t, path, "safe-create")
+			want := pairPut(t, s, "durable")
+			if e := s.Close(); e != nil {
+				t.Fatal(e)
+			}
+			cutProcess(t, path, "safe-open", point, bundle)
+			x, e := ResearchRestorePair(bundle, filepath.Join(root, "restore"), recoveryConfig("", ""))
+			if point != "backup-committed" {
+				if e == nil {
+					_ = x.Close()
+					t.Fatal("unsealed archive opened")
+				}
+				fmt.Printf("PAIR_CUT %s refused\n", point)
+				return
+			}
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer x.Close()
+			matchPair(t, x, want)
+			fmt.Printf("PAIR_CUT %s restored\n", point)
+		})
+	}
+}

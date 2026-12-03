@@ -1,0 +1,26 @@
+PAIR_INIT legacy fail-closed-unrecoverable
+PAIR_INIT reserved recovered 21509750
+PAIR_INIT schema-tx recovered 18942041
+PAIR_INIT staged recovered 18392000
+PAIR_INIT linked recovered 9676542
+PAIR_INIT installed recovered 9797583
+PAIR_INIT activated recovered 1057083
+--- PASS: TestReservationCuts (0.65s)
+    --- PASS: TestReservationCuts/legacy (0.07s)
+    --- PASS: TestReservationCuts/reserved (0.09s)
+    --- PASS: TestReservationCuts/schema-tx (0.10s)
+    --- PASS: TestReservationCuts/staged (0.10s)
+    --- PASS: TestReservationCuts/linked (0.09s)
+    --- PASS: TestReservationCuts/installed (0.10s)
+    --- PASS: TestReservationCuts/activated (0.10s)
+--- PASS: TestRefuseUnreservedAndMissing (0.13s)
+PAIR_BACKUP 44431958 34642542 32831333
+--- PASS: TestPairedBackup (0.22s)
+PAIR_CUT backup-corpus refused
+PAIR_CUT backup-copied refused
+PAIR_CUT backup-committed restored
+--- PASS: TestPairedBackupCuts (0.36s)
+    --- PASS: TestPairedBackupCuts/backup-corpus (0.12s)
+    --- PASS: TestPairedBackupCuts/backup-copied (0.11s)
+    --- PASS: TestPairedBackupCuts/backup-committed (0.14s)
+PASS
