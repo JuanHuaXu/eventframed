@@ -1,0 +1,13 @@
+package storage
+
+import "context"
+
+type researchCaptureClockKey struct{}
+
+func WithResearchCaptureClock(ctx context.Context,mark func(string))context.Context{
+ return context.WithValue(ctx,researchCaptureClockKey{},mark)
+}
+
+func ResearchCaptureMark(ctx context.Context,name string){
+ if mark,ok:=ctx.Value(researchCaptureClockKey{}).(func(string));ok{mark(name)}
+}
