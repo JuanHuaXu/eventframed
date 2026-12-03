@@ -1,0 +1,686 @@
+{
+  "waves": {
+    "208593690": {
+      "smallHnsw": {
+        "prefill": 320,
+        "service": {
+          "capture": {
+            "served": 960,
+            "late": 7,
+            "lateDelivered": 7,
+            "statusFailures": {},
+            "p99NS": 94506541,
+            "p99DeliveredNS": 94506541
+          },
+          "recall": {
+            "served": 1825,
+            "late": 645,
+            "lateDelivered": 70,
+            "statusFailures": {
+              "409": 575
+            },
+            "p99NS": 466837541,
+            "p99DeliveredNS": 193489291
+          },
+          "audit": {
+            "served": 288,
+            "late": 219,
+            "lateDelivered": 219,
+            "statusFailures": {},
+            "p99NS": 135863125,
+            "p99DeliveredNS": 135863125
+          },
+          "rotate": {
+            "served": 40,
+            "late": 1,
+            "lateDelivered": 1,
+            "statusFailures": {},
+            "p99NS": 136286333,
+            "p99DeliveredNS": 136286333
+          }
+        },
+        "replayed": 960,
+        "journals": 2115,
+        "readyNS": 178716667,
+        "freshNS": 219388959,
+        "phase": {
+          "nativeOpenNS": 134612375,
+          "captureNS": 40502417,
+          "fallbackNS": 34603750,
+          "deltaNS": 666
+        },
+        "pre": {
+          "Kind": "HNSW",
+          "Rows": 1280,
+          "Eligible": 240,
+          "Distinct": 1225,
+          "Digest": "902c53353b0044a5862ff8d66043caf765e9d45cb894b96d8362722c37d24330",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 7.929929268790659e-9,
+          "DurationNS": 34122833
+        },
+        "post": {
+          "Kind": "HNSW",
+          "Rows": 1280,
+          "Eligible": 240,
+          "Distinct": 1225,
+          "Digest": "902c53353b0044a5862ff8d66043caf765e9d45cb894b96d8362722c37d24330",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 7.929929268790659e-9,
+          "DurationNS": 33372583
+        },
+        "worker": {
+          "nominations": 2114,
+          "completed": 42,
+          "timely": 39,
+          "stale": 245,
+          "failed": 0,
+          "dropped": 1722
+        }
+      },
+      "smallFlat": {
+        "prefill": 320,
+        "service": {
+          "capture": {
+            "served": 960,
+            "late": 8,
+            "lateDelivered": 8,
+            "statusFailures": {},
+            "p99NS": 74090541,
+            "p99DeliveredNS": 74090541
+          },
+          "recall": {
+            "served": 2400,
+            "late": 20,
+            "lateDelivered": 20,
+            "statusFailures": {},
+            "p99NS": 80022708,
+            "p99DeliveredNS": 80022708
+          },
+          "audit": {
+            "served": 288,
+            "late": 95,
+            "lateDelivered": 95,
+            "statusFailures": {},
+            "p99NS": 245309333,
+            "p99DeliveredNS": 245309333
+          },
+          "rotate": {
+            "served": 40,
+            "late": 1,
+            "lateDelivered": 1,
+            "statusFailures": {},
+            "p99NS": 252432291,
+            "p99DeliveredNS": 252432291
+          }
+        },
+        "replayed": 960,
+        "journals": 2690,
+        "readyNS": 82377791,
+        "freshNS": 86931875,
+        "phase": {
+          "nativeOpenNS": 32483458,
+          "captureNS": 4409500,
+          "fallbackNS": 104792,
+          "deltaNS": 101916
+        },
+        "pre": {
+          "Kind": "Flat",
+          "Rows": 1280,
+          "Eligible": 240,
+          "Distinct": 1225,
+          "Digest": "902c53353b0044a5862ff8d66043caf765e9d45cb894b96d8362722c37d24330",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 7.929929268790659e-9,
+          "DurationNS": 36142334
+        },
+        "post": {
+          "Kind": "Flat",
+          "Rows": 1280,
+          "Eligible": 240,
+          "Distinct": 1225,
+          "Digest": "902c53353b0044a5862ff8d66043caf765e9d45cb894b96d8362722c37d24330",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 7.929929268790659e-9,
+          "DurationNS": 31751166
+        },
+        "worker": {
+          "nominations": 2689,
+          "completed": 88,
+          "timely": 88,
+          "stale": 384,
+          "failed": 0,
+          "dropped": 2156
+        }
+      },
+      "largeHnsw": {
+        "prefill": 960,
+        "service": {
+          "capture": {
+            "served": 960,
+            "late": 215,
+            "lateDelivered": 215,
+            "statusFailures": {},
+            "p99NS": 138431375,
+            "p99DeliveredNS": 138431375
+          },
+          "recall": {
+            "served": 1146,
+            "late": 1749,
+            "lateDelivered": 495,
+            "statusFailures": {
+              "409": 1254
+            },
+            "p99NS": 913650667,
+            "p99DeliveredNS": 610900250
+          },
+          "audit": {
+            "served": 288,
+            "late": 288,
+            "lateDelivered": 288,
+            "statusFailures": {},
+            "p99NS": 304261250,
+            "p99DeliveredNS": 304261250
+          },
+          "rotate": {
+            "served": 40,
+            "late": 1,
+            "lateDelivered": 1,
+            "statusFailures": {},
+            "p99NS": 107975125,
+            "p99DeliveredNS": 107975125
+          }
+        },
+        "replayed": 960,
+        "journals": 1436,
+        "readyNS": 248300500,
+        "freshNS": 309405167,
+        "phase": {
+          "nativeOpenNS": 211940333,
+          "captureNS": 60943333,
+          "fallbackNS": 56090500,
+          "deltaNS": 666
+        },
+        "pre": {
+          "Kind": "HNSW",
+          "Rows": 1920,
+          "Eligible": 720,
+          "Distinct": 1832,
+          "Digest": "cabea9a13c399762dbfe4fe76f06219a1235a834afb9c2a89b40a073a28ff1ab",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 2.3788615521880274e-9,
+          "DurationNS": 23793959
+        },
+        "post": {
+          "Kind": "HNSW",
+          "Rows": 1920,
+          "Eligible": 720,
+          "Distinct": 1832,
+          "Digest": "cabea9a13c399762dbfe4fe76f06219a1235a834afb9c2a89b40a073a28ff1ab",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 2.3788615521880274e-9,
+          "DurationNS": 22995166
+        },
+        "worker": {
+          "nominations": 1435,
+          "completed": 21,
+          "timely": 10,
+          "stale": 32,
+          "failed": 0,
+          "dropped": 1349
+        }
+      },
+      "largeFlat": {
+        "prefill": 960,
+        "service": {
+          "capture": {
+            "served": 960,
+            "late": 0,
+            "lateDelivered": 0,
+            "statusFailures": {},
+            "p99NS": 45209500,
+            "p99DeliveredNS": 45209500
+          },
+          "recall": {
+            "served": 2400,
+            "late": 3,
+            "lateDelivered": 3,
+            "statusFailures": {},
+            "p99NS": 54416041,
+            "p99DeliveredNS": 54416041
+          },
+          "audit": {
+            "served": 288,
+            "late": 81,
+            "lateDelivered": 81,
+            "statusFailures": {},
+            "p99NS": 58036125,
+            "p99DeliveredNS": 58036125
+          },
+          "rotate": {
+            "served": 40,
+            "late": 0,
+            "lateDelivered": 0,
+            "statusFailures": {},
+            "p99NS": 73935333,
+            "p99DeliveredNS": 73935333
+          }
+        },
+        "replayed": 960,
+        "journals": 2690,
+        "readyNS": 110322792,
+        "freshNS": 115613167,
+        "phase": {
+          "nativeOpenNS": 59879375,
+          "captureNS": 5145500,
+          "fallbackNS": 112291,
+          "deltaNS": 123042
+        },
+        "pre": {
+          "Kind": "Flat",
+          "Rows": 1920,
+          "Eligible": 720,
+          "Distinct": 1832,
+          "Digest": "cabea9a13c399762dbfe4fe76f06219a1235a834afb9c2a89b40a073a28ff1ab",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 2.3788615521880274e-9,
+          "DurationNS": 25082417
+        },
+        "post": {
+          "Kind": "Flat",
+          "Rows": 1920,
+          "Eligible": 720,
+          "Distinct": 1832,
+          "Digest": "cabea9a13c399762dbfe4fe76f06219a1235a834afb9c2a89b40a073a28ff1ab",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 2.3788615521880274e-9,
+          "DurationNS": 24070417
+        },
+        "worker": {
+          "nominations": 2689,
+          "completed": 68,
+          "timely": 68,
+          "stale": 406,
+          "failed": 0,
+          "dropped": 2144
+        }
+      }
+    },
+    "1469792172": {
+      "largeFlat": {
+        "prefill": 960,
+        "service": {
+          "capture": {
+            "served": 960,
+            "late": 0,
+            "lateDelivered": 0,
+            "statusFailures": {},
+            "p99NS": 50125167,
+            "p99DeliveredNS": 50125167
+          },
+          "recall": {
+            "served": 2400,
+            "late": 1,
+            "lateDelivered": 1,
+            "statusFailures": {},
+            "p99NS": 64049834,
+            "p99DeliveredNS": 64049834
+          },
+          "audit": {
+            "served": 288,
+            "late": 79,
+            "lateDelivered": 79,
+            "statusFailures": {},
+            "p99NS": 66830834,
+            "p99DeliveredNS": 66830834
+          },
+          "rotate": {
+            "served": 40,
+            "late": 1,
+            "lateDelivered": 1,
+            "statusFailures": {},
+            "p99NS": 124902500,
+            "p99DeliveredNS": 124902500
+          }
+        },
+        "replayed": 960,
+        "journals": 2690,
+        "readyNS": 108047291,
+        "freshNS": 115372666,
+        "phase": {
+          "nativeOpenNS": 59001042,
+          "captureNS": 7172208,
+          "fallbackNS": 106208,
+          "deltaNS": 140333
+        },
+        "pre": {
+          "Kind": "Flat",
+          "Rows": 1920,
+          "Eligible": 720,
+          "Distinct": 1832,
+          "Digest": "cabea9a13c399762dbfe4fe76f06219a1235a834afb9c2a89b40a073a28ff1ab",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 2.3788615521880274e-9,
+          "DurationNS": 25883958
+        },
+        "post": {
+          "Kind": "Flat",
+          "Rows": 1920,
+          "Eligible": 720,
+          "Distinct": 1832,
+          "Digest": "cabea9a13c399762dbfe4fe76f06219a1235a834afb9c2a89b40a073a28ff1ab",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 2.3788615521880274e-9,
+          "DurationNS": 23328709
+        },
+        "worker": {
+          "nominations": 2689,
+          "completed": 62,
+          "timely": 62,
+          "stale": 407,
+          "failed": 0,
+          "dropped": 2154
+        }
+      },
+      "largeHnsw": {
+        "prefill": 960,
+        "service": {
+          "capture": {
+            "served": 960,
+            "late": 214,
+            "lateDelivered": 214,
+            "statusFailures": {},
+            "p99NS": 142218417,
+            "p99DeliveredNS": 142218417
+          },
+          "recall": {
+            "served": 1145,
+            "late": 1749,
+            "lateDelivered": 494,
+            "statusFailures": {
+              "409": 1255
+            },
+            "p99NS": 928047250,
+            "p99DeliveredNS": 689187958
+          },
+          "audit": {
+            "served": 288,
+            "late": 288,
+            "lateDelivered": 288,
+            "statusFailures": {},
+            "p99NS": 261166125,
+            "p99DeliveredNS": 261166125
+          },
+          "rotate": {
+            "served": 40,
+            "late": 2,
+            "lateDelivered": 2,
+            "statusFailures": {},
+            "p99NS": 125163875,
+            "p99DeliveredNS": 125163875
+          }
+        },
+        "replayed": 960,
+        "journals": 1435,
+        "readyNS": 253262042,
+        "freshNS": 314496458,
+        "phase": {
+          "nativeOpenNS": 215821875,
+          "captureNS": 61080500,
+          "fallbackNS": 56061250,
+          "deltaNS": 458
+        },
+        "pre": {
+          "Kind": "HNSW",
+          "Rows": 1920,
+          "Eligible": 720,
+          "Distinct": 1832,
+          "Digest": "cabea9a13c399762dbfe4fe76f06219a1235a834afb9c2a89b40a073a28ff1ab",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 2.3788615521880274e-9,
+          "DurationNS": 23856875
+        },
+        "post": {
+          "Kind": "HNSW",
+          "Rows": 1920,
+          "Eligible": 720,
+          "Distinct": 1832,
+          "Digest": "cabea9a13c399762dbfe4fe76f06219a1235a834afb9c2a89b40a073a28ff1ab",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 2.3788615521880274e-9,
+          "DurationNS": 23585709
+        },
+        "worker": {
+          "nominations": 1434,
+          "completed": 21,
+          "timely": 9,
+          "stale": 29,
+          "failed": 0,
+          "dropped": 1349
+        }
+      },
+      "smallFlat": {
+        "prefill": 320,
+        "service": {
+          "capture": {
+            "served": 960,
+            "late": 0,
+            "lateDelivered": 0,
+            "statusFailures": {},
+            "p99NS": 34938000,
+            "p99DeliveredNS": 34938000
+          },
+          "recall": {
+            "served": 2400,
+            "late": 0,
+            "lateDelivered": 0,
+            "statusFailures": {},
+            "p99NS": 45223583,
+            "p99DeliveredNS": 45223583
+          },
+          "audit": {
+            "served": 288,
+            "late": 83,
+            "lateDelivered": 83,
+            "statusFailures": {},
+            "p99NS": 49932083,
+            "p99DeliveredNS": 49932083
+          },
+          "rotate": {
+            "served": 40,
+            "late": 0,
+            "lateDelivered": 0,
+            "statusFailures": {},
+            "p99NS": 53313500,
+            "p99DeliveredNS": 53313500
+          }
+        },
+        "replayed": 960,
+        "journals": 2690,
+        "readyNS": 82402417,
+        "freshNS": 87741250,
+        "phase": {
+          "nativeOpenNS": 33477166,
+          "captureNS": 5192583,
+          "fallbackNS": 107417,
+          "deltaNS": 104708
+        },
+        "pre": {
+          "Kind": "Flat",
+          "Rows": 1280,
+          "Eligible": 240,
+          "Distinct": 1225,
+          "Digest": "902c53353b0044a5862ff8d66043caf765e9d45cb894b96d8362722c37d24330",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 7.929929268790659e-9,
+          "DurationNS": 36788583
+        },
+        "post": {
+          "Kind": "Flat",
+          "Rows": 1280,
+          "Eligible": 240,
+          "Distinct": 1225,
+          "Digest": "902c53353b0044a5862ff8d66043caf765e9d45cb894b96d8362722c37d24330",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 7.929929268790659e-9,
+          "DurationNS": 32397833
+        },
+        "worker": {
+          "nominations": 2689,
+          "completed": 88,
+          "timely": 88,
+          "stale": 392,
+          "failed": 0,
+          "dropped": 2154
+        }
+      },
+      "smallHnsw": {
+        "prefill": 320,
+        "service": {
+          "capture": {
+            "served": 960,
+            "late": 7,
+            "lateDelivered": 7,
+            "statusFailures": {},
+            "p99NS": 91404792,
+            "p99DeliveredNS": 91404792
+          },
+          "recall": {
+            "served": 1832,
+            "late": 632,
+            "lateDelivered": 64,
+            "statusFailures": {
+              "409": 568
+            },
+            "p99NS": 467512292,
+            "p99DeliveredNS": 237711583
+          },
+          "audit": {
+            "served": 288,
+            "late": 221,
+            "lateDelivered": 221,
+            "statusFailures": {},
+            "p99NS": 141290792,
+            "p99DeliveredNS": 141290792
+          },
+          "rotate": {
+            "served": 40,
+            "late": 0,
+            "lateDelivered": 0,
+            "statusFailures": {},
+            "p99NS": 61454500,
+            "p99DeliveredNS": 61454500
+          }
+        },
+        "replayed": 960,
+        "journals": 2122,
+        "readyNS": 180044708,
+        "freshNS": 220569042,
+        "phase": {
+          "nativeOpenNS": 137364875,
+          "captureNS": 40361917,
+          "fallbackNS": 35381458,
+          "deltaNS": 375
+        },
+        "pre": {
+          "Kind": "HNSW",
+          "Rows": 1280,
+          "Eligible": 240,
+          "Distinct": 1225,
+          "Digest": "902c53353b0044a5862ff8d66043caf765e9d45cb894b96d8362722c37d24330",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 7.929929268790659e-9,
+          "DurationNS": 33079042
+        },
+        "post": {
+          "Kind": "HNSW",
+          "Rows": 1280,
+          "Eligible": 240,
+          "Distinct": 1225,
+          "Digest": "902c53353b0044a5862ff8d66043caf765e9d45cb894b96d8362722c37d24330",
+          "HistoricExact": 12,
+          "LiveExact": 12,
+          "MaxDeficit": 7.929929268790659e-9,
+          "DurationNS": 33530750
+        },
+        "worker": {
+          "nominations": 2121,
+          "completed": 48,
+          "timely": 45,
+          "stale": 255,
+          "failed": 0,
+          "dropped": 1716
+        }
+      }
+    }
+  },
+  "gates": {
+    "208593690": {
+      "small": {
+        "serving": {
+          "capture": false,
+          "recall": true,
+          "audit": false
+        },
+        "quality": true,
+        "worker": true,
+        "restart": true,
+        "relative": false,
+        "absolute": false
+      },
+      "large": {
+        "serving": {
+          "capture": true,
+          "recall": true,
+          "audit": true
+        },
+        "quality": true,
+        "worker": true,
+        "restart": false,
+        "relative": true,
+        "absolute": false
+      }
+    },
+    "1469792172": {
+      "small": {
+        "serving": {
+          "capture": true,
+          "recall": true,
+          "audit": true
+        },
+        "quality": true,
+        "worker": true,
+        "restart": true,
+        "relative": true,
+        "absolute": false
+      },
+      "large": {
+        "serving": {
+          "capture": true,
+          "recall": true,
+          "audit": true
+        },
+        "quality": true,
+        "worker": true,
+        "restart": false,
+        "relative": true,
+        "absolute": false
+      }
+    }
+  }
+}
