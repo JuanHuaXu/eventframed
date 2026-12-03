@@ -1,0 +1,163 @@
+package journalgen
+
+import (
+ "bufio"
+ "bytes"
+ "context"
+ "errors"
+ "fmt"
+ "maps"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "sync/atomic"
+ "testing"
+ "time"
+)
+
+func verifyFrozenArchive(t *testing.T,root,name string,want map[string][]byte){
+ t.Helper()
+ stage:=t.TempDir()
+ owner,_,e:=InstallDirectPair(context.Background(),root,name,stage)
+ if e!=nil{t.Fatal(e)}
+ j,e:=OpenBound(filepath.Join(stage,PeerName)+".generations",owner,false)
+ if e!=nil{t.Fatal(e)}
+ defer j.Close()
+ got,e:=j.Entries()
+ if e!=nil||!maps.EqualFunc(got,want,bytes.Equal){t.Fatalf("archive receipt mismatch: %v",e)}
+}
+
+func noFrozenSeal(t *testing.T,root,name string){
+ t.Helper()
+ if _,e:=os.Lstat(filepath.Join(root,name,archiveSeal));!errors.Is(e,os.ErrNotExist){t.Fatalf("unexpected archive seal: %v",e)}
+}
+
+func TestResearchFrozenSync(t *testing.T){
+ t.Run("before-first-sync",func(t *testing.T){
+  ctx,cancel:=context.WithCancel(context.Background())
+  cancel()
+  if e:=researchSyncStaged(ctx,[]string{"a","b"},2,func(string)error{
+   t.Error("admitted sync after cancellation");return nil
+  });!errors.Is(e,context.Canceled){t.Fatal(e)}
+ })
+ t.Run("failure-joins-started-pair",func(t *testing.T){
+  root:=filepath.Join(t.TempDir(),"journal")
+  j,_:=windowFixture(t,root)
+  fail:=errors.New("injected file sync failure")
+  paired:=make(chan struct{})
+  release:=make(chan struct{})
+  var seen atomic.Int32
+  var first,second int32
+  plan:=researchFrozenSyncPlan{width:2,file:func(string)error{
+   switch seen.Add(1){
+   case 1:
+    <-paired
+    atomic.StoreInt32(&first,1)
+    return fail
+   case 2:
+    close(paired)
+    <-release
+    atomic.StoreInt32(&second,1)
+    return nil
+   default:
+    t.Error("admitted another file after failure");return fail
+   }
+  }}
+  // Wait for error registration before unblocking the other worker.
+  // The first worker returns independently; the archive must still join the second.
+  done:=make(chan error,1)
+  go func(){
+   ctx:=context.WithValue(context.Background(),researchFrozenSyncKey{},plan)
+   _,_,err:=j.ArchiveAfterProof(ctx,"backup-failed-sync",directTestPeer,nil,nil)
+   done<-err
+  }()
+  timeout:=time.NewTimer(5*time.Second)
+  defer timeout.Stop()
+  select{
+  case <-paired:
+  case <-timeout.C: close(release);<-done;t.Fatal("second sync did not start")
+  }
+  for atomic.LoadInt32(&first)==0{time.Sleep(time.Millisecond)}
+  var early error
+  var returned bool
+  select{
+  case early=<-done:returned=true
+  case <-time.After(25*time.Millisecond):
+  }
+  noFrozenSeal(t,root,"backup-failed-sync")
+  close(release)
+  if returned{t.Fatalf("archive returned before join: %v",early)}
+  if e:=<-done;!errors.Is(e,fail)||atomic.LoadInt32(&second)!=1||seen.Load()!=2{t.Fatalf("failed barrier result: %v",e)}
+  noFrozenSeal(t,root,"backup-failed-sync")
+ })
+ t.Run("directory-barrier-failure",func(t *testing.T){
+  root:=filepath.Join(t.TempDir(),"journal")
+  j,_:=windowFixture(t,root)
+  bad:=errors.New("injected directory failure")
+  trace:=&ResearchSealTrace{}
+  ctx:=WithResearchSealTrace(context.WithValue(context.Background(),researchFrozenSyncKey{},
+   researchFrozenSyncPlan{width:2,beforeDir:func()error{return bad}}),trace)
+  if _,_,e:=j.ArchiveAfterProof(ctx,"backup-failed-dir",directTestPeer,nil,nil);!errors.Is(e,bad){t.Fatal(e)}
+  if trace.FrozenSync.Completed!=8{t.Fatal("directory barrier did not follow file joins")}
+  noFrozenSeal(t,root,"backup-failed-dir")
+ })
+ t.Run("reclaim-after-parallel-seal",func(t *testing.T){
+  root:=filepath.Join(t.TempDir(),"journal")
+  j,want:=windowFixture(t,root)
+  trace:=&ResearchSealTrace{}
+  ctx:=WithResearchSealTrace(WithResearchFrozenSync(context.Background(),2),trace)
+  if _,_,e:=j.ArchiveAfterProof(ctx,"backup-parallel",directTestPeer,nil,nil);e!=nil{t.Fatal(e)}
+  if s:=trace.FrozenSync;s.Completed!=8||s.Peak>2||s.WallNS<=0||s.SumNS<=0{t.Fatalf("invalid sync counts: %+v",s)}
+  if _,e:=j.ResearchCompactFrozen(ctx,4);e!=nil{t.Fatal(e)}
+  if _,e:=j.ResearchReclaimCompacted();e!=nil{t.Fatal(e)}
+  verifyFrozenArchive(t,root,"backup-parallel",want)
+ })
+}
+
+func TestResearchFrozenSyncCutChild(t *testing.T){
+ root:=os.Getenv("EF_FROZEN_SYNC_ROOT")
+ if root==""{return}
+ j,_:=windowFixture(t,root)
+ j.SetResearchHook(func(point string){
+  if point!=os.Getenv("EF_FROZEN_SYNC_POINT"){return}
+  fmt.Println("FROZEN_SYNC_CUT",point)
+  time.Sleep(40*time.Second)
+  panic("process was not stopped")
+ })
+ ctx:=WithResearchFrozenSync(context.Background(),2)
+ if _,_,e:=j.ArchiveAfterProof(ctx,"backup-cut",directTestPeer,nil,nil);e!=nil{t.Fatal(e)}
+ t.Fatal("missed archive publication boundary")
+}
+
+func TestResearchFrozenSyncCuts(t *testing.T){
+ for _,point:=range []string{"archive-unsealed","archive-sealed"}{
+  t.Run(point,func(t *testing.T){
+   root:=filepath.Join(t.TempDir(),"journal")
+   ctx,cancel:=context.WithTimeout(context.Background(),25*time.Second)
+   defer cancel()
+   cmd:=exec.CommandContext(ctx,os.Args[0],"-test.run=^TestResearchFrozenSyncCutChild$","-test.v")
+   cmd.Env=append(os.Environ(),"EF_FROZEN_SYNC_ROOT="+root,"EF_FROZEN_SYNC_POINT="+point)
+   pipe,e:=cmd.StdoutPipe()
+   if e!=nil{t.Fatal(e)}
+   cmd.Stderr=cmd.Stdout
+   if e=cmd.Start();e!=nil{t.Fatal(e)}
+   scanner:=bufio.NewScanner(pipe)
+   var log []string
+   found:=false
+   for scanner.Scan(){
+    line:=scanner.Text()
+    if line=="FROZEN_SYNC_CUT "+point{found=true;break}
+    log=append(log,line)
+   }
+   kill,wait:=cmd.Process.Kill(),cmd.Wait()
+   if !found||kill!=nil||wait==nil{t.Fatalf("failed to cut archive: %v %v %v",log,kill,wait)}
+   j,e:=Open(root,false)
+   if e!=nil{t.Fatal(e)}
+   defer j.Close()
+   want,e:=j.Entries()
+   if e!=nil||len(want)!=52{t.Fatalf("wrong live receipt set: %v",e)}
+   if point=="archive-unsealed"{noFrozenSeal(t,root,"backup-cut")
+   }else{verifyFrozenArchive(t,root,"backup-cut",want)}
+  })
+ }
+}

@@ -1,0 +1,134 @@
+=== RUN   TestResearchCaptureGroupProcessCuts
+=== RUN   TestResearchCaptureGroupProcessCuts/before-commit
+=== RUN   TestResearchCaptureGroupProcessCuts/after-commit
+--- PASS: TestResearchCaptureGroupProcessCuts (0.33s)
+    --- PASS: TestResearchCaptureGroupProcessCuts/before-commit (0.18s)
+    --- PASS: TestResearchCaptureGroupProcessCuts/after-commit (0.15s)
+=== RUN   TestResearchCaptureQueueGroupLifecycle
+--- PASS: TestResearchCaptureQueueGroupLifecycle (0.13s)
+=== RUN   TestClonePair
+--- PASS: TestClonePair (0.22s)
+=== RUN   TestResearchDirectPair
+--- PASS: TestResearchDirectPair (0.32s)
+=== RUN   TestResearchDirectProcessCuts
+=== RUN   TestResearchDirectProcessCuts/direct-before-install
+=== RUN   TestResearchDirectProcessCuts/direct-after-install
+--- PASS: TestResearchDirectProcessCuts (0.53s)
+    --- PASS: TestResearchDirectProcessCuts/direct-before-install (0.23s)
+    --- PASS: TestResearchDirectProcessCuts/direct-after-install (0.30s)
+=== RUN   TestFairCorpusWriterPrecedesLateReader
+--- PASS: TestFairCorpusWriterPrecedesLateReader (0.00s)
+=== RUN   TestFairCorpusCancellationUnqueues
+--- PASS: TestFairCorpusCancellationUnqueues (0.00s)
+=== RUN   TestJointFenceRetryReleasesOuter
+--- PASS: TestJointFenceRetryReleasesOuter (0.01s)
+=== RUN   TestGenerationNativePair
+--- PASS: TestGenerationNativePair (0.34s)
+=== RUN   TestInitialHandoffWaitDoesNotHoldCorpus
+--- PASS: TestInitialHandoffWaitDoesNotHoldCorpus (0.29s)
+=== RUN   TestResearchLocalCompactedPair
+--- PASS: TestResearchLocalCompactedPair (0.60s)
+=== RUN   TestPairedBackupCuts
+=== RUN   TestPairedBackupCuts/backup-corpus
+PAIR_CUT backup-corpus refused
+=== RUN   TestPairedBackupCuts/backup-staged
+PAIR_CUT backup-staged refused
+=== RUN   TestPairedBackupCuts/backup-copied
+PAIR_CUT backup-copied refused
+=== RUN   TestPairedBackupCuts/backup-committed
+PAIR_CUT backup-committed restored
+--- PASS: TestPairedBackupCuts (0.72s)
+    --- PASS: TestPairedBackupCuts/backup-corpus (0.16s)
+    --- PASS: TestPairedBackupCuts/backup-staged (0.16s)
+    --- PASS: TestPairedBackupCuts/backup-copied (0.17s)
+    --- PASS: TestPairedBackupCuts/backup-committed (0.22s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/store/libravdbstore	3.715s
+=== RUN   TestFinalPublicationLeavesSuccessorWritable
+--- PASS: TestFinalPublicationLeavesSuccessorWritable (0.07s)
+=== RUN   TestFinalPublicationCuts
+=== RUN   TestFinalPublicationCuts/final-before-disk
+=== RUN   TestFinalPublicationCuts/final-after-disk
+--- PASS: TestFinalPublicationCuts (0.21s)
+    --- PASS: TestFinalPublicationCuts/final-before-disk (0.11s)
+    --- PASS: TestFinalPublicationCuts/final-after-disk (0.10s)
+=== RUN   TestWritesDuringPending
+--- PASS: TestWritesDuringPending (0.11s)
+=== RUN   TestPendingRecovery
+=== RUN   TestPendingRecovery/offlock-next-ready
+=== RUN   TestPendingRecovery/pending-published
+=== RUN   TestPendingRecovery/offlock-verified
+=== RUN   TestPendingRecovery/offlock-published
+=== RUN   TestPendingRecovery/corrupted-pending
+--- PASS: TestPendingRecovery (0.55s)
+    --- PASS: TestPendingRecovery/offlock-next-ready (0.10s)
+    --- PASS: TestPendingRecovery/pending-published (0.12s)
+    --- PASS: TestPendingRecovery/offlock-verified (0.13s)
+    --- PASS: TestPendingRecovery/offlock-published (0.12s)
+    --- PASS: TestPendingRecovery/corrupted-pending (0.08s)
+=== RUN   TestInitialAuthorityProcessCuts
+=== RUN   TestInitialAuthorityProcessCuts/initial-before-disk
+=== RUN   TestInitialAuthorityProcessCuts/initial-after-disk
+--- PASS: TestInitialAuthorityProcessCuts (0.21s)
+    --- PASS: TestInitialAuthorityProcessCuts/initial-before-disk (0.10s)
+    --- PASS: TestInitialAuthorityProcessCuts/initial-after-disk (0.12s)
+=== RUN   TestProofRetainsOfferBoundary
+--- PASS: TestProofRetainsOfferBoundary (0.14s)
+=== RUN   TestVerifiedImportBounds
+--- PASS: TestVerifiedImportBounds (0.02s)
+=== RUN   TestResearchCompactArchiveLease
+--- PASS: TestResearchCompactArchiveLease (0.49s)
+=== RUN   TestResearchCompactWriterProgress
+--- PASS: TestResearchCompactWriterProgress (0.26s)
+=== RUN   TestResearchCompactArchiveIsolation
+=== RUN   TestResearchCompactArchiveIsolation/hard-links-share-mutations
+=== RUN   TestResearchCompactArchiveIsolation/cloned-archive-isolated
+--- PASS: TestResearchCompactArchiveIsolation (0.16s)
+    --- PASS: TestResearchCompactArchiveIsolation/hard-links-share-mutations (0.01s)
+    --- PASS: TestResearchCompactArchiveIsolation/cloned-archive-isolated (0.15s)
+=== RUN   TestResearchCompactProcessCuts
+=== RUN   TestResearchCompactProcessCuts/compact-before-authority
+=== RUN   TestResearchCompactProcessCuts/compact-after-authority
+--- PASS: TestResearchCompactProcessCuts (0.82s)
+    --- PASS: TestResearchCompactProcessCuts/compact-before-authority (0.42s)
+    --- PASS: TestResearchCompactProcessCuts/compact-after-authority (0.40s)
+=== RUN   TestResearchDirectBudget
+--- PASS: TestResearchDirectBudget (0.05s)
+=== RUN   TestResearchDirectPair
+=== RUN   TestResearchDirectPair/wrong-owner
+=== RUN   TestResearchDirectPair/duplicate
+--- PASS: TestResearchDirectPair (0.29s)
+    --- PASS: TestResearchDirectPair/wrong-owner (0.13s)
+    --- PASS: TestResearchDirectPair/duplicate (0.16s)
+=== RUN   TestResearchEarlyPartBudget
+--- PASS: TestResearchEarlyPartBudget (1.09s)
+=== RUN   TestResearchFrozenSync
+=== RUN   TestResearchFrozenSync/before-first-sync
+=== RUN   TestResearchFrozenSync/failure-joins-started-pair
+=== RUN   TestResearchFrozenSync/directory-barrier-failure
+=== RUN   TestResearchFrozenSync/reclaim-after-parallel-seal
+--- PASS: TestResearchFrozenSync (0.96s)
+    --- PASS: TestResearchFrozenSync/before-first-sync (0.00s)
+    --- PASS: TestResearchFrozenSync/failure-joins-started-pair (0.29s)
+    --- PASS: TestResearchFrozenSync/directory-barrier-failure (0.28s)
+    --- PASS: TestResearchFrozenSync/reclaim-after-parallel-seal (0.40s)
+=== RUN   TestResearchFrozenSyncCuts
+=== RUN   TestResearchFrozenSyncCuts/archive-unsealed
+=== RUN   TestResearchFrozenSyncCuts/archive-sealed
+--- PASS: TestResearchFrozenSyncCuts (0.63s)
+    --- PASS: TestResearchFrozenSyncCuts/archive-unsealed (0.28s)
+    --- PASS: TestResearchFrozenSyncCuts/archive-sealed (0.35s)
+=== RUN   TestResearchMergeWindow
+=== RUN   TestResearchMergeWindow/false
+=== RUN   TestResearchMergeWindow/true
+--- PASS: TestResearchMergeWindow (0.88s)
+    --- PASS: TestResearchMergeWindow/false (0.44s)
+    --- PASS: TestResearchMergeWindow/true (0.44s)
+=== RUN   TestResearchMergeWindowCuts
+=== RUN   TestResearchMergeWindowCuts/compact-before-authority
+=== RUN   TestResearchMergeWindowCuts/compact-after-authority
+--- PASS: TestResearchMergeWindowCuts (0.54s)
+    --- PASS: TestResearchMergeWindowCuts/compact-before-authority (0.27s)
+    --- PASS: TestResearchMergeWindowCuts/compact-after-authority (0.28s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/journalgen	7.659s

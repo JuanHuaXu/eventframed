@@ -1,0 +1,96 @@
+package journalgen
+
+import (
+ "context"
+ "sync"
+ "time"
+)
+
+type researchFrozenSyncKey struct{}
+type researchFrozenSyncPlan struct{
+ width int
+ file func(string)error
+ beforeDir func()error
+}
+
+func WithResearchFrozenSync(ctx context.Context,width int)context.Context{
+ return context.WithValue(ctx,researchFrozenSyncKey{},researchFrozenSyncPlan{width:width})
+}
+
+type researchSyncStats struct{
+ Started,Completed,Peak int
+ SumNS,WallNS int64
+}
+
+type researchSyncMeter struct{
+ mu sync.Mutex
+ stats researchSyncStats
+ active int
+ first,last time.Time
+}
+
+func (m *researchSyncMeter) sync(path string,fn func(string)error)error{
+ m.mu.Lock()
+ began:=time.Now()
+ if m.stats.Started==0{m.first=began}
+ m.stats.Started++
+ m.active++
+ m.stats.Peak=max(m.stats.Peak,m.active)
+ m.mu.Unlock()
+ err:=fn(path)
+ end:=time.Now()
+ m.mu.Lock()
+ if err==nil{m.stats.Completed++}
+ m.active--
+ m.stats.SumNS+=end.Sub(began).Nanoseconds()
+ if end.After(m.last){m.last=end}
+ m.mu.Unlock()
+ return err
+}
+
+// Only call after all file workers have joined.
+func (m *researchSyncMeter) snapshot()researchSyncStats{
+ s:=m.stats
+ if s.Started!=0{s.WallNS=m.last.Sub(m.first).Nanoseconds()}
+ return s
+}
+
+// A single archive owns the journal's frozen batch slot through the join.
+func (j *Journal) researchAcquireFrozen(ctx context.Context)error{
+ j.researchFrozenOnce.Do(func(){j.researchFrozenSlot=make(chan struct{},1)})
+ select{
+ case j.researchFrozenSlot<-struct{}{}:
+  if err:=ctx.Err();err!=nil{<-j.researchFrozenSlot;return err}
+  return nil
+ case <-ctx.Done(): return ctx.Err()
+ }
+}
+
+// Admission of each file is serialized with publication of the first
+// worker error. An admitted sync is not cancellable and always joins.
+func researchSyncStaged(ctx context.Context,paths []string,width int,fn func(string)error)error{
+ var mu sync.Mutex
+ var first error
+ next:=0
+ worker:=func(){
+  for {
+   mu.Lock()
+   if next==len(paths)||first!=nil||ctx.Err()!=nil{mu.Unlock();return}
+   path:=paths[next]
+   next++
+   mu.Unlock()
+   if err:=fn(path);err!=nil{
+    mu.Lock()
+    if first==nil{first=err}
+    mu.Unlock()
+    return
+   }
+  }
+ }
+ var wg sync.WaitGroup
+ for i:=1;i<min(width,len(paths));i++{wg.Go(worker)}
+ worker()
+ wg.Wait()
+ if first!=nil{return first}
+ return ctx.Err()
+}
