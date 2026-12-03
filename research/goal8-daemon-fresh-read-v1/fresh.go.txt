@@ -1,0 +1,150 @@
+package libravdbstore
+
+import (
+ "bytes"
+ "context"
+ "encoding/json"
+ "fmt"
+ "os"
+ "sync"
+ "sync/atomic"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/model"
+ "github.com/JuanHuaXu/eventframed/internal/store"
+)
+
+var fixedReadEnabled=os.Getenv("EF_LAB_FIXED_READ")=="1"
+const fixedReadLimit=32
+const fixedReadBytes=4<<20
+const fixedReadVersions=256
+
+type fixedReadKey struct{cut time.Time;vector string;limit int}
+type fixedReadValue struct{payload []byte;searchWitness model.Snapshot}
+type fixedReadState struct{
+ mu sync.RWMutex
+ entries map[fixedReadKey]fixedReadValue
+ bytes int
+ latest atomic.Pointer[time.Time]
+ hits,searches,stores,invalidated,capacity,expired atomic.Uint64
+}
+type fixedReadReport struct{
+ Hits,Searches,Stores,Invalidated,Capacity,Expired uint64
+ Entries,Bytes int
+}
+func(f *fixedReadState)report()fixedReadReport{
+ f.mu.RLock();defer f.mu.RUnlock()
+ return fixedReadReport{f.hits.Load(),f.searches.Load(),f.stores.Load(),f.invalidated.Load(),f.capacity.Load(),f.expired.Load(),len(f.entries),f.bytes}
+}
+func(f *fixedReadState)clear(){
+ f.mu.Lock();defer f.mu.Unlock()
+ f.invalidated.Add(uint64(len(f.entries)))
+ f.entries=nil
+ f.bytes=0
+}
+// Capture already owns writeMu when it publishes insertion motion.
+func(f *fixedReadState)inserted(tenant string,at time.Time){
+ if tenant!="captures"{return}
+ if last:=f.latest.Load();last==nil||last.Before(at){f.latest.Store(&at)}
+ f.mu.Lock();defer f.mu.Unlock()
+ for key,value:=range f.entries{
+  if !at.After(key.cut){f.bytes-=len(value.payload);delete(f.entries,key);f.invalidated.Add(1)}
+ }
+}
+func(f *fixedReadState)retain(key fixedReadKey,payload []byte,witness model.Snapshot,current uint64){
+ f.mu.Lock();defer f.mu.Unlock()
+ for k,v:=range f.entries{
+  if current-v.searchWitness.RuntimeVersion>fixedReadVersions{
+   f.bytes-=len(v.payload);delete(f.entries,k);f.expired.Add(1)
+  }
+ }
+ prior,exists:=f.entries[key]
+ if (!exists&&len(f.entries)>=fixedReadLimit)||f.bytes-len(prior.payload)+len(payload)>fixedReadBytes{
+  f.capacity.Add(1);return
+ }
+ if f.entries==nil{f.entries=make(map[fixedReadKey]fixedReadValue)}
+ f.entries[key]=fixedReadValue{payload,witness}
+ f.bytes+=len(payload)-len(prior.payload)
+ f.stores.Add(1)
+}
+// Select current decision state only after validating the original search's
+// cutoff witness. No graph or decision epoch is carried in a cache entry.
+func(s *Store) researchFreshDecision(ctx context.Context,tenant string,cut time.Time,witness model.Snapshot,retain func(uint64))(model.PredictiveGraph,model.Snapshot,bool,error){
+ s.writeMu.RLock()
+ current:=s.snapshot
+ if current.RuntimeVersion<witness.RuntimeVersion||current.RuntimeVersion-witness.RuntimeVersion>fixedReadVersions||
+  !store.JournalSnapshotCompatible(witness,current,cut,s.ingestMotion){
+  s.writeMu.RUnlock();return model.PredictiveGraph{},current,false,nil
+ }
+ v:=s.researchGraphState.view.Load()
+ if v==nil||v.tenant!=tenant||v.snapshot!=current{
+  g,err:=s.getPredictiveGraphLocked(ctx,tenant)
+  if err==nil&&retain!=nil{retain(current.RuntimeVersion)}
+  s.writeMu.RUnlock()
+  return g,current,true,err
+ }
+ if retain!=nil{retain(current.RuntimeVersion)}
+ s.writeMu.RUnlock()
+ s.researchGraphState.hits.Add(1)
+ return researchCloneDaemonGraph(v.graph),current,true,nil
+}
+func(s *Store) ResearchFixedRead(ctx context.Context,tenant string,q []float32,cut time.Time,limit int)([]store.SearchResult,model.PredictiveGraph,model.Snapshot,bool,error){
+ var graph model.PredictiveGraph
+ var snap model.Snapshot
+ f:=&s.fixedRead
+ latest:=f.latest.Load()
+ if !fixedReadEnabled||tenant!="captures"||latest==nil||!cut.Before(*latest)||len(q)!=s.config.Dimension||limit<=0||limit>128{
+  return nil,graph,snap,false,nil
+ }
+ if err:=ctx.Err();err!=nil{return nil,graph,snap,true,err}
+ encodedVector,err:=json.Marshal(q)
+ if err!=nil{return nil,graph,snap,false,nil}
+ key:=fixedReadKey{cut.UTC(),string(encodedVector),limit}
+ f.mu.RLock();entry,found:=f.entries[key];f.mu.RUnlock()
+ if found{
+  var result []store.SearchResult
+  if json.Unmarshal(entry.payload,&result)==nil{
+   g,d,valid,err:=s.researchFreshDecision(ctx,tenant,cut,entry.searchWitness,nil)
+   if err!=nil{return nil,g,d,true,err}
+   if valid{f.hits.Add(1);return result,g,d,true,nil}
+  }
+ }
+ // Acquire the search witness before native search. Ensure it still
+ // describes the exact cutoff response before publishing or serving it.
+ v:=s.researchGraphState.view.Load()
+ if v!=nil&&v.tenant==tenant{snap=v.snapshot}else{snap=s.Snapshot(ctx)}
+ result,err:=s.Search(ctx,tenant,q,cut,limit)
+ f.searches.Add(1)
+ if err!=nil{return nil,graph,snap,true,err}
+ payload,marshalErr:=json.Marshal(result)
+ var keep func(uint64)
+ if marshalErr==nil{keep=func(v uint64){f.retain(key,payload,snap,v)}}
+ g,d,valid,err:=s.researchFreshDecision(ctx,tenant,cut,snap,keep)
+ if err!=nil{return nil,g,d,true,err}
+ if !valid{return nil,g,d,true,store.ErrStaleSnapshot}
+ return result,g,d,true,nil
+}
+
+func(s *Store) researchCheckFreshReadEpoch(ctx context.Context,tenant string,e model.Event)error{
+ cut:=time.Unix(1700000150,0).UTC()
+ original,_,before,used,err:=s.ResearchFixedRead(ctx,tenant,e.Embedding,cut,20)
+ if err!=nil||!used||len(original)!=20{return fmt.Errorf("fresh epoch setup: %v",err)}
+ future:=e
+ future.ID="postflight-epoch-future"
+ future.AvailableAt=cut.Add(110*time.Second)
+ future.ObservedAt=future.AvailableAt.Add(-time.Second)
+ future.OccurredAt=future.AvailableAt.Add(-2*time.Second)
+ committed,err:=s.Put(ctx,future,e.Embedding,"future-only-epoch-proof")
+ if err!=nil||committed.Duplicate||committed.Snapshot.EvidenceEpoch<=before.EvidenceEpoch{
+  return fmt.Errorf("future-only epoch fixture not committed: %v",err)
+ }
+ hits:=s.fixedRead.hits.Load()
+ cached,_,after,used,err:=s.ResearchFixedRead(ctx,tenant,e.Embedding,cut,20)
+ if err!=nil||!used||after!=committed.Snapshot||s.fixedRead.hits.Load()!=hits+1{
+  return fmt.Errorf("did not bind fresh decision epoch on a real hit: %v",err)
+ }
+ a,aErr:=json.Marshal(original)
+ b,bErr:=json.Marshal(cached)
+ if aErr!=nil||bErr!=nil||!bytes.Equal(a,b){return fmt.Errorf("future-only Capture changed fixed-cutoff nomination")}
+ return nil
+}

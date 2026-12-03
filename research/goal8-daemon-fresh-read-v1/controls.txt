@@ -1,0 +1,60 @@
+=== RUN   TestResearchAuditCutoff
+=== RUN   TestResearchAuditCutoff/memory
+=== RUN   TestResearchAuditCutoff/memory/other-future/before
+=== RUN   TestResearchAuditCutoff/memory/other-future/after-read
+=== RUN   TestResearchAuditCutoff/memory/same-future/before
+=== RUN   TestResearchAuditCutoff/memory/same-future/after-read
+=== RUN   TestResearchAuditCutoff/memory/at-cutoff/before
+=== RUN   TestResearchAuditCutoff/memory/at-cutoff/after-read
+=== RUN   TestResearchAuditCutoff/memory/before-cutoff/before
+=== RUN   TestResearchAuditCutoff/memory/before-cutoff/after-read
+=== RUN   TestResearchAuditCutoff/memory/delete/before
+=== RUN   TestResearchAuditCutoff/memory/delete/after-read
+=== RUN   TestResearchAuditCutoff/memory/older-anchor/before
+=== RUN   TestResearchAuditCutoff/memory/same-version-mismatch/before
+=== RUN   TestResearchAuditCutoff/embedded
+=== RUN   TestResearchAuditCutoff/embedded/other-future/before
+=== RUN   TestResearchAuditCutoff/embedded/other-future/after-read
+=== RUN   TestResearchAuditCutoff/embedded/same-future/before
+=== RUN   TestResearchAuditCutoff/embedded/same-future/after-read
+=== RUN   TestResearchAuditCutoff/embedded/at-cutoff/before
+=== RUN   TestResearchAuditCutoff/embedded/at-cutoff/after-read
+=== RUN   TestResearchAuditCutoff/embedded/before-cutoff/before
+=== RUN   TestResearchAuditCutoff/embedded/before-cutoff/after-read
+=== RUN   TestResearchAuditCutoff/embedded/delete/before
+=== RUN   TestResearchAuditCutoff/embedded/delete/after-read
+=== RUN   TestResearchAuditCutoff/embedded/older-anchor/before
+=== RUN   TestResearchAuditCutoff/embedded/same-version-mismatch/before
+--- PASS: TestResearchAuditCutoff (1.01s)
+    --- PASS: TestResearchAuditCutoff/memory (0.00s)
+        --- PASS: TestResearchAuditCutoff/memory/other-future/before (0.00s)
+        --- PASS: TestResearchAuditCutoff/memory/other-future/after-read (0.00s)
+        --- PASS: TestResearchAuditCutoff/memory/same-future/before (0.00s)
+        --- PASS: TestResearchAuditCutoff/memory/same-future/after-read (0.00s)
+        --- PASS: TestResearchAuditCutoff/memory/at-cutoff/before (0.00s)
+        --- PASS: TestResearchAuditCutoff/memory/at-cutoff/after-read (0.00s)
+        --- PASS: TestResearchAuditCutoff/memory/before-cutoff/before (0.00s)
+        --- PASS: TestResearchAuditCutoff/memory/before-cutoff/after-read (0.00s)
+        --- PASS: TestResearchAuditCutoff/memory/delete/before (0.00s)
+        --- PASS: TestResearchAuditCutoff/memory/delete/after-read (0.00s)
+        --- PASS: TestResearchAuditCutoff/memory/older-anchor/before (0.00s)
+        --- PASS: TestResearchAuditCutoff/memory/same-version-mismatch/before (0.00s)
+    --- PASS: TestResearchAuditCutoff/embedded (1.00s)
+        --- PASS: TestResearchAuditCutoff/embedded/other-future/before (0.09s)
+        --- PASS: TestResearchAuditCutoff/embedded/other-future/after-read (0.08s)
+        --- PASS: TestResearchAuditCutoff/embedded/same-future/before (0.08s)
+        --- PASS: TestResearchAuditCutoff/embedded/same-future/after-read (0.08s)
+        --- PASS: TestResearchAuditCutoff/embedded/at-cutoff/before (0.08s)
+        --- PASS: TestResearchAuditCutoff/embedded/at-cutoff/after-read (0.08s)
+        --- PASS: TestResearchAuditCutoff/embedded/before-cutoff/before (0.08s)
+        --- PASS: TestResearchAuditCutoff/embedded/before-cutoff/after-read (0.08s)
+        --- PASS: TestResearchAuditCutoff/embedded/delete/before (0.09s)
+        --- PASS: TestResearchAuditCutoff/embedded/delete/after-read (0.09s)
+        --- PASS: TestResearchAuditCutoff/embedded/older-anchor/before (0.08s)
+        --- PASS: TestResearchAuditCutoff/embedded/same-version-mismatch/before (0.08s)
+=== RUN   TestResearchAuditWakeBudget
+=== RUN   TestResearchAuditWakeBudget/reserved_lane
+--- PASS: TestResearchAuditWakeBudget (0.00s)
+    --- PASS: TestResearchAuditWakeBudget/reserved_lane (0.00s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/service	2.312s
