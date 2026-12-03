@@ -21,6 +21,9 @@ make check build VERSION=0.1.0-rc.0
 The Go binary is built with path trimming, a fixed version, no VCS-dependent
 metadata, and an empty Go build ID. The TypeScript adapter is built from the
 committed lockfile. CI runs the same race, vet, type, unit, and build gates.
+The Go gate covers `cmd/`, `internal/`, and `benchmark/`. Research packages
+are not release targets: some require overlays or long-running lab fixtures.
+Use each study's documented runner to verify its evidence separately.
 
 Raw session-derived replay corpora are intentionally excluded from Git. Frozen
 protocols, aggregate reports, and compact evidence remain versioned. A report

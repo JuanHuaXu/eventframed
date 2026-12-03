@@ -28,5 +28,5 @@ jobs:
       - name: Audit shipped adapter dependencies
         working-directory: plugin
         run: npm audit --omit=dev
-      - name: Test and build RC artifacts
+      - name: Test release packages and build RC artifacts
         run: make check build VERSION=0.1.0-rc.0
