@@ -1,0 +1,39 @@
+package journalgen
+
+import (
+ "context"
+ "errors"
+ "fmt"
+ "os"
+ "path/filepath"
+ "testing"
+)
+
+func TestResearchEarlyPartBudget(t *testing.T){
+ if !directPartsFit(31,false)||directPartsFit(32,false)||
+  !directPartsFit(30,true)||directPartsFit(31,true){t.Fatal("incorrect active or pending count")}
+ ctx:=context.Background()
+ root:=filepath.Join(t.TempDir(),"journal")
+ j,e:=Open(root,true)
+ if e!=nil{t.Fatal(e)}
+ defer j.Close()
+ j.ResearchEnableDirectSeal()
+ j.ResearchEnableEarlyPartBudget()
+ j.ResearchLocalArchivedParts()
+ for i:=0;i<31;i++{
+  if e=j.Put(fmt.Sprintf("edge-%d",i),[]byte("durable"));e!=nil{t.Fatal(e)}
+  if _,e=j.RotateBothAuthorities(true,true);e!=nil{t.Fatal(e)}
+ }
+ if _,_,e=j.ArchiveAfterProof(ctx,"backup-exact-limit",directTestPeer,nil,nil);e!=nil{
+  t.Fatalf("rejected at exact part limit: %v",e)
+ }
+ if _,e=j.RotateBothAuthorities(true,true);e!=nil{t.Fatal(e)}
+ called:=false
+ peer:=func(d *os.File)([]byte,error){called=true;return directTestPeer(d)}
+ if _,_,e=j.ArchiveAfterProof(ctx,"backup-over-limit",peer,nil,nil);!errors.Is(e,ErrEarlyPartBudget)||called{
+  t.Fatalf("early refusal=%v, peer called=%t",e,called)
+ }
+ if _,e=os.Lstat(filepath.Join(root,"backup-over-limit"));!errors.Is(e,os.ErrNotExist){
+  t.Fatalf("refused offer created a stage: %v",e)
+ }
+}

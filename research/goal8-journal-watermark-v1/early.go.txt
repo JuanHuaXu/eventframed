@@ -1,0 +1,14 @@
+package journalgen
+
+import "fmt"
+
+var ErrEarlyPartBudget=fmt.Errorf("%w: captured part count",ErrDirectBudget)
+
+func directPartsFit(frozen int,pending bool)bool{
+ current:=frozen+1
+ if pending{current++}
+ return current<=directParts
+}
+
+// Set only before fixture workers start.
+func (j *Journal) ResearchEnableEarlyPartBudget(){j.earlyPartBudget=true}

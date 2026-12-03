@@ -1,0 +1,4 @@
+package libravdbstore
+
+func (s *Store) ResearchEnableEarlyPartBudget(){s.gen.ResearchEnableEarlyPartBudget()}
+func (s *Store) ResearchFrozenParts()int{return s.gen.ResearchGenerationShape().Frozen}
