@@ -1,0 +1,90 @@
+=== RUN   TestResearchCaptureGroupProcessCuts
+=== RUN   TestResearchCaptureGroupProcessCuts/before-commit
+=== RUN   TestResearchCaptureGroupProcessCuts/after-commit
+--- PASS: TestResearchCaptureGroupProcessCuts (0.34s)
+    --- PASS: TestResearchCaptureGroupProcessCuts/before-commit (0.18s)
+    --- PASS: TestResearchCaptureGroupProcessCuts/after-commit (0.15s)
+=== RUN   TestResearchCaptureQueueGroupLifecycle
+--- PASS: TestResearchCaptureQueueGroupLifecycle (0.13s)
+=== RUN   TestResearchCaptureTimedRestart
+=== RUN   TestResearchCaptureTimedRestart/0/1
+TIMED_RESTART {"ack_ns":19520542,"cap":1,"journals":16,"open_ns":14790709,"pair":0,"replayed":257}
+=== RUN   TestResearchCaptureTimedRestart/0/4
+TIMED_RESTART {"ack_ns":20477792,"cap":4,"journals":16,"open_ns":13223208,"pair":0,"replayed":257}
+=== RUN   TestResearchCaptureTimedRestart/1/4
+TIMED_RESTART {"ack_ns":19194792,"cap":4,"journals":16,"open_ns":12919708,"pair":1,"replayed":257}
+=== RUN   TestResearchCaptureTimedRestart/1/1
+TIMED_RESTART {"ack_ns":20566750,"cap":1,"journals":16,"open_ns":15589000,"pair":1,"replayed":257}
+=== RUN   TestResearchCaptureTimedRestart/2/1
+TIMED_RESTART {"ack_ns":22471500,"cap":1,"journals":16,"open_ns":15811083,"pair":2,"replayed":257}
+=== RUN   TestResearchCaptureTimedRestart/2/4
+TIMED_RESTART {"ack_ns":18703833,"cap":4,"journals":16,"open_ns":12992417,"pair":2,"replayed":257}
+--- PASS: TestResearchCaptureTimedRestart (6.96s)
+    --- PASS: TestResearchCaptureTimedRestart/0/1 (1.91s)
+    --- PASS: TestResearchCaptureTimedRestart/0/4 (0.55s)
+    --- PASS: TestResearchCaptureTimedRestart/1/4 (0.56s)
+    --- PASS: TestResearchCaptureTimedRestart/1/1 (1.52s)
+    --- PASS: TestResearchCaptureTimedRestart/2/1 (1.78s)
+    --- PASS: TestResearchCaptureTimedRestart/2/4 (0.64s)
+=== RUN   TestClonePair
+--- PASS: TestClonePair (0.11s)
+=== RUN   TestFairCorpusWriterPrecedesLateReader
+--- PASS: TestFairCorpusWriterPrecedesLateReader (0.00s)
+=== RUN   TestFairCorpusCancellationUnqueues
+--- PASS: TestFairCorpusCancellationUnqueues (0.00s)
+=== RUN   TestJointFenceRetryReleasesOuter
+--- PASS: TestJointFenceRetryReleasesOuter (0.01s)
+=== RUN   TestGenerationNativePair
+--- PASS: TestGenerationNativePair (0.12s)
+=== RUN   TestInitialHandoffWaitDoesNotHoldCorpus
+--- PASS: TestInitialHandoffWaitDoesNotHoldCorpus (0.12s)
+=== RUN   TestPairedBackupCuts
+=== RUN   TestPairedBackupCuts/backup-corpus
+PAIR_CUT backup-corpus refused
+=== RUN   TestPairedBackupCuts/backup-staged
+PAIR_CUT backup-staged refused
+=== RUN   TestPairedBackupCuts/backup-copied
+PAIR_CUT backup-copied refused
+=== RUN   TestPairedBackupCuts/backup-committed
+PAIR_CUT backup-committed restored
+--- PASS: TestPairedBackupCuts (0.32s)
+    --- PASS: TestPairedBackupCuts/backup-corpus (0.07s)
+    --- PASS: TestPairedBackupCuts/backup-staged (0.07s)
+    --- PASS: TestPairedBackupCuts/backup-copied (0.07s)
+    --- PASS: TestPairedBackupCuts/backup-committed (0.10s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/store/libravdbstore	8.333s
+=== RUN   TestFinalPublicationLeavesSuccessorWritable
+--- PASS: TestFinalPublicationLeavesSuccessorWritable (0.07s)
+=== RUN   TestFinalPublicationCuts
+=== RUN   TestFinalPublicationCuts/final-before-disk
+=== RUN   TestFinalPublicationCuts/final-after-disk
+--- PASS: TestFinalPublicationCuts (0.20s)
+    --- PASS: TestFinalPublicationCuts/final-before-disk (0.10s)
+    --- PASS: TestFinalPublicationCuts/final-after-disk (0.10s)
+=== RUN   TestWritesDuringPending
+--- PASS: TestWritesDuringPending (0.10s)
+=== RUN   TestPendingRecovery
+=== RUN   TestPendingRecovery/offlock-next-ready
+=== RUN   TestPendingRecovery/pending-published
+=== RUN   TestPendingRecovery/offlock-verified
+=== RUN   TestPendingRecovery/offlock-published
+=== RUN   TestPendingRecovery/corrupted-pending
+--- PASS: TestPendingRecovery (0.48s)
+    --- PASS: TestPendingRecovery/offlock-next-ready (0.08s)
+    --- PASS: TestPendingRecovery/pending-published (0.11s)
+    --- PASS: TestPendingRecovery/offlock-verified (0.12s)
+    --- PASS: TestPendingRecovery/offlock-published (0.10s)
+    --- PASS: TestPendingRecovery/corrupted-pending (0.07s)
+=== RUN   TestInitialAuthorityProcessCuts
+=== RUN   TestInitialAuthorityProcessCuts/initial-before-disk
+=== RUN   TestInitialAuthorityProcessCuts/initial-after-disk
+--- PASS: TestInitialAuthorityProcessCuts (0.18s)
+    --- PASS: TestInitialAuthorityProcessCuts/initial-before-disk (0.08s)
+    --- PASS: TestInitialAuthorityProcessCuts/initial-after-disk (0.10s)
+=== RUN   TestProofRetainsOfferBoundary
+--- PASS: TestProofRetainsOfferBoundary (0.11s)
+=== RUN   TestVerifiedImportBounds
+--- PASS: TestVerifiedImportBounds (0.03s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/journalgen	1.326s
