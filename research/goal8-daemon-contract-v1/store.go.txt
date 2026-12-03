@@ -1,0 +1,166 @@
+package libravdbstore
+
+import (
+ "context"
+ "encoding/json"
+ "errors"
+ "fmt"
+ "io"
+ "os"
+ "path/filepath"
+ "reflect"
+ "sort"
+ "strconv"
+ "strings"
+ "sync"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/journalgen"
+)
+
+type researchDaemonState struct{
+ root,policy string
+ rotate sync.Mutex
+ rotated int
+ jobs chan int
+ slot chan struct{}
+ wg sync.WaitGroup
+ mu sync.Mutex
+ err error
+}
+
+func ResearchDaemonFixturePath(root,db,delta,listen string)bool{
+ if !filepath.IsAbs(root)||filepath.Clean(root)!=root||
+  db!=filepath.Join(root,"corpus.libra")||delta!=filepath.Join(root,"delta.db")||
+  listen!="unix://"+filepath.Join(root,"daemon.sock"){return false}
+ st,e:=os.Lstat(root)
+ return e==nil&&st.IsDir()&&st.Mode().Perm()&0077==0&&strings.HasPrefix(filepath.Base(root),"ef-dc-")
+}
+
+func (s *Store) ResearchEnableDaemonFixture(root,policy string)error{
+ if s.gen==nil||s.researchDaemon!=nil||policy!="off"&&policy!="interleave"&&policy!="serial"{
+  return errors.New("invalid daemon fixture mode")
+ }
+ s.ResearchEnableCaptureQueue(4,nil)
+ s.ResearchEnableLocalParts()
+ s.ResearchEnableDirectSeal()
+ s.ResearchEnableEarlyPartBudget()
+ r:=&researchDaemonState{root:root,policy:policy,jobs:make(chan int,1),slot:make(chan struct{},1)}
+ s.researchDaemon=r
+ r.wg.Go(func(){
+  for n:=range r.jobs{
+   ctx,cancel:=context.WithTimeout(context.Background(),5*time.Second)
+   _,e:=s.ResearchPartMaintenance(ctx,n)
+   cancel()
+   if e!=nil{r.mu.Lock();r.err=errors.Join(r.err,e);r.mu.Unlock()}
+  }
+ })
+ return nil
+}
+
+func (s *Store) researchDaemonClose(){
+ r:=s.researchDaemon
+ close(r.jobs)
+ r.wg.Wait()
+}
+
+func (s *Store) researchDaemonRotate(ctx context.Context)error{
+ r:=s.researchDaemon
+ r.rotate.Lock()
+ defer r.rotate.Unlock()
+ if e:=ctx.Err();e!=nil{return e}
+ r.mu.Lock()
+ prior:=r.err
+ r.mu.Unlock()
+ if prior!=nil{return prior}
+ if _,e:=s.ResearchRotateAuthority(true,true);e!=nil{return e}
+ r.rotated++
+ if r.rotated%4==0{
+  select{case r.jobs<-r.rotated:default:return errors.New("fixture compaction slot full")}
+ }
+ return nil
+}
+
+func validDaemonArchive(n string)bool{
+ if !strings.HasPrefix(n,"backup-"){return false}
+ k:=strings.TrimPrefix(n,"backup-")
+ if len(k)!=3{return false}
+ v,e:=strconv.Atoi(k)
+ return e==nil&&v>=0&&fmt.Sprintf("%03d",v)==k
+}
+
+func (s *Store) researchDaemonBackup(ctx context.Context,destination string)error{
+ r:=s.researchDaemon
+ n:=filepath.Base(destination)
+ if r.policy=="off"||!validDaemonArchive(n)||destination!=filepath.Join(r.root,n){
+  return errors.New("fixture backup destination refused")
+ }
+ select{case r.slot<-struct{}{}:default:return errors.New("fixture backup slot busy")}
+ defer func(){<-r.slot}()
+ offered:=time.Now()
+ seal,cancel:=context.WithDeadline(ctx,offered.Add(1400*time.Millisecond))
+ defer cancel()
+ admission,stop:=context.WithDeadline(seal,offered.Add(25*time.Millisecond))
+ defer stop()
+ if r.policy=="serial"{seal=journalgen.WithResearchFrozenSync(seal,1)}
+ _,e:=s.ResearchGenerationPairFences(seal,admission,n,false,func()error{
+  timer:=time.NewTimer(time.Until(offered.Add(65*time.Millisecond)))
+  defer timer.Stop()
+  select{case <-timer.C:return seal.Err();case <-seal.Done():return seal.Err()}
+ })
+ if errors.Is(e,journalgen.ErrDirectBudget)||errors.Is(e,context.DeadlineExceeded){
+  if canceled:=s.ResearchCancelGenerationStage(n);canceled!=nil{return errors.Join(e,canceled)}
+ }
+ return e
+}
+
+type researchDaemonArchive struct{
+ Name string
+ Events,Journals []string
+}
+type researchDaemonProof struct{
+ Live researchDaemonArchive
+ Archives []researchDaemonArchive
+}
+
+// Use only after the serving process is reaped; this verifies the immutable
+// paired archive bytes independently of the HTTP backup acknowledgment.
+func (s *Store) ResearchDaemonVerify(ctx context.Context,root string,out io.Writer)error{
+ events,e:=s.ListAllEvents(ctx)
+ if e!=nil{return e}
+ journals,e:=s.ResearchArchivedJournals(ctx)
+ if e!=nil{return e}
+ liveEvents,liveJournals:=map[string]any{},map[string]any{}
+ var proof researchDaemonProof
+ for _,x:=range events{liveEvents[x.ID]=x;proof.Live.Events=append(proof.Live.Events,x.ID)}
+ for _,x:=range journals{liveJournals[x.ID]=x;proof.Live.Journals=append(proof.Live.Journals,x.ID)}
+ sort.Strings(proof.Live.Events)
+ sort.Strings(proof.Live.Journals)
+ paths,e:=os.ReadDir(s.generationRoot())
+ if e!=nil{return e}
+ for _,p:=range paths{
+  n:=p.Name()
+  if !p.IsDir()||!validDaemonArchive(n){continue}
+  if _,e=os.Stat(filepath.Join(s.generationRoot(),n,"MANIFEST.json"));errors.Is(e,os.ErrNotExist){continue}else if e!=nil{return e}
+  dest:=filepath.Join(root,"verify-"+n)
+  x,e:=s.ResearchRestoreDirect(ctx,n,dest,s.config)
+  if e!=nil{return fmt.Errorf("verify archive %s: %w",n,e)}
+  ev,evErr:=x.ListAllEvents(ctx)
+  js,jsErr:=x.ResearchArchivedJournals(ctx)
+  e=errors.Join(evErr,jsErr,x.Close())
+  if e!=nil{return e}
+  cut:=researchDaemonArchive{Name:n}
+  for _,v:=range ev{
+   if !reflect.DeepEqual(liveEvents[v.ID],v){return errors.New("archive event differs from live receipt")}
+   cut.Events=append(cut.Events,v.ID)
+  }
+  for _,v:=range js{
+   if !reflect.DeepEqual(liveJournals[v.ID],v){return errors.New("archive journal differs from live receipt")}
+   cut.Journals=append(cut.Journals,v.ID)
+  }
+  sort.Strings(cut.Events)
+  sort.Strings(cut.Journals)
+  proof.Archives=append(proof.Archives,cut)
+ }
+ return json.NewEncoder(out).Encode(proof)
+}

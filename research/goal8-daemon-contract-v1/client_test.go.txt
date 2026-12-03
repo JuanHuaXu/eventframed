@@ -1,0 +1,306 @@
+package main
+
+import (
+ "bytes"
+ "context"
+ "encoding/json"
+ "fmt"
+ "io"
+ "net"
+ "net/http"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "strings"
+ "sync"
+ "syscall"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/model"
+)
+
+const waveSeconds=24
+var corpusTime=time.Unix(1700000000,0).UTC()
+var asOf=corpusTime.Add(time.Minute)
+
+type daemonOffer struct{
+ Op,ID,Journal string
+ Offer,Start,Done int64
+ Code int
+ Error string
+}
+type daemonArchive struct{Name string; Events,Journals []string}
+type daemonProof struct{Live daemonArchive;Archives []daemonArchive}
+type daemonWave struct{
+ Seed int
+ Policy string
+ Refusals int
+ ReadyNS,FreshNS int64
+ Replayed,Archives,LiveJournals,ArchivedJournalChecks int
+ Background model.BackgroundFuzzQueueStatus
+ Offers []daemonOffer
+}
+type daemonProcess struct{
+ command *exec.Cmd
+ file *os.File
+ client *http.Client
+ active bool
+}
+
+func labCommand(t *testing.T,root,policy string,reopen,verify bool)*exec.Cmd{
+ t.Helper()
+ binary:=os.Getenv("EF_DAEMON_FIXTURE_EXE")
+ if binary==""{t.Fatal("fixture executable missing")}
+ cmd:=exec.Command(binary,
+  "--listen","unix://"+filepath.Join(root,"daemon.sock"),"--database",filepath.Join(root,"corpus.libra"),
+  "--rank-delta-sqlite",filepath.Join(root,"delta.db"),"--dimension","64","--quantization","none",
+  "--embedder","hash","--background-fuzz=true","--background-fuzz-certainty=.8","--log-level","error")
+ cmd.Env=[]string{"HOME="+root,"GOMAXPROCS=4","EF_DAEMON_FIXTURE_ROOT="+root,"EF_DAEMON_FIXTURE_POLICY="+policy}
+ if reopen{cmd.Env=append(cmd.Env,"EF_DAEMON_FIXTURE_REOPEN=1")}
+ if verify{cmd.Env=append(cmd.Env,"EF_DAEMON_FIXTURE_VERIFY=1")}
+ return cmd
+}
+func startDaemon(t *testing.T,root,policy string,reopen bool)*daemonProcess{
+ t.Helper()
+ cmd:=labCommand(t,root,policy,reopen,false)
+ name:="boot.log";if reopen{name="restart.log"}
+ f,e:=os.OpenFile(filepath.Join(root,name),os.O_WRONLY|os.O_CREATE|os.O_EXCL,0600)
+ if e!=nil{t.Fatal(e)}
+ cmd.Stdout=f
+ cmd.Stderr=f
+ if e=cmd.Start();e!=nil{f.Close();t.Fatal(e)}
+ tr:=&http.Transport{MaxIdleConns:256,MaxIdleConnsPerHost:256}
+ tr.DialContext=func(ctx context.Context,_,_ string)(net.Conn,error){
+  return (&net.Dialer{}).DialContext(ctx,"unix",filepath.Join(root,"daemon.sock"))
+ }
+ p:=&daemonProcess{cmd,f,&http.Client{Transport:tr,Timeout:3*time.Second},true}
+ t.Cleanup(func(){if p.active{_ =p.command.Process.Kill();_ =p.command.Wait();_ =p.file.Close();p.client.CloseIdleConnections()}})
+ return p
+}
+func (p *daemonProcess) kill(t *testing.T){
+ t.Helper()
+ p.client.CloseIdleConnections()
+ if e:=p.command.Process.Kill();e!=nil{t.Fatal(e)}
+ e:=p.command.Wait()
+ p.active=false
+ _=p.file.Close()
+ st,ok:=p.command.ProcessState.Sys().(syscall.WaitStatus)
+ if e==nil||!ok||!st.Signaled()||st.Signal()!=syscall.SIGKILL{t.Fatalf("old daemon not reaped after SIGKILL: %v",e)}
+}
+func wire(c *http.Client,path string,payload,result any)(int,error){
+ var b io.Reader
+ method:=http.MethodGet
+ if payload!=nil{
+  j,e:=json.Marshal(payload)
+  if e!=nil{return 0,e}
+  b=bytes.NewReader(j)
+  method=http.MethodPost
+ }
+ r,e:=http.NewRequest(method,"http://fixture"+path,b)
+ if e!=nil{return 0,e}
+ r.Header.Set("Content-Type","application/json")
+ x,e:=c.Do(r)
+ if e!=nil{return 0,e}
+ defer x.Body.Close()
+ if x.StatusCode==200&&result!=nil{return x.StatusCode,json.NewDecoder(x.Body).Decode(result)}
+ _,e=io.Copy(io.Discard,x.Body)
+ return x.StatusCode,e
+}
+func readyDaemon(t *testing.T,p *daemonProcess){
+ t.Helper()
+ stop:=time.Now().Add(5*time.Second)
+ for time.Now().Before(stop){
+  var r model.ReadinessResponse
+  if c,e:=wire(p.client,"/v1/ready",nil,&r);e==nil&&c==200&&r.StoreReady{return}
+  time.Sleep(2*time.Millisecond)
+ }
+ b,_:=os.ReadFile(p.file.Name())
+ t.Fatalf("fixture did not become ready: %.2000s",b)
+}
+func turn(id,tenant string,n int,when time.Time)model.CaptureTurnRequest{
+ return model.CaptureTurnRequest{ProtocolVersion:model.ProtocolVersion,IdempotencyKey:id,Turn:model.TurnCapture{
+  ID:id,TenantID:tenant,SessionID:"session",Sequence:uint64(n+1),UserText:"Where is the calibration beacon?",
+  AssistantText:fmt.Sprintf("The calibration beacon is in rack number %d.",n),
+  OccurredAt:when.Add(-2*time.Second),ObservedAt:when.Add(-time.Second),AvailableAt:when}}
+}
+func recallPayload(id string)model.RecallRequest{
+ return model.RecallRequest{ProtocolVersion:model.ProtocolVersion,TenantID:"history",SessionID:"session",
+  Query:"calibration beacon "+id,AsOf:asOf,RecallK:8,PackK:4,TokenBudget:1024}
+}
+func captureOK(t *testing.T,p *daemonProcess,req model.CaptureTurnRequest,duplicate bool){
+ t.Helper()
+ var r model.ObserveResponse
+ if c,e:=wire(p.client,"/v1/turns:capture",req,&r);e!=nil||c!=200||r.EventID!=req.Turn.ID||r.Duplicate!=duplicate{
+  t.Fatalf("capture %s failed (%d, duplicate %t): %v",req.Turn.ID,c,r.Duplicate,e)
+ }
+}
+func safeRecall(b model.ContextPacket)bool{
+ if len(b.Candidates)==0||!b.BayesianShadow.JournalDurable||b.BayesianShadow.JournalID==""{return false}
+ for _,x:=range b.Candidates{
+  if x.Event.ID=="late"||x.Event.AvailableAt.After(asOf){return false}
+ }
+ return true
+}
+func confirmLate(t *testing.T,p *daemonProcess,key string){
+ t.Helper()
+ var r model.ContextPacket
+ if c,e:=wire(p.client,"/v1/context:recall",recallPayload(key),&r);e!=nil||c!=200||!safeRecall(r){
+  t.Fatalf("as-of/durable Recall failed: %d %v",c,e)
+ }
+}
+func makeOffers(seed int,policy string)[]daemonOffer{
+ var out []daemonOffer
+ for block:=0;block<4;block++{
+  burst:=(block+seed%2)%2==1
+  for _,op:=range []string{"capture","recall","audit","rotate","backup"}{
+   n:=map[string]int{"capture":240,"recall":600,"audit":72,"rotate":10,"backup":6}[op]
+   if op=="backup"&&policy=="off"{continue}
+   for j:=0;j<n;j++{
+    var at int
+    switch op{
+    case "capture":
+     at=j*25;if burst{at=j/4*100+j%4*2}
+    case "recall":
+     at=j*10+1;if burst{at=j/10*100+j%10*2+1}
+    case "audit":at=j/3*250+3
+    case "rotate":at=j*500+495
+    case "backup":at=[]int{805,1205,2405,2805,4005,4405}[j]
+    }
+    out=append(out,daemonOffer{Op:op,ID:fmt.Sprintf("%s-%03d",op,block*n+j),Offer:int64(block*6000+at)*1e6})
+   }
+  }
+ }
+ return out
+}
+func serviceOffer(p *daemonProcess,root string,o *daemonOffer){
+ var e error
+ switch o.Op{
+ case "capture":
+  var r model.ObserveResponse
+  o.Code,e=wire(p.client,"/v1/turns:capture",turn(o.ID,"captures",0,corpusTime.Add(2*time.Minute)),&r)
+  if e==nil&&o.Code==200&&(r.Duplicate||r.EventID!=o.ID){e=fmt.Errorf("capture result mismatch")}
+ case "recall","audit":
+  var r model.ContextPacket
+  o.Code,e=wire(p.client,"/v1/context:recall",recallPayload(o.ID),&r)
+  if e==nil&&o.Code==200{
+   if !safeRecall(r){e=fmt.Errorf("invalid historical packet")}else{o.Journal=r.BayesianShadow.JournalID}
+  }
+ case "rotate":
+  o.Code,e=wire(p.client,"/v1/maintenance:compact",map[string]string{"protocol_version":model.ProtocolVersion},nil)
+ case "backup":
+  o.Code,e=wire(p.client,"/v1/maintenance:backup",model.BackupRequest{ProtocolVersion:model.ProtocolVersion,Destination:filepath.Join(root,o.ID)},nil)
+ }
+ if e!=nil{o.Error=e.Error()}
+}
+func checkArchiveProof(t *testing.T,z *daemonWave,p daemonProof){
+ t.Helper()
+ live,journals:=stringSet(p.Live.Events),stringSet(p.Live.Journals)
+ backups:=map[string]daemonOffer{}
+ for _,o:=range z.Offers{
+  if o.Error!=""{t.Fatalf("invalid contract result for %s: %s",o.Op,o.Error)}
+  if o.Code!=200{continue}
+  if o.Op=="capture"&&!live[o.ID]{t.Fatal("lost acknowledged live Capture")}
+  if o.Journal!=""&&!journals[o.Journal]{t.Fatal("lost acknowledged live journal")}
+  if o.Op=="backup"{backups[o.ID]=o}
+ }
+ seen:=map[string]bool{}
+ for _,b:=range p.Archives{
+  if b.Name=="backup-950"||b.Name=="backup-951"{continue}
+  o,ok:=backups[b.Name]
+  if !ok||seen[b.Name]{t.Fatal("archive without unique backup acknowledgment")}
+  seen[b.Name]=true
+  es,js:=stringSet(b.Events),stringSet(b.Journals)
+  if es["after-backups"]||es["fresh-after-reap"]{t.Fatal("future Capture entered archive")}
+  for _,v:=range z.Offers{
+   if v.Code!=200{continue}
+   if v.Op=="capture"&&(v.Done<=o.Start&&!es[v.ID]||v.Start>o.Done&&es[v.ID]){t.Fatal("archive Capture cut mismatch")}
+   if v.Journal!=""{
+    if v.Done<=o.Start&&!js[v.Journal]||v.Start>o.Done&&js[v.Journal]{t.Fatal("archive journal cut mismatch")}
+    if v.Done<=o.Start{z.ArchivedJournalChecks++}
+   }
+  }
+ }
+ if len(seen)!=len(backups){t.Fatal("acknowledged backup missing from verified archive proof")}
+ z.Archives=len(seen)
+ z.LiveJournals=len(journals)
+}
+func stringSet(xs []string)map[string]bool{
+ m:=make(map[string]bool,len(xs))
+ for _,s:=range xs{m[s]=true}
+ return m
+}
+func daemonContractWave(t *testing.T,seed int,policy string){
+ root,e:=os.MkdirTemp("/tmp","ef-dc-")
+ if e!=nil{t.Fatal(e)}
+ t.Cleanup(func(){_ =os.RemoveAll(root)})
+ p:=startDaemon(t,root,policy,false)
+ readyDaemon(t,p)
+ for i:=0;i<8;i++{captureOK(t,p,turn(fmt.Sprintf("historical-%d",i),"history",i,corpusTime),false)}
+ captureOK(t,p,turn("late","history",8,corpusTime.Add(2*time.Minute)),false)
+ confirmLate(t,p,"before")
+ z:=daemonWave{Seed:seed,Policy:policy,Offers:makeOffers(seed,policy)}
+ if policy!="off"{
+  var a,b daemonOffer
+  a.Op,a.ID,b.Op,b.ID="backup","backup-950","backup","backup-951"
+  var w sync.WaitGroup
+  w.Go(func(){serviceOffer(p,root,&a)})
+  w.Go(func(){serviceOffer(p,root,&b)})
+  w.Wait()
+  if a.Error!=""||b.Error!=""||!(a.Code==200&&b.Code==400||a.Code==400&&b.Code==200){
+   t.Fatalf("backup slot control: %+v %+v",a,b)
+  }
+  z.Refusals=1
+ }
+ start:=time.Now().Add(150*time.Millisecond)
+ var work sync.WaitGroup
+ for i:=range z.Offers{
+  o:=&z.Offers[i]
+  work.Go(func(){
+   if d:=time.Until(start.Add(time.Duration(o.Offer)));d>0{time.Sleep(d)}
+   o.Start=time.Since(start).Nanoseconds()
+   serviceOffer(p,root,o)
+   o.Done=time.Since(start).Nanoseconds()
+  })
+ }
+ work.Wait()
+ if c,e:=wire(p.client,"/v1/invariants:fuzz-queue",nil,&z.Background);e!=nil||c!=200||!z.Background.Enabled{
+  t.Fatal("background audit queue unavailable")
+ }
+ captureOK(t,p,turn("after-backups","captures",0,corpusTime.Add(2*time.Minute)),false)
+ p.kill(t)
+ restart:=time.Now()
+ q:=startDaemon(t,root,policy,true)
+ readyDaemon(t,q)
+ z.ReadyNS=time.Since(restart).Nanoseconds()
+ captureOK(t,q,turn("fresh-after-reap","captures",0,corpusTime.Add(2*time.Minute)),false)
+ z.FreshNS=time.Since(restart).Nanoseconds()
+ confirmLate(t,q,"after-reap")
+ for _,o:=range z.Offers{
+  if o.Op=="capture"&&o.Code==200&&o.Error==""{
+   captureOK(t,q,turn(o.ID,"captures",0,corpusTime.Add(2*time.Minute)),true)
+   z.Replayed++
+  }
+ }
+ q.kill(t)
+ verify:=labCommand(t,root,policy,true,true)
+ var stderr bytes.Buffer
+ verify.Stderr=&stderr
+ raw,e:=verify.Output()
+ if e!=nil{t.Fatalf("offline paired archive verification failed: %v %s",e,strings.TrimSpace(stderr.String()))}
+ var proof daemonProof
+ if e=json.Unmarshal(raw,&proof);e!=nil{t.Fatal(e)}
+ checkArchiveProof(t,&z,proof)
+ raw,e=json.Marshal(z)
+ if e!=nil{t.Fatal(e)}
+ fmt.Printf("DAEMON_WAVE %s\n",raw)
+}
+func TestResearchDaemonContract(t *testing.T){
+ for i,seed:=range []int{208593690,1469792172}{
+  order:=[]string{"off","interleave","serial"}
+  if i==1{order[0],order[2]=order[2],order[0]}
+  for _,arm:=range order{
+   t.Run(fmt.Sprintf("%d/%s",seed,arm),func(t *testing.T){daemonContractWave(t,seed,arm)})
+  }
+ }
+}
