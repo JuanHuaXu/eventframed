@@ -43,7 +43,8 @@ for(const [i,r] of rows.entries()){
     assert.equal(p.Digest,digest[n],'corpus differs');
     assert.ok(p.HistoricExact===12&&p.LiveExact===12);
   }
-  assert.ok(r.NativeBefore.FlatAsOf.Filtered>=288&&r.NativeBefore.FlatAsOf.Fallbacks===0);
+  if(schedule?.verifySearch)schedule.verifySearch(r,k);
+  else assert.ok(r.NativeBefore.FlatAsOf.Filtered>=288&&r.NativeBefore.FlatAsOf.Fallbacks===0);
   assert.equal(r.Offers.length,3688);
   const service={},blockMisses={};
   for(const [op,[count,budget]] of Object.entries(tiers)){

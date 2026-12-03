@@ -1,0 +1,128 @@
+package libravdbstore
+
+import (
+ "context"
+ "encoding/json"
+ "os"
+ "sync"
+ "sync/atomic"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/model"
+ "github.com/JuanHuaXu/eventframed/internal/store"
+)
+
+var fixedReadEnabled=os.Getenv("EF_LAB_FIXED_READ")=="1"
+const fixedReadLimit=32
+const fixedReadBytes=4<<20
+const fixedReadVersions=256
+const fixedReadGraphBytes=64<<10
+
+type fixedReadKey struct{
+ cut time.Time
+ vector string
+ limit int
+}
+type fixedReadValue struct{
+ payload []byte
+ graph model.PredictiveGraph
+ snapshot model.Snapshot
+}
+type fixedReadState struct{
+ mu sync.RWMutex
+ entries map[fixedReadKey]fixedReadValue
+ bytes int
+ latest atomic.Pointer[time.Time]
+ hits,searches,stores,invalidated,capacity,expired atomic.Uint64
+}
+type fixedReadReport struct{
+ Hits,Searches,Stores,Invalidated,Capacity,Expired uint64
+ Entries,Bytes int
+}
+func (f *fixedReadState) report()fixedReadReport{
+ f.mu.RLock()
+ defer f.mu.RUnlock()
+ return fixedReadReport{f.hits.Load(),f.searches.Load(),f.stores.Load(),f.invalidated.Load(),f.capacity.Load(),f.expired.Load(),len(f.entries),f.bytes}
+}
+func (f *fixedReadState) clear(){
+ f.mu.Lock()
+ defer f.mu.Unlock()
+ f.invalidated.Add(uint64(len(f.entries)))
+ f.entries=nil
+ f.bytes=0
+}
+// Called under writeMu, after a successful Capture and before acknowledging it.
+func (f *fixedReadState) inserted(tenant string,at time.Time){
+ if tenant!="captures"{return}
+ if last:=f.latest.Load();last==nil||last.Before(at){f.latest.Store(&at)}
+ f.mu.Lock()
+ defer f.mu.Unlock()
+ for key,value:=range f.entries{
+  if !at.After(key.cut){
+   f.bytes-=len(value.payload)
+   delete(f.entries,key)
+   f.invalidated.Add(1)
+  }
+ }
+}
+
+func (s *Store) ResearchFixedRead(ctx context.Context,tenant string,q []float32,cut time.Time,limit int)([]store.SearchResult,model.PredictiveGraph,model.Snapshot,bool,error){
+ var graph model.PredictiveGraph
+ var snap model.Snapshot
+ f:=&s.fixedRead
+ latest:=f.latest.Load()
+ if !fixedReadEnabled||tenant!="captures"||latest==nil||!cut.Before(*latest)||len(q)!=s.config.Dimension||limit<=0||limit>128{
+  return nil,graph,snap,false,nil
+ }
+ if err:=ctx.Err();err!=nil{return nil,graph,snap,true,err}
+ encodedVector,err:=json.Marshal(q)
+ if err!=nil{return nil,graph,snap,false,nil}
+ key:=fixedReadKey{cut.UTC(),string(encodedVector),limit}
+ f.mu.RLock()
+ entry,found:=f.entries[key]
+ f.mu.RUnlock()
+ if found{
+  if g:=s.researchGraphState.view.Load();g!=nil&&g.tenant==tenant&&
+    g.snapshot.RuntimeVersion>=entry.snapshot.RuntimeVersion&&g.snapshot.RuntimeVersion-entry.snapshot.RuntimeVersion<=fixedReadVersions{
+   var result []store.SearchResult
+   if json.Unmarshal(entry.payload,&result)==nil{
+    f.hits.Add(1)
+    s.researchGraphState.hits.Add(1)
+    return result,researchCloneDaemonGraph(entry.graph),entry.snapshot,true,nil
+   }
+  }
+ }
+ graph,snap,_,err=s.ResearchReadDaemonGraphPair(ctx,tenant)
+ if err!=nil{return nil,graph,snap,true,err}
+ result,err:=s.Search(ctx,tenant,q,cut,limit)
+ f.searches.Add(1)
+ if err!=nil{return nil,graph,snap,true,err}
+ payload,marshalErr:=json.Marshal(result)
+ // The old graph and search may span only inserts strictly beyond this cutoff.
+ // Receipt insertion will check the same original witness again before persistence.
+ s.writeMu.RLock()
+ defer s.writeMu.RUnlock()
+ if !store.JournalSnapshotCompatible(snap,s.snapshot,cut,s.ingestMotion){
+  return nil,graph,snap,true,store.ErrStaleSnapshot
+ }
+ graphBytes,graphErr:=json.Marshal(graph)
+ if marshalErr==nil&&graphErr==nil&&len(graphBytes)<=fixedReadGraphBytes{
+  f.mu.Lock()
+  for k,v:=range f.entries{
+   if s.snapshot.RuntimeVersion-v.snapshot.RuntimeVersion>fixedReadVersions{
+    f.bytes-=len(v.payload)
+    delete(f.entries,k)
+    f.expired.Add(1)
+   }
+  }
+  prior,exists:=f.entries[key]
+  if (exists||len(f.entries)<fixedReadLimit)&&f.bytes-len(prior.payload)+len(payload)<=fixedReadBytes{
+   if f.entries==nil{f.entries=make(map[fixedReadKey]fixedReadValue)}
+   f.entries[key]=fixedReadValue{payload,researchCloneDaemonGraph(graph),snap}
+   f.bytes+=len(payload)-len(prior.payload)
+   f.stores.Add(1)
+  }else{f.capacity.Add(1)}
+  f.mu.Unlock()
+ }
+ return result,graph,snap,true,nil
+}
