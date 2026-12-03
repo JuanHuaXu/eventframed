@@ -1,0 +1,37 @@
+package libravdbstore
+
+import (
+ "context"
+ "time"
+)
+
+type startupCaptureKey struct{}
+
+const (
+ startupConfigured = iota
+ startupPut
+ startupEnqueue
+ startupPickup
+ startupLockBegin
+ startupLocksReady
+ startupTxBegin
+ startupTxDone
+ startupReply
+ startupMarkCount
+)
+
+type startupCaptureMarks struct{
+ origin time.Time
+ NS [startupMarkCount]int64
+}
+
+func startupCaptureTrace(ctx context.Context)*startupCaptureMarks{
+ t,_:=ctx.Value(startupCaptureKey{}).(*startupCaptureMarks)
+ return t
+}
+
+// The producer hands off this collector through the job channel, and
+// the worker hands it back through the successful reply.
+func (t *startupCaptureMarks) mark(i int){
+ if t!=nil{t.NS[i]=time.Since(t.origin).Nanoseconds()}
+}

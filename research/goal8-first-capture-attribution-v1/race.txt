@@ -1,0 +1,22 @@
+=== RUN   TestResearchSerialTimedRestart
+=== RUN   TestResearchSerialTimedRestart/955718774/same-off/0
+SERIAL_TIMED_RESTART {"ack_ns":198796500,"archive_restored":false,"captures":257,"cut":"archive-unsealed","journals":16,"kind":"same-off","open_ns":162976667,"role":0,"seed":955718774,"width":1}
+=== RUN   TestResearchSerialTimedRestart/955718774/same-off/1
+SERIAL_TIMED_RESTART {"ack_ns":193363291,"archive_restored":false,"captures":257,"cut":"archive-unsealed","journals":16,"kind":"same-off","open_ns":160858458,"role":1,"seed":955718774,"width":1}
+=== RUN   TestResearchSerialTimedRestart/955718774/cross-on/0
+SERIAL_TIMED_RESTART {"ack_ns":203489375,"archive_restored":false,"captures":257,"cut":"archive-unsealed","journals":16,"kind":"cross-on","marks_ns":[165151583,165166000,165246750,165250083,165256250,165257875,165307542,203480083,203481583],"open_ns":165145375,"role":0,"seed":955718774,"width":0}
+=== RUN   TestResearchSerialTimedRestart/955718774/cross-on/1
+SERIAL_TIMED_RESTART {"ack_ns":197150417,"archive_restored":false,"captures":257,"cut":"archive-unsealed","journals":16,"kind":"cross-on","marks_ns":[159845917,159860792,159943750,159950334,159958209,159960917,160004250,197143875,197145292],"open_ns":159836667,"role":1,"seed":955718774,"width":1}
+=== RUN   TestResearchSerialTimedRestart/955718774/cross-off/0
+SERIAL_TIMED_RESTART {"ack_ns":191553125,"archive_restored":false,"captures":257,"cut":"archive-unsealed","journals":16,"kind":"cross-off","open_ns":159889500,"role":0,"seed":955718774,"width":0}
+=== RUN   TestResearchSerialTimedRestart/955718774/cross-off/1
+SERIAL_TIMED_RESTART {"ack_ns":196972417,"archive_restored":false,"captures":257,"cut":"archive-unsealed","journals":16,"kind":"cross-off","open_ns":160231334,"role":1,"seed":955718774,"width":1}
+--- PASS: TestResearchSerialTimedRestart (31.79s)
+    --- PASS: TestResearchSerialTimedRestart/955718774/same-off/0 (5.28s)
+    --- PASS: TestResearchSerialTimedRestart/955718774/same-off/1 (5.24s)
+    --- PASS: TestResearchSerialTimedRestart/955718774/cross-on/0 (5.33s)
+    --- PASS: TestResearchSerialTimedRestart/955718774/cross-on/1 (5.32s)
+    --- PASS: TestResearchSerialTimedRestart/955718774/cross-off/0 (5.32s)
+    --- PASS: TestResearchSerialTimedRestart/955718774/cross-off/1 (5.29s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/store/libravdbstore	33.104s
