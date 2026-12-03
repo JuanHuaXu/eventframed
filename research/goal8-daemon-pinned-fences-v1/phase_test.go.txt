@@ -1,0 +1,26 @@
+package labrecall
+
+import (
+ "fmt"
+ "sync"
+ "testing"
+)
+
+func TestConcurrentPhaseReceipts(t *testing.T){
+ var tasks sync.WaitGroup
+ for i:=0;i<historicalOffers;i++{
+  tasks.Add(1)
+  go func(n int){
+   defer tasks.Done()
+   RecordPhases(PhaseReceipt{ID:fmt.Sprintf("audit-%03d",n),Writer:int64(n)})
+  }(i)
+ }
+ tasks.Wait()
+ RecordPhases(PhaseReceipt{ID:"audit-000",Writer:-1})
+ RecordPhases(PhaseReceipt{ID:"capture-000",Writer:-1})
+ records,invalid:=SnapshotPhases()
+ if len(records)!=historicalOffers||invalid!=2{t.Fatalf("collected %d, rejected %d",len(records),invalid)}
+ for i,r:=range records{
+  if r.ID!=fmt.Sprintf("audit-%03d",i)||r.Writer!=int64(i){t.Fatalf("bad identity or overwritten receipt: %+v",r)}
+ }
+}

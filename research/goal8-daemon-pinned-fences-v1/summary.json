@@ -1,0 +1,2853 @@
+{
+  "digest": {
+    "960": "cabea9a13c399762dbfe4fe76f06219a1235a834afb9c2a89b40a073a28ff1ab"
+  },
+  "waves": {
+    "10825048": {
+      "shiftedTrace": {
+        "service": {
+          "capture": {
+            "p99NS": 22899709,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 43412667,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 21499625,
+            "late": 6,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 52782584,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 68833792,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fences": {
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 16263292,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 311363,
+            "demand": {
+              "repeated": {
+                "p99NS": 23394167,
+                "late": 4
+              },
+              "distinct": {
+                "p99NS": 20075459,
+                "late": 2
+              }
+            }
+          },
+          "cold": {
+            "n": 1,
+            "ageMedianNS": 47666000,
+            "medians": {
+              "pinLookup": 37880500,
+              "scan": 117917,
+              "decode": 232917,
+              "decisionWait": 4319500,
+              "decisionBind": 583,
+              "otherNomination": 4375,
+              "model": 357666,
+              "rank": 271459,
+              "receiptWait": 83,
+              "receiptStripe": 583,
+              "journalQueue": 42,
+              "journalCommit": 844375,
+              "receiptOther": 87834,
+              "pack": 90333,
+              "residual": 3457833
+            },
+            "p95": {
+              "pinLookup": 37880500,
+              "scan": 117917,
+              "decode": 232917,
+              "decisionWait": 4319500,
+              "decisionBind": 583,
+              "otherNomination": 4375,
+              "model": 357666,
+              "rank": 271459,
+              "receiptWait": 83,
+              "receiptStripe": 583,
+              "journalQueue": 42,
+              "journalCommit": 844375,
+              "receiptOther": 87834,
+              "pack": 90333,
+              "residual": 3457833
+            },
+            "receiptGreater": 0,
+            "decisionGreater": 1,
+            "retry": 0
+          },
+          "warm": {
+            "n": 287,
+            "ageMedianNS": 3861292,
+            "medians": {
+              "pinLookup": 291,
+              "scan": 157166,
+              "decode": 286792,
+              "decisionWait": 125,
+              "decisionBind": 584,
+              "otherNomination": 750,
+              "model": 435042,
+              "rank": 348958,
+              "receiptWait": 42,
+              "receiptStripe": 708,
+              "journalQueue": 42,
+              "journalCommit": 665042,
+              "receiptOther": 107374,
+              "pack": 74125,
+              "residual": 1357667
+            },
+            "p95": {
+              "pinLookup": 708,
+              "scan": 319917,
+              "decode": 439625,
+              "decisionWait": 4948291,
+              "decisionBind": 1625,
+              "otherNomination": 1875,
+              "model": 1098333,
+              "rank": 696250,
+              "receiptWait": 4830417,
+              "receiptStripe": 1625,
+              "journalQueue": 125,
+              "journalCommit": 1473667,
+              "receiptOther": 2572417,
+              "pack": 153708,
+              "residual": 3455209
+            },
+            "receiptGreater": 56,
+            "decisionGreater": 202,
+            "retry": 0
+          },
+          "warmLate": {
+            "n": 5,
+            "ageMedianNS": 21049750,
+            "medians": {
+              "pinLookup": 333,
+              "scan": 194917,
+              "decode": 319125,
+              "decisionWait": 5857417,
+              "decisionBind": 500,
+              "otherNomination": 1208,
+              "model": 494459,
+              "rank": 356958,
+              "receiptWait": 5795584,
+              "receiptStripe": 708,
+              "journalQueue": 126,
+              "journalCommit": 698167,
+              "receiptOther": 166001,
+              "pack": 74708,
+              "residual": 3731792
+            },
+            "p95": {
+              "pinLookup": 625,
+              "scan": 252792,
+              "decode": 578459,
+              "decisionWait": 7851834,
+              "decisionBind": 625,
+              "otherNomination": 1416,
+              "model": 4777750,
+              "rank": 709209,
+              "receiptWait": 6725500,
+              "receiptStripe": 1458,
+              "journalQueue": 644375,
+              "journalCommit": 896333,
+              "receiptOther": 17889248,
+              "pack": 197125,
+              "residual": 7226042
+            },
+            "receiptGreater": 3,
+            "decisionGreater": 2,
+            "retry": 0
+          },
+          "warmTail": {
+            "n": 12,
+            "ageMedianNS": 18102375,
+            "medians": {
+              "pinLookup": 333,
+              "scan": 197792,
+              "decode": 340916,
+              "decisionWait": 5457042,
+              "decisionBind": 541,
+              "otherNomination": 1081,
+              "model": 715750,
+              "rank": 372333,
+              "receiptWait": 4802166,
+              "receiptStripe": 709,
+              "journalQueue": 42,
+              "journalCommit": 698167,
+              "receiptOther": 127083,
+              "pack": 74708,
+              "residual": 2534668
+            },
+            "p95": {
+              "pinLookup": 917,
+              "scan": 555334,
+              "decode": 578459,
+              "decisionWait": 8450167,
+              "decisionBind": 1166,
+              "otherNomination": 2791,
+              "model": 4777750,
+              "rank": 709209,
+              "receiptWait": 8197958,
+              "receiptStripe": 2000,
+              "journalQueue": 1841625,
+              "journalCommit": 3800375,
+              "receiptOther": 17889248,
+              "pack": 197125,
+              "residual": 7226042
+            },
+            "receiptGreater": 6,
+            "decisionGreater": 6,
+            "retry": 0
+          },
+          "tailReceipts": [
+            {
+              "id": "audit-090",
+              "age": 23394167,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 2,
+              "phase": {
+                "pinLookup": 625,
+                "scan": 148167,
+                "decode": 312208,
+                "decisionWait": 125,
+                "decisionBind": 458,
+                "otherNomination": 792,
+                "model": 464750,
+                "rank": 352292,
+                "pack": 53541,
+                "receiptWait": 126,
+                "receiptStripe": 1458,
+                "journalQueue": 126,
+                "journalCommit": 438459,
+                "receiptOther": 17889248,
+                "residual": 3731792
+              }
+            },
+            {
+              "id": "audit-112",
+              "age": 21499625,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 125,
+                "scan": 178542,
+                "decode": 578459,
+                "decisionWait": 5857417,
+                "decisionBind": 625,
+                "otherNomination": 623,
+                "model": 494459,
+                "rank": 356958,
+                "pack": 78958,
+                "receiptWait": 5932916,
+                "receiptStripe": 667,
+                "journalQueue": 42,
+                "journalCommit": 698167,
+                "receiptOther": 95625,
+                "residual": 7226042
+              }
+            },
+            {
+              "id": "audit-262",
+              "age": 21049750,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 292,
+                "scan": 252792,
+                "decode": 319125,
+                "decisionWait": 5543583,
+                "decisionBind": 500,
+                "otherNomination": 1250,
+                "model": 458583,
+                "rank": 362750,
+                "pack": 197125,
+                "receiptWait": 6725500,
+                "receiptStripe": 750,
+                "journalQueue": 542,
+                "journalCommit": 896333,
+                "receiptOther": 108167,
+                "residual": 6182458
+              }
+            },
+            {
+              "id": "audit-099",
+              "age": 20548250,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 417,
+                "scan": 237250,
+                "decode": 390375,
+                "decisionWait": 7789125,
+                "decisionBind": 500,
+                "otherNomination": 1416,
+                "model": 4777750,
+                "rank": 322542,
+                "pack": 70916,
+                "receiptWait": 83,
+                "receiptStripe": 667,
+                "journalQueue": 644375,
+                "journalCommit": 674542,
+                "receiptOther": 3259583,
+                "residual": 2378709
+              }
+            },
+            {
+              "id": "audit-263",
+              "age": 20075459,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 333,
+                "scan": 194917,
+                "decode": 311250,
+                "decisionWait": 7851834,
+                "decisionBind": 416,
+                "otherNomination": 1208,
+                "model": 3052083,
+                "rank": 709209,
+                "pack": 74708,
+                "receiptWait": 5795584,
+                "receiptStripe": 708,
+                "journalQueue": 41,
+                "journalCommit": 838666,
+                "receiptOther": 166001,
+                "residual": 1078501
+              }
+            },
+            {
+              "id": "audit-129",
+              "age": 19760084,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 625,
+                "scan": 257958,
+                "decode": 412625,
+                "decisionWait": 4980459,
+                "decisionBind": 1166,
+                "otherNomination": 1709,
+                "model": 1751375,
+                "rank": 554208,
+                "pack": 107666,
+                "receiptWait": 8197958,
+                "receiptStripe": 2000,
+                "journalQueue": 42,
+                "journalCommit": 830542,
+                "receiptOther": 127083,
+                "residual": 2534668
+              }
+            },
+            {
+              "id": "audit-113",
+              "age": 18102375,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 166,
+                "scan": 319917,
+                "decode": 313334,
+                "decisionWait": 6661417,
+                "decisionBind": 417,
+                "otherNomination": 582,
+                "model": 1319167,
+                "rank": 339125,
+                "pack": 69583,
+                "receiptWait": 41,
+                "receiptStripe": 542,
+                "journalQueue": 1841625,
+                "journalCommit": 597459,
+                "receiptOther": 5563750,
+                "residual": 1075250
+              }
+            },
+            {
+              "id": "audit-095",
+              "age": 17626959,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 417,
+                "scan": 184041,
+                "decode": 392708,
+                "decisionWait": 5457042,
+                "decisionBind": 541,
+                "otherNomination": 626,
+                "model": 844709,
+                "rank": 372333,
+                "pack": 67042,
+                "receiptWait": 4802166,
+                "receiptStripe": 709,
+                "journalQueue": 42,
+                "journalCommit": 794666,
+                "receiptOther": 110167,
+                "residual": 4599750
+              }
+            },
+            {
+              "id": "audit-130",
+              "age": 17220375,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 917,
+                "scan": 555334,
+                "decode": 422625,
+                "decisionWait": 8450167,
+                "decisionBind": 541,
+                "otherNomination": 1666,
+                "model": 1977583,
+                "rank": 379375,
+                "pack": 68083,
+                "receiptWait": 84,
+                "receiptStripe": 708,
+                "journalQueue": 42,
+                "journalCommit": 660042,
+                "receiptOther": 1250999,
+                "residual": 3452209
+              }
+            },
+            {
+              "id": "audit-261",
+              "age": 16374292,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 625,
+                "scan": 446542,
+                "decode": 439625,
+                "decisionWait": 5080708,
+                "decisionBind": 625,
+                "otherNomination": 2791,
+                "model": 489042,
+                "rank": 376583,
+                "pack": 76458,
+                "receiptWait": 5080625,
+                "receiptStripe": 833,
+                "journalQueue": 41,
+                "journalCommit": 815708,
+                "receiptOther": 108877,
+                "residual": 3455209
+              }
+            },
+            {
+              "id": "audit-150",
+              "age": 16007334,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 2,
+              "phase": {
+                "pinLookup": 167,
+                "scan": 189083,
+                "decode": 340916,
+                "decisionWait": 125,
+                "decisionBind": 958,
+                "otherNomination": 793,
+                "model": 621791,
+                "rank": 616167,
+                "pack": 95625,
+                "receiptWait": 3711126,
+                "receiptStripe": 1708,
+                "journalQueue": 124,
+                "journalCommit": 551166,
+                "receiptOther": 8915001,
+                "residual": 962584
+              }
+            },
+            {
+              "id": "audit-081",
+              "age": 15985375,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 292,
+                "scan": 197792,
+                "decode": 319834,
+                "decisionWait": 3150792,
+                "decisionBind": 542,
+                "otherNomination": 1081,
+                "model": 715750,
+                "rank": 383833,
+                "pack": 100250,
+                "receiptWait": 6033500,
+                "receiptStripe": 792,
+                "journalQueue": 41,
+                "journalCommit": 3800375,
+                "receiptOther": 106417,
+                "residual": 1174084
+              }
+            }
+          ],
+          "fixedTraceMisses": {
+            "observed": 5,
+            "withoutDecision": 1,
+            "withoutReceipt": 2,
+            "withoutBoth": 1
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 515,
+          "busyTicks": 132,
+          "wakeStarts": 133,
+          "dispatches": 479,
+          "pending": 7,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2402,
+              "Accepted": 372,
+              "Completed": 2,
+              "Timely": 2,
+              "Stale": 363,
+              "Failed": 0,
+              "Dropped": 1963,
+              "Dedup": 67
+            },
+            "earlier": {
+              "Nominated": 287,
+              "Accepted": 114,
+              "Completed": 114,
+              "Timely": 114,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 173,
+              "Dedup": 0
+            }
+          },
+          "timely": 116,
+          "stale": 363,
+          "failed": 0
+        }
+      },
+      "shifted": {
+        "service": {
+          "capture": {
+            "p99NS": 20889125,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 42388333,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 22627375,
+            "late": 7,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 46747416,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 68417333,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            1,
+            3,
+            0,
+            3
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fences": {
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 16607791,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 311363,
+            "demand": {
+              "repeated": {
+                "p99NS": 20300500,
+                "late": 2
+              },
+              "distinct": {
+                "p99NS": 22627375,
+                "late": 5
+              }
+            }
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 515,
+          "busyTicks": 98,
+          "wakeStarts": 99,
+          "dispatches": 479,
+          "pending": 7,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2402,
+              "Accepted": 373,
+              "Completed": 2,
+              "Timely": 2,
+              "Stale": 364,
+              "Failed": 0,
+              "Dropped": 1955,
+              "Dedup": 74
+            },
+            "earlier": {
+              "Nominated": 287,
+              "Accepted": 113,
+              "Completed": 113,
+              "Timely": 113,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 174,
+              "Dedup": 0
+            }
+          },
+          "timely": 115,
+          "stale": 364,
+          "failed": 0
+        }
+      },
+      "alignedTrace": {
+        "service": {
+          "capture": {
+            "p99NS": 27500958,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 38957458,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 50771875,
+            "late": 67,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 46530000,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 68497625,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            3,
+            33,
+            0,
+            31
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fences": {
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 16296334,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 311363,
+            "demand": {
+              "repeated": {
+                "p99NS": 50771875,
+                "late": 44
+              },
+              "distinct": {
+                "p99NS": 41133125,
+                "late": 23
+              }
+            }
+          },
+          "cold": {
+            "n": 3,
+            "ageMedianNS": 50775625,
+            "medians": {
+              "pinLookup": 40431042,
+              "scan": 117833,
+              "decode": 241709,
+              "decisionWait": 4332250,
+              "decisionBind": 417,
+              "otherNomination": 2165,
+              "model": 377042,
+              "rank": 294791,
+              "receiptWait": 125,
+              "receiptStripe": 1250,
+              "journalQueue": 42,
+              "journalCommit": 684917,
+              "receiptOther": 965249,
+              "pack": 89208,
+              "residual": 2553125
+            },
+            "p95": {
+              "pinLookup": 40436083,
+              "scan": 120000,
+              "decode": 253584,
+              "decisionWait": 4337917,
+              "decisionBind": 3000,
+              "otherNomination": 2958,
+              "model": 379292,
+              "rank": 302250,
+              "receiptWait": 166,
+              "receiptStripe": 41958,
+              "journalQueue": 167,
+              "journalCommit": 2032500,
+              "receiptOther": 1484751,
+              "pack": 1625375,
+              "residual": 3430418
+            },
+            "receiptGreater": 0,
+            "decisionGreater": 3,
+            "retry": 0
+          },
+          "warm": {
+            "n": 285,
+            "ageMedianNS": 8500958,
+            "medians": {
+              "pinLookup": 167,
+              "scan": 191833,
+              "decode": 316708,
+              "decisionWait": 2555958,
+              "decisionBind": 542,
+              "otherNomination": 752,
+              "model": 560375,
+              "rank": 391958,
+              "receiptWait": 125,
+              "receiptStripe": 1042,
+              "journalQueue": 42,
+              "journalCommit": 691167,
+              "receiptOther": 1049584,
+              "pack": 84917,
+              "residual": 1811875
+            },
+            "p95": {
+              "pinLookup": 875,
+              "scan": 867375,
+              "decode": 552250,
+              "decisionWait": 8033167,
+              "decisionBind": 1792,
+              "otherNomination": 3040,
+              "model": 3384959,
+              "rank": 1095917,
+              "receiptWait": 12348500,
+              "receiptStripe": 2333,
+              "journalQueue": 629125,
+              "journalCommit": 2674417,
+              "receiptOther": 5843417,
+              "pack": 162583,
+              "residual": 5425667
+            },
+            "receiptGreater": 70,
+            "decisionGreater": 211,
+            "retry": 0
+          },
+          "warmLate": {
+            "n": 64,
+            "ageMedianNS": 28611125,
+            "medians": {
+              "pinLookup": 375,
+              "scan": 541875,
+              "decode": 463250,
+              "decisionWait": 6369000,
+              "decisionBind": 1375,
+              "otherNomination": 2207,
+              "model": 2140042,
+              "rank": 504458,
+              "receiptWait": 10144208,
+              "receiptStripe": 1375,
+              "journalQueue": 42,
+              "journalCommit": 731833,
+              "receiptOther": 512000,
+              "pack": 94667,
+              "residual": 2553875
+            },
+            "p95": {
+              "pinLookup": 959,
+              "scan": 1244417,
+              "decode": 615041,
+              "decisionWait": 12545250,
+              "decisionBind": 2583,
+              "otherNomination": 3666,
+              "model": 5743250,
+              "rank": 2542083,
+              "receiptWait": 18275542,
+              "receiptStripe": 2375,
+              "journalQueue": 4498625,
+              "journalCommit": 5772625,
+              "receiptOther": 7699500,
+              "pack": 193958,
+              "residual": 8816707
+            },
+            "receiptGreater": 52,
+            "decisionGreater": 12,
+            "retry": 0
+          },
+          "warmTail": {
+            "n": 12,
+            "ageMedianNS": 36695166,
+            "medians": {
+              "pinLookup": 500,
+              "scan": 401333,
+              "decode": 463250,
+              "decisionWait": 7198375,
+              "decisionBind": 1417,
+              "otherNomination": 2125,
+              "model": 2380917,
+              "rank": 519875,
+              "receiptWait": 12080459,
+              "receiptStripe": 1250,
+              "journalQueue": 584500,
+              "journalCommit": 547417,
+              "receiptOther": 2518334,
+              "pack": 74625,
+              "residual": 1239376
+            },
+            "p95": {
+              "pinLookup": 1084,
+              "scan": 868250,
+              "decode": 707541,
+              "decisionWait": 9491208,
+              "decisionBind": 2583,
+              "otherNomination": 3126,
+              "model": 11866833,
+              "rank": 8894708,
+              "receiptWait": 21203875,
+              "receiptStripe": 2584,
+              "journalQueue": 8710083,
+              "journalCommit": 6628458,
+              "receiptOther": 10465707,
+              "pack": 205166,
+              "residual": 4618750
+            },
+            "receiptGreater": 12,
+            "decisionGreater": 0,
+            "retry": 0
+          },
+          "tailReceipts": [
+            {
+              "id": "audit-097",
+              "age": 41133125,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 125,
+                "scan": 819708,
+                "decode": 482334,
+                "decisionWait": 8295250,
+                "decisionBind": 1500,
+                "otherNomination": 1708,
+                "model": 2798583,
+                "rank": 1281709,
+                "pack": 84459,
+                "receiptWait": 11930416,
+                "receiptStripe": 1167,
+                "journalQueue": 7283959,
+                "journalCommit": 563000,
+                "receiptOther": 6393624,
+                "residual": 1195583
+              }
+            },
+            {
+              "id": "audit-126",
+              "age": 38790875,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 500,
+                "scan": 418833,
+                "decode": 484709,
+                "decisionWait": 5042708,
+                "decisionBind": 1709,
+                "otherNomination": 2125,
+                "model": 2389458,
+                "rank": 450292,
+                "pack": 99583,
+                "receiptWait": 12080459,
+                "receiptStripe": 625,
+                "journalQueue": 5022709,
+                "journalCommit": 547417,
+                "receiptOther": 10465707,
+                "residual": 1784041
+              }
+            },
+            {
+              "id": "audit-264",
+              "age": 38739958,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 250,
+                "scan": 528542,
+                "decode": 463250,
+                "decisionWait": 9491208,
+                "decisionBind": 833,
+                "otherNomination": 1917,
+                "model": 1357916,
+                "rank": 484625,
+                "pack": 74000,
+                "receiptWait": 20476542,
+                "receiptStripe": 958,
+                "journalQueue": 41,
+                "journalCommit": 456041,
+                "receiptOther": 785085,
+                "residual": 4618750
+              }
+            },
+            {
+              "id": "audit-080",
+              "age": 38514500,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 500,
+                "scan": 808458,
+                "decode": 436500,
+                "decisionWait": 8033167,
+                "decisionBind": 2583,
+                "otherNomination": 2792,
+                "model": 1404583,
+                "rank": 518208,
+                "pack": 72416,
+                "receiptWait": 11259042,
+                "receiptStripe": 1250,
+                "journalQueue": 8710083,
+                "journalCommit": 508167,
+                "receiptOther": 5803708,
+                "residual": 953043
+              }
+            },
+            {
+              "id": "audit-128",
+              "age": 38239708,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 1084,
+                "scan": 681667,
+                "decode": 707541,
+                "decisionWait": 4423958,
+                "decisionBind": 1417,
+                "otherNomination": 3124,
+                "model": 2613167,
+                "rank": 429167,
+                "pack": 79292,
+                "receiptWait": 12805166,
+                "receiptStripe": 667,
+                "journalQueue": 4498625,
+                "journalCommit": 528084,
+                "receiptOther": 10438416,
+                "residual": 1028333
+              }
+            },
+            {
+              "id": "audit-116",
+              "age": 37602083,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 792,
+                "scan": 401333,
+                "decode": 420833,
+                "decisionWait": 6369000,
+                "decisionBind": 917,
+                "otherNomination": 1209,
+                "model": 11866833,
+                "rank": 558417,
+                "pack": 60291,
+                "receiptWait": 7477375,
+                "receiptStripe": 1250,
+                "journalQueue": 584500,
+                "journalCommit": 486042,
+                "receiptOther": 7442417,
+                "residual": 1930874
+              }
+            },
+            {
+              "id": "audit-115",
+              "age": 36695166,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 166,
+                "scan": 383291,
+                "decode": 450792,
+                "decisionWait": 6152333,
+                "decisionBind": 1417,
+                "otherNomination": 1834,
+                "model": 7522083,
+                "rank": 879125,
+                "pack": 69875,
+                "receiptWait": 17983708,
+                "receiptStripe": 1667,
+                "journalQueue": 42,
+                "journalCommit": 554042,
+                "receiptOther": 1625374,
+                "residual": 1069417
+              }
+            },
+            {
+              "id": "audit-096",
+              "age": 36367208,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 625,
+                "scan": 384958,
+                "decode": 442708,
+                "decisionWait": 7198375,
+                "decisionBind": 1500,
+                "otherNomination": 3126,
+                "model": 2380917,
+                "rank": 519875,
+                "pack": 91458,
+                "receiptWait": 18668458,
+                "receiptStripe": 1542,
+                "journalQueue": 1493833,
+                "journalCommit": 623000,
+                "receiptOther": 2518334,
+                "residual": 2038499
+              }
+            },
+            {
+              "id": "audit-114",
+              "age": 35612375,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 375,
+                "scan": 868250,
+                "decode": 346250,
+                "decisionWait": 5834083,
+                "decisionBind": 625,
+                "otherNomination": 3001,
+                "model": 686500,
+                "rank": 8894708,
+                "pack": 67083,
+                "receiptWait": 10990708,
+                "receiptStripe": 1042,
+                "journalQueue": 42,
+                "journalCommit": 6628458,
+                "receiptOther": 150084,
+                "residual": 1141166
+              }
+            },
+            {
+              "id": "audit-110",
+              "age": 35320125,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 708,
+                "scan": 317167,
+                "decode": 482959,
+                "decisionWait": 7956000,
+                "decisionBind": 1250,
+                "otherNomination": 3083,
+                "model": 742750,
+                "rank": 657791,
+                "pack": 205166,
+                "receiptWait": 16018750,
+                "receiptStripe": 2584,
+                "journalQueue": 125,
+                "journalCommit": 838458,
+                "receiptOther": 6853958,
+                "residual": 1239376
+              }
+            },
+            {
+              "id": "audit-108",
+              "age": 34755291,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 583,
+                "scan": 314625,
+                "decode": 533541,
+                "decisionWait": 7543958,
+                "decisionBind": 500,
+                "otherNomination": 1377,
+                "model": 5743250,
+                "rank": 2542083,
+                "pack": 74625,
+                "receiptWait": 8186834,
+                "receiptStripe": 1625,
+                "journalQueue": 3934042,
+                "journalCommit": 3389792,
+                "receiptOther": 195291,
+                "residual": 2293165
+              }
+            },
+            {
+              "id": "audit-265",
+              "age": 34683750,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 291,
+                "scan": 230666,
+                "decode": 485667,
+                "decisionWait": 8401875,
+                "decisionBind": 1584,
+                "otherNomination": 2167,
+                "model": 1260333,
+                "rank": 486667,
+                "pack": 87375,
+                "receiptWait": 21203875,
+                "receiptStripe": 1667,
+                "journalQueue": 125,
+                "journalCommit": 491166,
+                "receiptOther": 293042,
+                "residual": 1737250
+              }
+            }
+          ],
+          "fixedTraceMisses": {
+            "observed": 64,
+            "withoutDecision": 49,
+            "withoutReceipt": 23,
+            "withoutBoth": 6
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 516,
+          "busyTicks": 83,
+          "wakeStarts": 84,
+          "dispatches": 480,
+          "pending": 6,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2404,
+              "Accepted": 391,
+              "Completed": 4,
+              "Timely": 4,
+              "Stale": 381,
+              "Failed": 0,
+              "Dropped": 1937,
+              "Dedup": 76
+            },
+            "earlier": {
+              "Nominated": 285,
+              "Accepted": 95,
+              "Completed": 95,
+              "Timely": 95,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 190,
+              "Dedup": 0
+            }
+          },
+          "timely": 99,
+          "stale": 381,
+          "failed": 0
+        }
+      },
+      "aligned": {
+        "service": {
+          "capture": {
+            "p99NS": 27809625,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 38547000,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 48790958,
+            "late": 73,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 48983458,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 68620708,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            3,
+            33,
+            1,
+            36
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fences": {
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 15458792,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 311363,
+            "demand": {
+              "repeated": {
+                "p99NS": 48790958,
+                "late": 48
+              },
+              "distinct": {
+                "p99NS": 37796208,
+                "late": 25
+              }
+            }
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 516,
+          "busyTicks": 208,
+          "wakeStarts": 209,
+          "dispatches": 479,
+          "pending": 7,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2404,
+              "Accepted": 391,
+              "Completed": 4,
+              "Timely": 4,
+              "Stale": 380,
+              "Failed": 0,
+              "Dropped": 1928,
+              "Dedup": 85
+            },
+            "earlier": {
+              "Nominated": 285,
+              "Accepted": 95,
+              "Completed": 95,
+              "Timely": 95,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 190,
+              "Dedup": 0
+            }
+          },
+          "timely": 99,
+          "stale": 380,
+          "failed": 0
+        }
+      }
+    },
+    "30153421": {
+      "aligned": {
+        "service": {
+          "capture": {
+            "p99NS": 24464666,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 39223625,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 44505208,
+            "late": 71,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 47204500,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 72349708,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            36,
+            1,
+            31,
+            3
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fences": {
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 26487042,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 311363,
+            "demand": {
+              "repeated": {
+                "p99NS": 44505208,
+                "late": 47
+              },
+              "distinct": {
+                "p99NS": 40487458,
+                "late": 24
+              }
+            }
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 517,
+          "busyTicks": 67,
+          "wakeStarts": 68,
+          "dispatches": 481,
+          "pending": 7,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2403,
+              "Accepted": 392,
+              "Completed": 3,
+              "Timely": 3,
+              "Stale": 382,
+              "Failed": 0,
+              "Dropped": 1948,
+              "Dedup": 63
+            },
+            "earlier": {
+              "Nominated": 286,
+              "Accepted": 96,
+              "Completed": 96,
+              "Timely": 96,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 190,
+              "Dedup": 0
+            }
+          },
+          "timely": 99,
+          "stale": 382,
+          "failed": 0
+        }
+      },
+      "alignedTrace": {
+        "service": {
+          "capture": {
+            "p99NS": 29509875,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 41836042,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 52476292,
+            "late": 71,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 49553167,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 75750250,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            35,
+            0,
+            33,
+            3
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fences": {
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 16126000,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 311363,
+            "demand": {
+              "repeated": {
+                "p99NS": 52476292,
+                "late": 46
+              },
+              "distinct": {
+                "p99NS": 40209708,
+                "late": 25
+              }
+            }
+          },
+          "cold": {
+            "n": 3,
+            "ageMedianNS": 53273958,
+            "medians": {
+              "pinLookup": 40916333,
+              "scan": 123833,
+              "decode": 241208,
+              "decisionWait": 4369209,
+              "decisionBind": 417,
+              "otherNomination": 2168,
+              "model": 378291,
+              "rank": 618292,
+              "receiptWait": 83,
+              "receiptStripe": 792,
+              "journalQueue": 83,
+              "journalCommit": 1154750,
+              "receiptOther": 2324958,
+              "pack": 140959,
+              "residual": 2121624
+            },
+            "p95": {
+              "pinLookup": 40947250,
+              "scan": 125042,
+              "decode": 242250,
+              "decisionWait": 4389375,
+              "decisionBind": 667,
+              "otherNomination": 2208,
+              "model": 384375,
+              "rank": 773250,
+              "receiptWait": 167,
+              "receiptStripe": 1042,
+              "journalQueue": 1006333,
+              "journalCommit": 1935209,
+              "receiptOther": 4880999,
+              "pack": 152708,
+              "residual": 4595834
+            },
+            "receiptGreater": 0,
+            "decisionGreater": 3,
+            "retry": 0
+          },
+          "warm": {
+            "n": 285,
+            "ageMedianNS": 7936417,
+            "medians": {
+              "pinLookup": 167,
+              "scan": 188417,
+              "decode": 313625,
+              "decisionWait": 2804791,
+              "decisionBind": 542,
+              "otherNomination": 793,
+              "model": 547500,
+              "rank": 415208,
+              "receiptWait": 125,
+              "receiptStripe": 1041,
+              "journalQueue": 83,
+              "journalCommit": 705417,
+              "receiptOther": 1195708,
+              "pack": 82625,
+              "residual": 1597376
+            },
+            "p95": {
+              "pinLookup": 792,
+              "scan": 718584,
+              "decode": 473916,
+              "decisionWait": 9573833,
+              "decisionBind": 1750,
+              "otherNomination": 2957,
+              "model": 4810541,
+              "rank": 840375,
+              "receiptWait": 13095875,
+              "receiptStripe": 3542,
+              "journalQueue": 1315875,
+              "journalCommit": 3340500,
+              "receiptOther": 7412709,
+              "pack": 190250,
+              "residual": 3846959
+            },
+            "receiptGreater": 57,
+            "decisionGreater": 217,
+            "retry": 0
+          },
+          "warmLate": {
+            "n": 68,
+            "ageMedianNS": 31102875,
+            "medians": {
+              "pinLookup": 166,
+              "scan": 357834,
+              "decode": 445584,
+              "decisionWait": 5745583,
+              "decisionBind": 1375,
+              "otherNomination": 1959,
+              "model": 2328833,
+              "rank": 521792,
+              "receiptWait": 10808666,
+              "receiptStripe": 1541,
+              "journalQueue": 83,
+              "journalCommit": 741833,
+              "receiptOther": 1351125,
+              "pack": 91458,
+              "residual": 1849459
+            },
+            "p95": {
+              "pinLookup": 1292,
+              "scan": 1101250,
+              "decode": 525834,
+              "decisionWait": 13507083,
+              "decisionBind": 2250,
+              "otherNomination": 3458,
+              "model": 7911917,
+              "rank": 1308250,
+              "receiptWait": 14973625,
+              "receiptStripe": 7471667,
+              "journalQueue": 5463334,
+              "journalCommit": 6154541,
+              "receiptOther": 12595250,
+              "pack": 406750,
+              "residual": 6175375
+            },
+            "receiptGreater": 49,
+            "decisionGreater": 19,
+            "retry": 0
+          },
+          "warmTail": {
+            "n": 12,
+            "ageMedianNS": 37963208,
+            "medians": {
+              "pinLookup": 167,
+              "scan": 312709,
+              "decode": 445250,
+              "decisionWait": 8275500,
+              "decisionBind": 1375,
+              "otherNomination": 1875,
+              "model": 4861125,
+              "rank": 522500,
+              "receiptWait": 7900292,
+              "receiptStripe": 1500,
+              "journalQueue": 84,
+              "journalCommit": 618583,
+              "receiptOther": 6134957,
+              "pack": 77083,
+              "residual": 1184959
+            },
+            "p95": {
+              "pinLookup": 1833,
+              "scan": 835584,
+              "decode": 497334,
+              "decisionWait": 13375583,
+              "decisionBind": 2709,
+              "otherNomination": 3250,
+              "model": 12167834,
+              "rank": 1035875,
+              "receiptWait": 13345625,
+              "receiptStripe": 10663875,
+              "journalQueue": 12007999,
+              "journalCommit": 6154541,
+              "receiptOther": 13715374,
+              "pack": 177375,
+              "residual": 5307416
+            },
+            "receiptGreater": 7,
+            "decisionGreater": 5,
+            "retry": 0
+          },
+          "tailReceipts": [
+            {
+              "id": "audit-162",
+              "age": 42497333,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 416,
+                "scan": 558375,
+                "decode": 352041,
+                "decisionWait": 8732833,
+                "decisionBind": 1375,
+                "otherNomination": 1835,
+                "model": 12167834,
+                "rank": 660000,
+                "pack": 75750,
+                "receiptWait": 6070875,
+                "receiptStripe": 750,
+                "journalQueue": 83,
+                "journalCommit": 608000,
+                "receiptOther": 12232125,
+                "residual": 1035041
+              }
+            },
+            {
+              "id": "audit-164",
+              "age": 41847833,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 125,
+                "scan": 181041,
+                "decode": 334000,
+                "decisionWait": 7805583,
+                "decisionBind": 1583,
+                "otherNomination": 1626,
+                "model": 5111375,
+                "rank": 764084,
+                "pack": 77083,
+                "receiptWait": 11902000,
+                "receiptStripe": 2750,
+                "journalQueue": 84,
+                "journalCommit": 5904209,
+                "receiptOther": 8644124,
+                "residual": 1118166
+              }
+            },
+            {
+              "id": "audit-042",
+              "age": 40439583,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 792,
+                "scan": 835584,
+                "decode": 413209,
+                "decisionWait": 5159500,
+                "decisionBind": 1459,
+                "otherNomination": 2415,
+                "model": 2753750,
+                "rank": 591833,
+                "pack": 50792,
+                "receiptWait": 11373417,
+                "receiptStripe": 666,
+                "journalQueue": 5251417,
+                "journalCommit": 472166,
+                "receiptOther": 12595250,
+                "residual": 937333
+              }
+            },
+            {
+              "id": "audit-019",
+              "age": 40209708,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 2,
+              "phase": {
+                "pinLookup": 750,
+                "scan": 226958,
+                "decode": 449250,
+                "decisionWait": 2879667,
+                "decisionBind": 1375,
+                "otherNomination": 1875,
+                "model": 1713917,
+                "rank": 514458,
+                "pack": 111458,
+                "receiptWait": 6217042,
+                "receiptStripe": 2292,
+                "journalQueue": 12007999,
+                "journalCommit": 639917,
+                "receiptOther": 13705542,
+                "residual": 1737208
+              }
+            },
+            {
+              "id": "audit-018",
+              "age": 38810000,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 2,
+              "phase": {
+                "pinLookup": 1833,
+                "scan": 491959,
+                "decode": 497334,
+                "decisionWait": 2394250,
+                "decisionBind": 584,
+                "otherNomination": 1456,
+                "model": 1150042,
+                "rank": 577250,
+                "pack": 64042,
+                "receiptWait": 7428375,
+                "receiptStripe": 2125,
+                "journalQueue": 10678500,
+                "journalCommit": 621917,
+                "receiptOther": 13715374,
+                "residual": 1184959
+              }
+            },
+            {
+              "id": "audit-026",
+              "age": 38674250,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 84,
+                "scan": 235875,
+                "decode": 447166,
+                "decisionWait": 9573833,
+                "decisionBind": 1292,
+                "otherNomination": 1208,
+                "model": 11369708,
+                "rank": 431250,
+                "pack": 56750,
+                "receiptWait": 7900292,
+                "receiptStripe": 708,
+                "journalQueue": 1336458,
+                "journalCommit": 517459,
+                "receiptOther": 5378125,
+                "residual": 1424042
+              }
+            },
+            {
+              "id": "audit-024",
+              "age": 37963208,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 500,
+                "scan": 743708,
+                "decode": 417000,
+                "decisionWait": 13375583,
+                "decisionBind": 2709,
+                "otherNomination": 3250,
+                "model": 6783292,
+                "rank": 442833,
+                "pack": 177375,
+                "receiptWait": 6324667,
+                "receiptStripe": 1042,
+                "journalQueue": 42,
+                "journalCommit": 4258250,
+                "receiptOther": 125541,
+                "residual": 5307416
+              }
+            },
+            {
+              "id": "audit-025",
+              "age": 37925208,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 167,
+                "scan": 257583,
+                "decode": 445250,
+                "decisionWait": 9028417,
+                "decisionBind": 1208,
+                "otherNomination": 2042,
+                "model": 5415500,
+                "rank": 1035875,
+                "pack": 128542,
+                "receiptWait": 12252834,
+                "receiptStripe": 1500,
+                "journalQueue": 83,
+                "journalCommit": 728584,
+                "receiptOther": 6134957,
+                "residual": 2492666
+              }
+            },
+            {
+              "id": "audit-187",
+              "age": 36927708,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 125,
+                "scan": 357834,
+                "decode": 453917,
+                "decisionWait": 11537084,
+                "decisionBind": 2083,
+                "otherNomination": 2124,
+                "model": 4848458,
+                "rank": 480209,
+                "pack": 107958,
+                "receiptWait": 13345625,
+                "receiptStripe": 1958,
+                "journalQueue": 83,
+                "journalCommit": 591625,
+                "receiptOther": 4066001,
+                "residual": 1132624
+              }
+            },
+            {
+              "id": "audit-048",
+              "age": 36769125,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 125,
+                "scan": 312709,
+                "decode": 457125,
+                "decisionWait": 6642459,
+                "decisionBind": 2250,
+                "otherNomination": 2166,
+                "model": 1367250,
+                "rank": 522500,
+                "pack": 97083,
+                "receiptWait": 13095875,
+                "receiptStripe": 1084,
+                "journalQueue": 1315875,
+                "journalCommit": 517708,
+                "receiptOther": 10971750,
+                "residual": 1463166
+              }
+            },
+            {
+              "id": "audit-186",
+              "age": 36303000,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 625,
+                "scan": 456334,
+                "decode": 450333,
+                "decisionWait": 12281792,
+                "decisionBind": 1125,
+                "otherNomination": 2541,
+                "model": 4861125,
+                "rank": 501541,
+                "pack": 71042,
+                "receiptWait": 12171334,
+                "receiptStripe": 3250,
+                "journalQueue": 125,
+                "journalCommit": 618583,
+                "receiptOther": 3787583,
+                "residual": 1095667
+              }
+            },
+            {
+              "id": "audit-163",
+              "age": 36038333,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 84,
+                "scan": 140542,
+                "decode": 332583,
+                "decisionWait": 8275500,
+                "decisionBind": 875,
+                "otherNomination": 958,
+                "model": 7911917,
+                "rank": 748416,
+                "pack": 127875,
+                "receiptWait": 83,
+                "receiptStripe": 10663875,
+                "journalQueue": 0,
+                "journalCommit": 6154541,
+                "receiptOther": 244209,
+                "residual": 1436875
+              }
+            }
+          ],
+          "fixedTraceMisses": {
+            "observed": 68,
+            "withoutDecision": 54,
+            "withoutReceipt": 39,
+            "withoutBoth": 12
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 517,
+          "busyTicks": 97,
+          "wakeStarts": 98,
+          "dispatches": 481,
+          "pending": 7,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2402,
+              "Accepted": 392,
+              "Completed": 3,
+              "Timely": 3,
+              "Stale": 382,
+              "Failed": 0,
+              "Dropped": 1938,
+              "Dedup": 72
+            },
+            "earlier": {
+              "Nominated": 287,
+              "Accepted": 96,
+              "Completed": 96,
+              "Timely": 96,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 191,
+              "Dedup": 0
+            }
+          },
+          "timely": 99,
+          "stale": 382,
+          "failed": 0
+        }
+      },
+      "shifted": {
+        "service": {
+          "capture": {
+            "p99NS": 19778250,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 41559333,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 24427125,
+            "late": 10,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 45386583,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 76647042,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            7,
+            0,
+            2,
+            1
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fences": {
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 13087875,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 312332,
+            "demand": {
+              "repeated": {
+                "p99NS": 22494541,
+                "late": 4
+              },
+              "distinct": {
+                "p99NS": 24427125,
+                "late": 6
+              }
+            }
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 517,
+          "busyTicks": 199,
+          "wakeStarts": 200,
+          "dispatches": 481,
+          "pending": 8,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2401,
+              "Accepted": 374,
+              "Completed": 3,
+              "Timely": 3,
+              "Stale": 364,
+              "Failed": 0,
+              "Dropped": 1940,
+              "Dedup": 87
+            },
+            "earlier": {
+              "Nominated": 288,
+              "Accepted": 115,
+              "Completed": 114,
+              "Timely": 114,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 173,
+              "Dedup": 0
+            }
+          },
+          "timely": 117,
+          "stale": 364,
+          "failed": 0
+        }
+      },
+      "shiftedTrace": {
+        "service": {
+          "capture": {
+            "p99NS": 19274375,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 43023417,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 20164250,
+            "late": 3,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 46087667,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 75039750,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            0,
+            0,
+            3,
+            0
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fences": {
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 13332209,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 312332,
+            "demand": {
+              "repeated": {
+                "p99NS": 16872375,
+                "late": 1
+              },
+              "distinct": {
+                "p99NS": 23935500,
+                "late": 2
+              }
+            }
+          },
+          "cold": {
+            "n": 1,
+            "ageMedianNS": 16872375,
+            "medians": {
+              "pinLookup": 13335250,
+              "scan": 153916,
+              "decode": 193250,
+              "decisionWait": 166,
+              "decisionBind": 1000,
+              "otherNomination": 1626,
+              "model": 297167,
+              "rank": 239041,
+              "receiptWait": 84,
+              "receiptStripe": 750,
+              "journalQueue": 0,
+              "journalCommit": 558875,
+              "receiptOther": 138833,
+              "pack": 93041,
+              "residual": 1859376
+            },
+            "p95": {
+              "pinLookup": 13335250,
+              "scan": 153916,
+              "decode": 193250,
+              "decisionWait": 166,
+              "decisionBind": 1000,
+              "otherNomination": 1626,
+              "model": 297167,
+              "rank": 239041,
+              "receiptWait": 84,
+              "receiptStripe": 750,
+              "journalQueue": 0,
+              "journalCommit": 558875,
+              "receiptOther": 138833,
+              "pack": 93041,
+              "residual": 1859376
+            },
+            "receiptGreater": 0,
+            "decisionGreater": 1,
+            "retry": 0
+          },
+          "warm": {
+            "n": 287,
+            "ageMedianNS": 3836167,
+            "medians": {
+              "pinLookup": 292,
+              "scan": 159416,
+              "decode": 283625,
+              "decisionWait": 166,
+              "decisionBind": 625,
+              "otherNomination": 792,
+              "model": 416667,
+              "rank": 341959,
+              "receiptWait": 42,
+              "receiptStripe": 709,
+              "journalQueue": 42,
+              "journalCommit": 685750,
+              "receiptOther": 106167,
+              "pack": 73542,
+              "residual": 1229083
+            },
+            "p95": {
+              "pinLookup": 875,
+              "scan": 386208,
+              "decode": 461125,
+              "decisionWait": 4621917,
+              "decisionBind": 1625,
+              "otherNomination": 2750,
+              "model": 1132583,
+              "rank": 672625,
+              "receiptWait": 4617833,
+              "receiptStripe": 1875,
+              "journalQueue": 84,
+              "journalCommit": 1605500,
+              "receiptOther": 1871251,
+              "pack": 133291,
+              "residual": 3925584
+            },
+            "receiptGreater": 43,
+            "decisionGreater": 229,
+            "retry": 0
+          },
+          "warmLate": {
+            "n": 3,
+            "ageMedianNS": 23935500,
+            "medians": {
+              "pinLookup": 458,
+              "scan": 271333,
+              "decode": 437958,
+              "decisionWait": 7567666,
+              "decisionBind": 1333,
+              "otherNomination": 2416,
+              "model": 1097208,
+              "rank": 494625,
+              "receiptWait": 7875875,
+              "receiptStripe": 1458,
+              "journalQueue": 42,
+              "journalCommit": 738209,
+              "receiptOther": 127666,
+              "pack": 96583,
+              "residual": 3236791
+            },
+            "p95": {
+              "pinLookup": 625,
+              "scan": 681667,
+              "decode": 495709,
+              "decisionWait": 7670042,
+              "decisionBind": 1333,
+              "otherNomination": 3001,
+              "model": 1576959,
+              "rank": 523834,
+              "receiptWait": 8318667,
+              "receiptStripe": 2292,
+              "journalQueue": 125,
+              "journalCommit": 3774000,
+              "receiptOther": 4130917,
+              "pack": 108125,
+              "residual": 6855833
+            },
+            "receiptGreater": 2,
+            "decisionGreater": 1,
+            "retry": 0
+          },
+          "warmTail": {
+            "n": 12,
+            "ageMedianNS": 18276125,
+            "medians": {
+              "pinLookup": 375,
+              "scan": 262792,
+              "decode": 433500,
+              "decisionWait": 4656042,
+              "decisionBind": 791,
+              "otherNomination": 1416,
+              "model": 684834,
+              "rank": 388583,
+              "receiptWait": 4368708,
+              "receiptStripe": 875,
+              "journalQueue": 42,
+              "journalCommit": 827875,
+              "receiptOther": 110042,
+              "pack": 94791,
+              "residual": 3236791
+            },
+            "p95": {
+              "pinLookup": 1209,
+              "scan": 681667,
+              "decode": 3991125,
+              "decisionWait": 11161041,
+              "decisionBind": 2084,
+              "otherNomination": 3583,
+              "model": 2733417,
+              "rank": 4193875,
+              "receiptWait": 8318667,
+              "receiptStripe": 2958,
+              "journalQueue": 167,
+              "journalCommit": 3774000,
+              "receiptOther": 6138459,
+              "pack": 314916,
+              "residual": 6855833
+            },
+            "receiptGreater": 5,
+            "decisionGreater": 7,
+            "retry": 0
+          },
+          "tailReceipts": [
+            {
+              "id": "audit-201",
+              "age": 26528167,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 625,
+                "scan": 681667,
+                "decode": 495709,
+                "decisionWait": 7670042,
+                "decisionBind": 1333,
+                "otherNomination": 2416,
+                "model": 1097208,
+                "rank": 523834,
+                "pack": 96583,
+                "receiptWait": 7875875,
+                "receiptStripe": 2292,
+                "journalQueue": 125,
+                "journalCommit": 712750,
+                "receiptOther": 4130917,
+                "residual": 3236791
+              }
+            },
+            {
+              "id": "audit-203",
+              "age": 23935500,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 458,
+                "scan": 262792,
+                "decode": 386166,
+                "decisionWait": 7567666,
+                "decisionBind": 667,
+                "otherNomination": 2042,
+                "model": 1576959,
+                "rank": 388583,
+                "pack": 108125,
+                "receiptWait": 5941167,
+                "receiptStripe": 750,
+                "journalQueue": 42,
+                "journalCommit": 738209,
+                "receiptOther": 106041,
+                "residual": 6855833
+              }
+            },
+            {
+              "id": "audit-202",
+              "age": 20164250,
+              "status": 200,
+              "late": true,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 375,
+                "scan": 271333,
+                "decode": 437958,
+                "decisionWait": 3857000,
+                "decisionBind": 1333,
+                "otherNomination": 3001,
+                "model": 684834,
+                "rank": 494625,
+                "pack": 72084,
+                "receiptWait": 8318667,
+                "receiptStripe": 1458,
+                "journalQueue": 0,
+                "journalCommit": 3774000,
+                "receiptOther": 127666,
+                "residual": 2119916
+              }
+            },
+            {
+              "id": "audit-219",
+              "age": 18774917,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 208,
+                "scan": 318500,
+                "decode": 261458,
+                "decisionWait": 11161041,
+                "decisionBind": 1000,
+                "otherNomination": 1126,
+                "model": 374084,
+                "rank": 294500,
+                "pack": 79917,
+                "receiptWait": 4398458,
+                "receiptStripe": 1000,
+                "journalQueue": 41,
+                "journalCommit": 706166,
+                "receiptOther": 84127,
+                "residual": 1093291
+              }
+            },
+            {
+              "id": "audit-021",
+              "age": 18554458,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 1209,
+                "scan": 465334,
+                "decode": 459958,
+                "decisionWait": 1993291,
+                "decisionBind": 2084,
+                "otherNomination": 3415,
+                "model": 1353667,
+                "rank": 529667,
+                "pack": 314916,
+                "receiptWait": 6527417,
+                "receiptStripe": 1250,
+                "journalQueue": 42,
+                "journalCommit": 3411625,
+                "receiptOther": 147125,
+                "residual": 3343458
+              }
+            },
+            {
+              "id": "audit-171",
+              "age": 18420667,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 292,
+                "scan": 298625,
+                "decode": 274958,
+                "decisionWait": 5416000,
+                "decisionBind": 791,
+                "otherNomination": 834,
+                "model": 370542,
+                "rank": 287208,
+                "pack": 94791,
+                "receiptWait": 4210917,
+                "receiptStripe": 625,
+                "journalQueue": 42,
+                "journalCommit": 914917,
+                "receiptOther": 83541,
+                "residual": 6466584
+              }
+            },
+            {
+              "id": "audit-051",
+              "age": 18276125,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 375,
+                "scan": 259625,
+                "decode": 378708,
+                "decisionWait": 5463917,
+                "decisionBind": 416,
+                "otherNomination": 917,
+                "model": 1184834,
+                "rank": 819583,
+                "pack": 118250,
+                "receiptWait": 4368708,
+                "receiptStripe": 875,
+                "journalQueue": 83,
+                "journalCommit": 914000,
+                "receiptOther": 175626,
+                "residual": 4590208
+              }
+            },
+            {
+              "id": "audit-039",
+              "age": 16885208,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 1000,
+                "scan": 255667,
+                "decode": 440750,
+                "decisionWait": 4656042,
+                "decisionBind": 458,
+                "otherNomination": 1874,
+                "model": 488584,
+                "rank": 379208,
+                "pack": 65417,
+                "receiptWait": 3395875,
+                "receiptStripe": 1042,
+                "journalQueue": 42,
+                "journalCommit": 760416,
+                "receiptOther": 109125,
+                "residual": 6329708
+              }
+            },
+            {
+              "id": "audit-126",
+              "age": 16584542,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 2,
+              "phase": {
+                "pinLookup": 417,
+                "scan": 225041,
+                "decode": 3991125,
+                "decisionWait": 167,
+                "decisionBind": 792,
+                "otherNomination": 1416,
+                "model": 918542,
+                "rank": 851250,
+                "pack": 100375,
+                "receiptWait": 2763166,
+                "receiptStripe": 2958,
+                "journalQueue": 42,
+                "journalCommit": 551625,
+                "receiptOther": 6138459,
+                "residual": 1039167
+              }
+            },
+            {
+              "id": "audit-022",
+              "age": 16524125,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 1000,
+                "scan": 426125,
+                "decode": 433500,
+                "decisionWait": 3001583,
+                "decisionBind": 1292,
+                "otherNomination": 3583,
+                "model": 2733417,
+                "rank": 4193875,
+                "pack": 143875,
+                "receiptWait": 83,
+                "receiptStripe": 875,
+                "journalQueue": 167,
+                "journalCommit": 827875,
+                "receiptOther": 609625,
+                "residual": 4147250
+              }
+            },
+            {
+              "id": "audit-071",
+              "age": 16356167,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 291,
+                "scan": 191625,
+                "decode": 700417,
+                "decisionWait": 5950709,
+                "decisionBind": 625,
+                "otherNomination": 1208,
+                "model": 630416,
+                "rank": 386584,
+                "pack": 72166,
+                "receiptWait": 4198291,
+                "receiptStripe": 709,
+                "journalQueue": 41,
+                "journalCommit": 925792,
+                "receiptOther": 110042,
+                "residual": 3187251
+              }
+            },
+            {
+              "id": "audit-154",
+              "age": 16186542,
+              "status": 200,
+              "late": false,
+              "build": false,
+              "attempts": 1,
+              "journalSpans": 1,
+              "phase": {
+                "pinLookup": 250,
+                "scan": 173333,
+                "decode": 328750,
+                "decisionWait": 3457667,
+                "decisionBind": 500,
+                "otherNomination": 875,
+                "model": 491084,
+                "rank": 366541,
+                "pack": 61709,
+                "receiptWait": 7843292,
+                "receiptStripe": 708,
+                "journalQueue": 41,
+                "journalCommit": 1531791,
+                "receiptOther": 107043,
+                "residual": 1822958
+              }
+            }
+          ],
+          "fixedTraceMisses": {
+            "observed": 3,
+            "withoutDecision": 0,
+            "withoutReceipt": 0,
+            "withoutBoth": 0
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 517,
+          "busyTicks": 221,
+          "wakeStarts": 222,
+          "dispatches": 481,
+          "pending": 8,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2401,
+              "Accepted": 373,
+              "Completed": 3,
+              "Timely": 3,
+              "Stale": 363,
+              "Failed": 0,
+              "Dropped": 1948,
+              "Dedup": 80
+            },
+            "earlier": {
+              "Nominated": 288,
+              "Accepted": 116,
+              "Completed": 115,
+              "Timely": 115,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 172,
+              "Dedup": 0
+            }
+          },
+          "timely": 118,
+          "stale": 363,
+          "failed": 0
+        }
+      }
+    }
+  },
+  "pairs": {
+    "10825048": {
+      "aligned": {
+        "serving": {
+          "capture": true,
+          "recall": true,
+          "audit": true
+        },
+        "worker": true,
+        "nonHarm": true,
+        "closeHistoricalP99": true,
+        "lead": "receipt"
+      },
+      "shifted": {
+        "serving": {
+          "capture": false,
+          "recall": true,
+          "audit": true
+        },
+        "worker": true,
+        "nonHarm": false,
+        "closeHistoricalP99": true,
+        "lead": "neither"
+      }
+    },
+    "30153421": {
+      "aligned": {
+        "serving": {
+          "capture": false,
+          "recall": false,
+          "audit": false
+        },
+        "worker": true,
+        "nonHarm": false,
+        "closeHistoricalP99": false,
+        "lead": "neither"
+      },
+      "shifted": {
+        "serving": {
+          "capture": true,
+          "recall": true,
+          "audit": true
+        },
+        "worker": true,
+        "nonHarm": true,
+        "closeHistoricalP99": false,
+        "lead": "neither"
+      }
+    }
+  }
+}

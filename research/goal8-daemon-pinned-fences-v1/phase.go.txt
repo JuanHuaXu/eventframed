@@ -1,0 +1,35 @@
+package labrecall
+
+import (
+ "strconv"
+ "strings"
+ "sync/atomic"
+)
+
+type PhaseReceipt struct{
+ ID string
+ Server Probe
+ Writer,Stripe,Queue,Commit int64
+ JournalSpans int
+ Invalid bool
+}
+
+const historicalOffers=288
+var phaseReceipts [historicalOffers]atomic.Pointer[PhaseReceipt]
+var phaseErrors atomic.Uint64
+
+func RecordPhases(r PhaseReceipt){
+ suffix,ok:=strings.CutPrefix(r.ID,"audit-")
+ n,err:=strconv.Atoi(suffix)
+ if !ok||len(suffix)!=3||err!=nil||n<0||n>=historicalOffers||!phaseReceipts[n].CompareAndSwap(nil,&r){
+  phaseErrors.Add(1)
+ }
+}
+
+func SnapshotPhases()([]PhaseReceipt,uint64){
+ rows:=make([]PhaseReceipt,0,historicalOffers)
+ for i:=range phaseReceipts{
+  if r:=phaseReceipts[i].Load();r!=nil{rows=append(rows,*r)}
+ }
+ return rows,phaseErrors.Load()
+}
