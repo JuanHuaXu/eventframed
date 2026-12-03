@@ -1,0 +1,98 @@
+package libravdbstore
+
+import (
+ "context"
+ "crypto/sha256"
+ "encoding/binary"
+ "fmt"
+ "math"
+ "os"
+ "sort"
+ "time"
+)
+
+var researchFlatCaptures=os.Getenv("EF_LAB_FLAT_CAPTURES")=="1"
+
+func researchCosine(a,b []float32)float64{
+ var dot,aa,bb float64
+ for i,v:=range a{
+  x,y:=float64(v),float64(b[i])
+  dot+=x*y;aa+=x*x;bb+=y*y
+ }
+ if aa==0||bb==0{return math.NaN()}
+ return dot/math.Sqrt(aa*bb)
+}
+
+// This probe runs outside timed demand, on the finite fixture corpus only.
+func (s *Store) ResearchDeltaOracle(ctx context.Context)(any,error){
+ const tenant="captures"
+ const n=960
+ const k=20
+ const queries=12
+ cut:=time.Unix(1700000000,0).UTC()
+ live:=cut.Add(3*time.Minute)
+ historical:=cut.Add(150*time.Second)
+ ids:=make([]string,n)
+ for i:=range ids{ids[i]=fmt.Sprintf("capture-%03d",i)}
+ events,err:=s.GetEventsWithVectors(ctx,tenant,ids,live)
+ if err!=nil{return nil,err}
+ if len(events)!=n{return nil,fmt.Errorf("oracle corpus size %d",len(events))}
+ c,err:=s.collection(ctx,tenant)
+ if err!=nil{return nil,err}
+ proof:=struct{
+  Kind string
+  Rows,Eligible,Distinct int
+  Digest string
+  HistoricExact,LiveExact int
+  MaxDeficit float64
+  DurationNS int64
+ }{Kind:fmt.Sprint(c.Config().IndexType),Rows:n}
+ hash:=sha256.New()
+ distinct:=map[string]bool{}
+ for _,e:=range events{
+  if len(e.Embedding)!=s.config.Dimension{return nil,fmt.Errorf("oracle vector dimension")}
+  if !e.AvailableAt.After(historical){proof.Eligible++}
+  fmt.Fprintf(hash,"%s\x00%s\x00%s\x00",e.ID,e.FrameText(),e.AvailableAt.UTC().Format(time.RFC3339Nano))
+  bits:=make([]byte,4*len(e.Embedding))
+  for i,v:=range e.Embedding{binary.LittleEndian.PutUint32(bits[4*i:],math.Float32bits(v))}
+  distinct[string(bits)]=true
+  _,_=hash.Write(bits)
+ }
+ proof.Distinct=len(distinct)
+ proof.Digest=fmt.Sprintf("%x",hash.Sum(nil))
+ started:=time.Now()
+ for _,asOf:=range []time.Time{historical,live}{
+  for j:=range queries{
+   left:=events[(17+73*j)%n].Embedding
+   right:=events[(94+107*j)%n].Embedding
+   q:=make([]float32,len(left))
+   for d:=range q{q[d]=left[d]+.31*right[d]}
+   scores:=make(map[string]float64,n)
+   expected:=make([]float64,0,n)
+   for _,e:=range events{
+    if e.AvailableAt.After(asOf){continue}
+    score:=researchCosine(q,e.Embedding)
+    if math.IsNaN(score){return nil,fmt.Errorf("invalid oracle score")}
+    scores[e.ID]=score
+    expected=append(expected,score)
+   }
+   sort.Sort(sort.Reverse(sort.Float64Slice(expected)))
+   got,err:=s.Search(ctx,tenant,q,asOf,k)
+   if err!=nil||len(got)!=k{return nil,fmt.Errorf("oracle search returned %d: %v",len(got),err)}
+   seen:=map[string]bool{}
+   worst:=0.0
+   for i,r:=range got{
+    score,ok:=scores[r.Event.ID]
+    if !ok||seen[r.Event.ID]{return nil,fmt.Errorf("unknown, future, or duplicate oracle result")}
+    seen[r.Event.ID]=true
+    worst=max(worst,math.Abs(expected[i]-score))
+   }
+   if worst<=2e-6{
+    if asOf==historical{proof.HistoricExact++}else{proof.LiveExact++}
+   }
+   proof.MaxDeficit=max(proof.MaxDeficit,worst)
+  }
+ }
+ proof.DurationNS=time.Since(started).Nanoseconds()
+ return proof,nil
+}
