@@ -1,0 +1,3131 @@
+{
+  "digest": "cabea9a13c399762dbfe4fe76f06219a1235a834afb9c2a89b40a073a28ff1ab",
+  "waves": {
+    "208593690": {
+      "observe": {
+        "service": {
+          "capture": {
+            "p99NS": 29370375,
+            "late": 0,
+            "delivered": 960,
+            "statuses": {}
+          },
+          "recall": {
+            "p99NS": 41130250,
+            "late": 0,
+            "delivered": 2400,
+            "statuses": {}
+          },
+          "audit": {
+            "p99NS": 42028500,
+            "late": 71,
+            "delivered": 288,
+            "statuses": {}
+          },
+          "rotate": {
+            "p99NS": 59098875,
+            "late": 0,
+            "delivered": 40,
+            "statuses": {}
+          }
+        },
+        "cut": 1702,
+        "freshNS": 112461792,
+        "worker": {
+          "nominations": 2689,
+          "timely": 87
+        },
+        "trace": null
+      },
+      "observeTrace": {
+        "service": {
+          "capture": {
+            "p99NS": 31802709,
+            "late": 0,
+            "delivered": 960,
+            "statuses": {}
+          },
+          "recall": {
+            "p99NS": 43466917,
+            "late": 0,
+            "delivered": 2400,
+            "statuses": {}
+          },
+          "audit": {
+            "p99NS": 43086375,
+            "late": 77,
+            "delivered": 288,
+            "statuses": {}
+          },
+          "rotate": {
+            "p99NS": 49608000,
+            "late": 0,
+            "delivered": 40,
+            "statuses": {}
+          }
+        },
+        "cut": 1702,
+        "freshNS": 113235375,
+        "worker": {
+          "nominations": 2689,
+          "timely": 83
+        },
+        "trace": {
+          "all": {
+            "n": 288,
+            "medianNS": 11494334,
+            "groupsMedian": {
+              "search": 6783708,
+              "modelRankPack": 983209,
+              "receipt": 1488875,
+              "unassigned": 1662793
+            },
+            "exclusiveMedian": {
+              "eventFence": 3072334,
+              "collectionLookup": 583,
+              "liveLookup": 293083,
+              "native": 1182041,
+              "decodeEligible": 2197500,
+              "storeOther": 375,
+              "nominationOther": 208,
+              "model": 476667,
+              "rank": 366875,
+              "pack": 83084,
+              "receiptFence": 83,
+              "receiptStripe": 833,
+              "commit": 654334,
+              "journalQueue": 42,
+              "receiptOther": 228957,
+              "svcOther": 167084,
+              "httpOther": 1291,
+              "decode": 7125,
+              "encode": 238250,
+              "dispatch": 480500,
+              "clientOutside": 361750,
+              "responseCheck": 24875
+            },
+            "scans": {
+              "2": 92,
+              "3": 143,
+              "4": 53
+            },
+            "expansions": {
+              "1": 92,
+              "2": 143,
+              "3": 53
+            },
+            "combinedFenceMedianNS": 3082501,
+            "combinedFenceGreaterThanNative": 204,
+            "retries": {
+              "1": 288
+            }
+          },
+          "late": {
+            "n": 77,
+            "medianNS": 35054375,
+            "groupsMedian": {
+              "search": 18087292,
+              "modelRankPack": 1440292,
+              "receipt": 9667042,
+              "unassigned": 2630542
+            },
+            "exclusiveMedian": {
+              "eventFence": 7852959,
+              "collectionLookup": 1250,
+              "liveLookup": 500291,
+              "native": 4556001,
+              "decodeEligible": 3206626,
+              "storeOther": 751,
+              "nominationOther": 459,
+              "model": 695959,
+              "rank": 485542,
+              "pack": 93083,
+              "receiptFence": 5739291,
+              "receiptStripe": 1042,
+              "commit": 702208,
+              "journalQueue": 83,
+              "receiptOther": 655709,
+              "svcOther": 201417,
+              "httpOther": 2876,
+              "decode": 10250,
+              "encode": 1569250,
+              "dispatch": 249000,
+              "clientOutside": 470792,
+              "responseCheck": 31042
+            },
+            "scans": {
+              "2": 18,
+              "3": 47,
+              "4": 12
+            },
+            "expansions": {
+              "1": 18,
+              "2": 47,
+              "3": 12
+            },
+            "combinedFenceMedianNS": 14085291,
+            "combinedFenceGreaterThanNative": 75,
+            "retries": {
+              "1": 77
+            }
+          },
+          "timely": {
+            "n": 211,
+            "medianNS": 10086834,
+            "groupsMedian": {
+              "search": 5406375,
+              "modelRankPack": 916376,
+              "receipt": 1073166,
+              "unassigned": 1497500
+            },
+            "exclusiveMedian": {
+              "eventFence": 2103625,
+              "collectionLookup": 500,
+              "liveLookup": 265750,
+              "native": 953625,
+              "decodeEligible": 1927249,
+              "storeOther": 333,
+              "nominationOther": 208,
+              "model": 458292,
+              "rank": 357750,
+              "pack": 79625,
+              "receiptFence": 42,
+              "receiptStripe": 791,
+              "commit": 640333,
+              "journalQueue": 42,
+              "receiptOther": 228957,
+              "svcOther": 158792,
+              "httpOther": 1167,
+              "decode": 6083,
+              "encode": 210417,
+              "dispatch": 506792,
+              "clientOutside": 344458,
+              "responseCheck": 22750
+            },
+            "scans": {
+              "2": 74,
+              "3": 96,
+              "4": 41
+            },
+            "expansions": {
+              "1": 74,
+              "2": 96,
+              "3": 41
+            },
+            "combinedFenceMedianNS": 2103792,
+            "combinedFenceGreaterThanNative": 129,
+            "retries": {
+              "1": 211
+            }
+          },
+          "tail": {
+            "n": 12,
+            "medianNS": 41226959,
+            "groupsMedian": {
+              "search": 20057292,
+              "modelRankPack": 1430417,
+              "receipt": 17572708,
+              "unassigned": 1841375
+            },
+            "exclusiveMedian": {
+              "eventFence": 8939541,
+              "collectionLookup": 1125,
+              "liveLookup": 485291,
+              "native": 4952543,
+              "decodeEligible": 3206626,
+              "storeOther": 751,
+              "nominationOther": 375,
+              "model": 691542,
+              "rank": 499167,
+              "pack": 79916,
+              "receiptFence": 7731209,
+              "receiptStripe": 875,
+              "commit": 559084,
+              "journalQueue": 125,
+              "receiptOther": 5139541,
+              "svcOther": 194083,
+              "httpOther": 3541,
+              "decode": 9250,
+              "encode": 978541,
+              "dispatch": 225792,
+              "clientOutside": 408709,
+              "responseCheck": 25583
+            },
+            "scans": {
+              "2": 3,
+              "3": 7,
+              "4": 2
+            },
+            "expansions": {
+              "1": 3,
+              "2": 7,
+              "3": 2
+            },
+            "combinedFenceMedianNS": 18937250,
+            "combinedFenceGreaterThanNative": 12,
+            "retries": {
+              "1": 12
+            }
+          },
+          "slowest": [
+            {
+              "id": "audit-270",
+              "offer": 22503000000,
+              "status": 200,
+              "age": 45406542,
+              "groups": {
+                "search": 18649167,
+                "modelRankPack": 2334625,
+                "receipt": 22384750,
+                "unassigned": 2038000
+              },
+              "exclusive": {
+                "eventFence": 7987500,
+                "collectionLookup": 1291,
+                "liveLookup": 485334,
+                "native": 4610583,
+                "decodeEligible": 5563166,
+                "storeOther": 751,
+                "nominationOther": 542,
+                "model": 1745917,
+                "rank": 480750,
+                "pack": 107958,
+                "receiptFence": 14974708,
+                "receiptStripe": 1042,
+                "commit": 559084,
+                "journalQueue": 1710375,
+                "receiptOther": 5139541,
+                "svcOther": 188166,
+                "httpOther": 1625,
+                "decode": 8584,
+                "encode": 1053667,
+                "dispatch": 251042,
+                "clientOutside": 509916,
+                "responseCheck": 25000
+              },
+              "graphRead": 1292,
+              "snapshotRead": 0,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-234",
+              "offer": 19503000000,
+              "status": 200,
+              "age": 43614750,
+              "groups": {
+                "search": 20023042,
+                "modelRankPack": 1440292,
+                "receipt": 21182291,
+                "unassigned": 969125
+              },
+              "exclusive": {
+                "eventFence": 9230250,
+                "collectionLookup": 958,
+                "liveLookup": 504167,
+                "native": 7422126,
+                "decodeEligible": 2864417,
+                "storeOther": 665,
+                "nominationOther": 459,
+                "model": 691542,
+                "rank": 690583,
+                "pack": 58167,
+                "receiptFence": 7257417,
+                "receiptStripe": 875,
+                "commit": 445166,
+                "journalQueue": 4470459,
+                "receiptOther": 9008374,
+                "svcOther": 235958,
+                "httpOther": 3541,
+                "decode": 13292,
+                "encode": 162167,
+                "dispatch": 191125,
+                "clientOutside": 332000,
+                "responseCheck": 31042
+              },
+              "graphRead": 500,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-248",
+              "offer": 20503000000,
+              "status": 200,
+              "age": 43086375,
+              "groups": {
+                "search": 37725916,
+                "modelRankPack": 891084,
+                "receipt": 845458,
+                "unassigned": 3623917
+              },
+              "exclusive": {
+                "eventFence": 32701208,
+                "collectionLookup": 792,
+                "liveLookup": 389000,
+                "native": 2804542,
+                "decodeEligible": 1829666,
+                "storeOther": 250,
+                "nominationOther": 458,
+                "model": 459750,
+                "rank": 302584,
+                "pack": 128750,
+                "receiptFence": 41,
+                "receiptStripe": 709,
+                "commit": 750292,
+                "journalQueue": 0,
+                "receiptOther": 94416,
+                "svcOther": 132875,
+                "httpOther": 3707,
+                "decode": 8042,
+                "encode": 2780584,
+                "dispatch": 262334,
+                "clientOutside": 408709,
+                "responseCheck": 27666
+              },
+              "graphRead": 250,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-223",
+              "offer": 18503000000,
+              "status": 200,
+              "age": 42642375,
+              "groups": {
+                "search": 23332916,
+                "modelRankPack": 1430417,
+                "receipt": 15709417,
+                "unassigned": 2169625
+              },
+              "exclusive": {
+                "eventFence": 8952042,
+                "collectionLookup": 1500,
+                "liveLookup": 865333,
+                "native": 4952543,
+                "decodeEligible": 8559833,
+                "storeOther": 1458,
+                "nominationOther": 207,
+                "model": 945459,
+                "rank": 427958,
+                "pack": 57000,
+                "receiptFence": 11781417,
+                "receiptStripe": 791,
+                "commit": 551125,
+                "journalQueue": 394416,
+                "receiptOther": 2981668,
+                "svcOther": 180666,
+                "httpOther": 4041,
+                "decode": 17209,
+                "encode": 1314084,
+                "dispatch": 225792,
+                "clientOutside": 402000,
+                "responseCheck": 25833
+              },
+              "graphRead": 666,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 4,
+              "expansions": 3
+            },
+            {
+              "id": "audit-236",
+              "offer": 19503000000,
+              "status": 200,
+              "age": 41728209,
+              "groups": {
+                "search": 21790166,
+                "modelRankPack": 1392875,
+                "receipt": 17572708,
+                "unassigned": 972460
+              },
+              "exclusive": {
+                "eventFence": 8939541,
+                "collectionLookup": 750,
+                "liveLookup": 515167,
+                "native": 6502208,
+                "decodeEligible": 5831333,
+                "storeOther": 1001,
+                "nominationOther": 166,
+                "model": 754500,
+                "rank": 582375,
+                "pack": 56000,
+                "receiptFence": 5598125,
+                "receiptStripe": 791,
+                "commit": 458000,
+                "journalQueue": 2548541,
+                "receiptOther": 8967251,
+                "svcOther": 152417,
+                "httpOther": 1792,
+                "decode": 6542,
+                "encode": 159667,
+                "dispatch": 221875,
+                "clientOutside": 406167,
+                "responseCheck": 24000
+              },
+              "graphRead": 333,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-084",
+              "offer": 7003000000,
+              "status": 200,
+              "age": 41572459,
+              "groups": {
+                "search": 20057292,
+                "modelRankPack": 1939750,
+                "receipt": 17734042,
+                "unassigned": 1841375
+              },
+              "exclusive": {
+                "eventFence": 8828458,
+                "collectionLookup": 1125,
+                "liveLookup": 292833,
+                "native": 9328084,
+                "decodeEligible": 1605667,
+                "storeOther": 666,
+                "nominationOther": 459,
+                "model": 636167,
+                "rank": 534791,
+                "pack": 768792,
+                "receiptFence": 7731209,
+                "receiptStripe": 1083,
+                "commit": 1695083,
+                "journalQueue": 125,
+                "receiptOther": 8306542,
+                "svcOther": 194083,
+                "httpOther": 3833,
+                "decode": 13542,
+                "encode": 978541,
+                "dispatch": 224209,
+                "clientOutside": 401584,
+                "responseCheck": 25583
+              },
+              "graphRead": 1750,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 2,
+              "expansions": 1
+            },
+            {
+              "id": "audit-086",
+              "offer": 7003000000,
+              "status": 200,
+              "age": 41226959,
+              "groups": {
+                "search": 14254041,
+                "modelRankPack": 2569417,
+                "receipt": 17941000,
+                "unassigned": 6462501
+              },
+              "exclusive": {
+                "eventFence": 8149833,
+                "collectionLookup": 3625,
+                "liveLookup": 585958,
+                "native": 3753084,
+                "decodeEligible": 1760626,
+                "storeOther": 540,
+                "nominationOther": 375,
+                "model": 1356875,
+                "rank": 914667,
+                "pack": 297875,
+                "receiptFence": 12082792,
+                "receiptStripe": 2333,
+                "commit": 692292,
+                "journalQueue": 125,
+                "receiptOther": 5163458,
+                "svcOther": 286417,
+                "httpOther": 4332,
+                "decode": 8292,
+                "encode": 5385917,
+                "dispatch": 269167,
+                "clientOutside": 470792,
+                "responseCheck": 37584
+              },
+              "graphRead": 1375,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 2,
+              "expansions": 1
+            },
+            {
+              "id": "audit-085",
+              "offer": 7003000000,
+              "status": 200,
+              "age": 41193917,
+              "groups": {
+                "search": 20696875,
+                "modelRankPack": 1220667,
+                "receipt": 11727625,
+                "unassigned": 7548750
+              },
+              "exclusive": {
+                "eventFence": 9048125,
+                "collectionLookup": 1125,
+                "liveLookup": 299791,
+                "native": 6264541,
+                "decodeEligible": 5081457,
+                "storeOther": 1502,
+                "nominationOther": 334,
+                "model": 624541,
+                "rank": 499167,
+                "pack": 96959,
+                "receiptFence": 6933375,
+                "receiptStripe": 1416,
+                "commit": 4664750,
+                "journalQueue": 41,
+                "receiptOther": 128043,
+                "svcOther": 219083,
+                "httpOther": 1251,
+                "decode": 9250,
+                "encode": 6499833,
+                "dispatch": 245917,
+                "clientOutside": 538999,
+                "responseCheck": 34417
+              },
+              "graphRead": 1208,
+              "snapshotRead": 0,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-110",
+              "offer": 9003000000,
+              "status": 200,
+              "age": 40911625,
+              "groups": {
+                "search": 18898250,
+                "modelRankPack": 1131749,
+                "receipt": 19843292,
+                "unassigned": 1038334
+              },
+              "exclusive": {
+                "eventFence": 9600292,
+                "collectionLookup": 1042,
+                "liveLookup": 299833,
+                "native": 7190126,
+                "decodeEligible": 1805709,
+                "storeOther": 582,
+                "nominationOther": 666,
+                "model": 607083,
+                "rank": 444750,
+                "pack": 79916,
+                "receiptFence": 9336958,
+                "receiptStripe": 917,
+                "commit": 445167,
+                "journalQueue": 3359583,
+                "receiptOther": 6700667,
+                "svcOther": 220876,
+                "httpOther": 4208,
+                "decode": 20292,
+                "encode": 249333,
+                "dispatch": 214875,
+                "clientOutside": 305875,
+                "responseCheck": 22875
+              },
+              "graphRead": 625,
+              "snapshotRead": 83,
+              "attempts": 1,
+              "scans": 2,
+              "expansions": 1
+            },
+            {
+              "id": "audit-103",
+              "offer": 8503000000,
+              "status": 200,
+              "age": 40725750,
+              "groups": {
+                "search": 15135833,
+                "modelRankPack": 2351625,
+                "receipt": 21820916,
+                "unassigned": 1417376
+              },
+              "exclusive": {
+                "eventFence": 6814792,
+                "collectionLookup": 2917,
+                "liveLookup": 948125,
+                "native": 2177459,
+                "decodeEligible": 5190958,
+                "storeOther": 958,
+                "nominationOther": 624,
+                "model": 1449708,
+                "rank": 841750,
+                "pack": 60167,
+                "receiptFence": 14816333,
+                "receiptStripe": 1667,
+                "commit": 550583,
+                "journalQueue": 42,
+                "receiptOther": 6452291,
+                "svcOther": 264334,
+                "httpOther": 1834,
+                "decode": 10000,
+                "encode": 335500,
+                "dispatch": 318792,
+                "clientOutside": 465666,
+                "responseCheck": 21250
+              },
+              "graphRead": 2292,
+              "snapshotRead": 0,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-271",
+              "offer": 22503000000,
+              "status": 200,
+              "age": 40550584,
+              "groups": {
+                "search": 27391416,
+                "modelRankPack": 951209,
+                "receipt": 9372083,
+                "unassigned": 2835876
+              },
+              "exclusive": {
+                "eventFence": 8074333,
+                "collectionLookup": 1334,
+                "liveLookup": 485291,
+                "native": 10747792,
+                "decodeEligible": 8078625,
+                "storeOther": 3708,
+                "nominationOther": 333,
+                "model": 491500,
+                "rank": 382084,
+                "pack": 77625,
+                "receiptFence": 5237875,
+                "receiptStripe": 625,
+                "commit": 4016667,
+                "journalQueue": 42,
+                "receiptOther": 116874,
+                "svcOther": 175542,
+                "httpOther": 3708,
+                "decode": 16250,
+                "encode": 1888042,
+                "dispatch": 219959,
+                "clientOutside": 508458,
+                "responseCheck": 23917
+              },
+              "graphRead": 375,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 4,
+              "expansions": 3
+            },
+            {
+              "id": "audit-254",
+              "offer": 21003000000,
+              "status": 200,
+              "age": 40499084,
+              "groups": {
+                "search": 20085667,
+                "modelRankPack": 2248500,
+                "receipt": 16865959,
+                "unassigned": 1298958
+              },
+              "exclusive": {
+                "eventFence": 11497458,
+                "collectionLookup": 1167,
+                "liveLookup": 441917,
+                "native": 4936875,
+                "decodeEligible": 3206626,
+                "storeOther": 1457,
+                "nominationOther": 167,
+                "model": 1126125,
+                "rank": 1017625,
+                "pack": 104750,
+                "receiptFence": 10037000,
+                "receiptStripe": 709,
+                "commit": 3817042,
+                "journalQueue": 83,
+                "receiptOther": 3011125,
+                "svcOther": 232208,
+                "httpOther": 2042,
+                "decode": 7458,
+                "encode": 352166,
+                "dispatch": 253750,
+                "clientOutside": 416750,
+                "responseCheck": 34584
+              },
+              "graphRead": 458,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            }
+          ]
+        }
+      },
+      "checkpoint": {
+        "service": {
+          "capture": {
+            "p99NS": 32194834,
+            "late": 0,
+            "delivered": 960,
+            "statuses": {}
+          },
+          "recall": {
+            "p99NS": 41537750,
+            "late": 0,
+            "delivered": 2400,
+            "statuses": {}
+          },
+          "audit": {
+            "p99NS": 42837709,
+            "late": 70,
+            "delivered": 288,
+            "statuses": {}
+          },
+          "rotate": {
+            "p99NS": 47377959,
+            "late": 0,
+            "delivered": 40,
+            "statuses": {}
+          }
+        },
+        "cut": 1702,
+        "freshNS": 68312917,
+        "worker": {
+          "nominations": 2689,
+          "timely": 84
+        },
+        "trace": null
+      },
+      "checkpointTrace": {
+        "service": {
+          "capture": {
+            "p99NS": 30328750,
+            "late": 0,
+            "delivered": 960,
+            "statuses": {}
+          },
+          "recall": {
+            "p99NS": 41448042,
+            "late": 0,
+            "delivered": 2400,
+            "statuses": {}
+          },
+          "audit": {
+            "p99NS": 44526458,
+            "late": 82,
+            "delivered": 288,
+            "statuses": {}
+          },
+          "rotate": {
+            "p99NS": 55661792,
+            "late": 0,
+            "delivered": 40,
+            "statuses": {}
+          }
+        },
+        "cut": 1702,
+        "freshNS": 69337041,
+        "worker": {
+          "nominations": 2689,
+          "timely": 63
+        },
+        "trace": {
+          "all": {
+            "n": 288,
+            "medianNS": 12518458,
+            "groupsMedian": {
+              "search": 7354667,
+              "modelRankPack": 968959,
+              "receipt": 1411916,
+              "unassigned": 1683251
+            },
+            "exclusiveMedian": {
+              "eventFence": 3395958,
+              "collectionLookup": 584,
+              "liveLookup": 315833,
+              "native": 1125834,
+              "decodeEligible": 2214250,
+              "storeOther": 335,
+              "nominationOther": 208,
+              "model": 482708,
+              "rank": 364750,
+              "pack": 88000,
+              "receiptFence": 83,
+              "receiptStripe": 792,
+              "commit": 660541,
+              "journalQueue": 42,
+              "receiptOther": 188459,
+              "svcOther": 159333,
+              "httpOther": 1251,
+              "decode": 6750,
+              "encode": 239042,
+              "dispatch": 457458,
+              "clientOutside": 358167,
+              "responseCheck": 24792
+            },
+            "scans": {
+              "2": 92,
+              "3": 143,
+              "4": 53
+            },
+            "expansions": {
+              "1": 92,
+              "2": 143,
+              "3": 53
+            },
+            "combinedFenceMedianNS": 3880625,
+            "combinedFenceGreaterThanNative": 209,
+            "retries": {
+              "1": 288
+            }
+          },
+          "late": {
+            "n": 82,
+            "medianNS": 30747417,
+            "groupsMedian": {
+              "search": 16338042,
+              "modelRankPack": 1249751,
+              "receipt": 8699291,
+              "unassigned": 2037834
+            },
+            "exclusiveMedian": {
+              "eventFence": 8066958,
+              "collectionLookup": 1167,
+              "liveLookup": 478584,
+              "native": 4747292,
+              "decodeEligible": 2945084,
+              "storeOther": 707,
+              "nominationOther": 375,
+              "model": 617000,
+              "rank": 438541,
+              "pack": 88000,
+              "receiptFence": 4175458,
+              "receiptStripe": 917,
+              "commit": 660541,
+              "journalQueue": 42,
+              "receiptOther": 406707,
+              "svcOther": 193458,
+              "httpOther": 1958,
+              "decode": 8625,
+              "encode": 818375,
+              "dispatch": 241750,
+              "clientOutside": 412833,
+              "responseCheck": 27500
+            },
+            "scans": {
+              "2": 20,
+              "3": 50,
+              "4": 12
+            },
+            "expansions": {
+              "1": 20,
+              "2": 50,
+              "3": 12
+            },
+            "combinedFenceMedianNS": 13027875,
+            "combinedFenceGreaterThanNative": 76,
+            "retries": {
+              "1": 82
+            }
+          },
+          "timely": {
+            "n": 206,
+            "medianNS": 10692542,
+            "groupsMedian": {
+              "search": 6047709,
+              "modelRankPack": 911541,
+              "receipt": 1038500,
+              "unassigned": 1532792
+            },
+            "exclusiveMedian": {
+              "eventFence": 2878375,
+              "collectionLookup": 542,
+              "liveLookup": 280334,
+              "native": 918834,
+              "decodeEligible": 2002541,
+              "storeOther": 332,
+              "nominationOther": 168,
+              "model": 458166,
+              "rank": 344750,
+              "pack": 87625,
+              "receiptFence": 42,
+              "receiptStripe": 791,
+              "commit": 660416,
+              "journalQueue": 42,
+              "receiptOther": 167375,
+              "svcOther": 154667,
+              "httpOther": 1167,
+              "decode": 5792,
+              "encode": 213208,
+              "dispatch": 507125,
+              "clientOutside": 340542,
+              "responseCheck": 23375
+            },
+            "scans": {
+              "2": 72,
+              "3": 93,
+              "4": 41
+            },
+            "expansions": {
+              "1": 72,
+              "2": 93,
+              "3": 41
+            },
+            "combinedFenceMedianNS": 2934083,
+            "combinedFenceGreaterThanNative": 133,
+            "retries": {
+              "1": 206
+            }
+          },
+          "tail": {
+            "n": 12,
+            "medianNS": 40795333,
+            "groupsMedian": {
+              "search": 22417667,
+              "modelRankPack": 986708,
+              "receipt": 16063125,
+              "unassigned": 1266042
+            },
+            "exclusiveMedian": {
+              "eventFence": 9074791,
+              "collectionLookup": 1083,
+              "liveLookup": 417333,
+              "native": 6606917,
+              "decodeEligible": 4184417,
+              "storeOther": 874,
+              "nominationOther": 291,
+              "model": 526583,
+              "rank": 385375,
+              "pack": 85458,
+              "receiptFence": 7163750,
+              "receiptStripe": 1084,
+              "commit": 523750,
+              "journalQueue": 83,
+              "receiptOther": 2070957,
+              "svcOther": 155833,
+              "httpOther": 1958,
+              "decode": 8042,
+              "encode": 268208,
+              "dispatch": 266750,
+              "clientOutside": 408958,
+              "responseCheck": 27999
+            },
+            "scans": {
+              "2": 2,
+              "3": 7,
+              "4": 3
+            },
+            "expansions": {
+              "1": 2,
+              "2": 7,
+              "3": 3
+            },
+            "combinedFenceMedianNS": 18501999,
+            "combinedFenceGreaterThanNative": 11,
+            "retries": {
+              "1": 12
+            }
+          },
+          "slowest": [
+            {
+              "id": "audit-110",
+              "offer": 9003000000,
+              "status": 200,
+              "age": 47967208,
+              "groups": {
+                "search": 22120458,
+                "modelRankPack": 3309542,
+                "receipt": 20140833,
+                "unassigned": 2396375
+              },
+              "exclusive": {
+                "eventFence": 10266083,
+                "collectionLookup": 833,
+                "liveLookup": 372500,
+                "native": 8131542,
+                "decodeEligible": 3347833,
+                "storeOther": 1125,
+                "nominationOther": 542,
+                "model": 2332083,
+                "rank": 885667,
+                "pack": 91792,
+                "receiptFence": 8235916,
+                "receiptStripe": 1167,
+                "commit": 511000,
+                "journalQueue": 3628791,
+                "receiptOther": 7763959,
+                "svcOther": 250126,
+                "httpOther": 4250,
+                "decode": 17916,
+                "encode": 162416,
+                "dispatch": 1624042,
+                "clientOutside": 318376,
+                "responseCheck": 19249
+              },
+              "graphRead": 1041,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 2,
+              "expansions": 1
+            },
+            {
+              "id": "audit-109",
+              "offer": 9003000000,
+              "status": 200,
+              "age": 46168958,
+              "groups": {
+                "search": 25369417,
+                "modelRankPack": 986708,
+                "receipt": 16063125,
+                "unassigned": 3749708
+              },
+              "exclusive": {
+                "eventFence": 10468916,
+                "collectionLookup": 1167,
+                "liveLookup": 399292,
+                "native": 9599209,
+                "decodeEligible": 4899209,
+                "storeOther": 1165,
+                "nominationOther": 459,
+                "model": 526583,
+                "rank": 385375,
+                "pack": 74750,
+                "receiptFence": 7225792,
+                "receiptStripe": 1125,
+                "commit": 660541,
+                "journalQueue": 754917,
+                "receiptOther": 7420750,
+                "svcOther": 169291,
+                "httpOther": 1833,
+                "decode": 8042,
+                "encode": 1360459,
+                "dispatch": 1633667,
+                "clientOutside": 548417,
+                "responseCheck": 27999
+              },
+              "graphRead": 833,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-114",
+              "offer": 9503000000,
+              "status": 200,
+              "age": 44526458,
+              "groups": {
+                "search": 22868583,
+                "modelRankPack": 1135125,
+                "receipt": 19501166,
+                "unassigned": 1021584
+              },
+              "exclusive": {
+                "eventFence": 7060917,
+                "collectionLookup": 2791,
+                "liveLookup": 576834,
+                "native": 12062375,
+                "decodeEligible": 3164875,
+                "storeOther": 458,
+                "nominationOther": 333,
+                "model": 616083,
+                "rank": 460500,
+                "pack": 58542,
+                "receiptFence": 12482500,
+                "receiptStripe": 1084,
+                "commit": 523750,
+                "journalQueue": 4422875,
+                "receiptOther": 2070957,
+                "svcOther": 195251,
+                "httpOther": 3125,
+                "decode": 17167,
+                "encode": 169375,
+                "dispatch": 237792,
+                "clientOutside": 358167,
+                "responseCheck": 40707
+              },
+              "graphRead": 375,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-116",
+              "offer": 9503000000,
+              "status": 200,
+              "age": 42923458,
+              "groups": {
+                "search": 22417667,
+                "modelRankPack": 1196541,
+                "receipt": 18043208,
+                "unassigned": 1266042
+              },
+              "exclusive": {
+                "eventFence": 5911708,
+                "collectionLookup": 1292,
+                "liveLookup": 669542,
+                "native": 8244125,
+                "decodeEligible": 7589084,
+                "storeOther": 1707,
+                "nominationOther": 209,
+                "model": 635083,
+                "rank": 495500,
+                "pack": 65958,
+                "receiptFence": 12769959,
+                "receiptStripe": 1375,
+                "commit": 2241292,
+                "journalQueue": 968500,
+                "receiptOther": 2062082,
+                "svcOther": 198543,
+                "httpOther": 2750,
+                "decode": 7166,
+                "encode": 264083,
+                "dispatch": 271792,
+                "clientOutside": 486167,
+                "responseCheck": 35541
+              },
+              "graphRead": 1792,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-278",
+              "offer": 23003000000,
+              "status": 200,
+              "age": 41125917,
+              "groups": {
+                "search": 34751375,
+                "modelRankPack": 742499,
+                "receipt": 3982542,
+                "unassigned": 1649501
+              },
+              "exclusive": {
+                "eventFence": 31709458,
+                "collectionLookup": 1083,
+                "liveLookup": 342625,
+                "native": 993125,
+                "decodeEligible": 1704500,
+                "storeOther": 417,
+                "nominationOther": 167,
+                "model": 369708,
+                "rank": 287333,
+                "pack": 85458,
+                "receiptFence": 42,
+                "receiptStripe": 583,
+                "commit": 425750,
+                "journalQueue": 83,
+                "receiptOther": 3556084,
+                "svcOther": 135292,
+                "httpOther": 1625,
+                "decode": 7042,
+                "encode": 620333,
+                "dispatch": 267125,
+                "clientOutside": 598084,
+                "responseCheck": 20000
+              },
+              "graphRead": 166,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-277",
+              "offer": 23003000000,
+              "status": 200,
+              "age": 41080083,
+              "groups": {
+                "search": 23928083,
+                "modelRankPack": 3611458,
+                "receipt": 11286792,
+                "unassigned": 2253750
+              },
+              "exclusive": {
+                "eventFence": 9821625,
+                "collectionLookup": 1041,
+                "liveLookup": 419542,
+                "native": 6606917,
+                "decodeEligible": 7078000,
+                "storeOther": 541,
+                "nominationOther": 417,
+                "model": 2843583,
+                "rank": 707459,
+                "pack": 60416,
+                "receiptFence": 7163750,
+                "receiptStripe": 1083,
+                "commit": 3963084,
+                "journalQueue": 42,
+                "receiptOther": 158833,
+                "svcOther": 235959,
+                "httpOther": 3375,
+                "decode": 14458,
+                "encode": 1208541,
+                "dispatch": 204542,
+                "clientOutside": 561209,
+                "responseCheck": 25666
+              },
+              "graphRead": 375,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-091",
+              "offer": 7503000000,
+              "status": 200,
+              "age": 40795333,
+              "groups": {
+                "search": 19733666,
+                "modelRankPack": 649375,
+                "receipt": 19496625,
+                "unassigned": 915667
+              },
+              "exclusive": {
+                "eventFence": 8682292,
+                "collectionLookup": 291,
+                "liveLookup": 162667,
+                "native": 5107084,
+                "decodeEligible": 5778875,
+                "storeOther": 2333,
+                "nominationOther": 124,
+                "model": 316417,
+                "rank": 244958,
+                "pack": 88000,
+                "receiptFence": 167,
+                "receiptStripe": 13815833,
+                "commit": 483000,
+                "journalQueue": 2807458,
+                "receiptOther": 2390167,
+                "svcOther": 127292,
+                "httpOther": 793,
+                "decode": 5750,
+                "encode": 167208,
+                "dispatch": 228417,
+                "clientOutside": 354999,
+                "responseCheck": 31208
+              },
+              "graphRead": 375,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 4,
+              "expansions": 3
+            },
+            {
+              "id": "audit-229",
+              "offer": 19003000000,
+              "status": 200,
+              "age": 39353958,
+              "groups": {
+                "search": 22067958,
+                "modelRankPack": 992167,
+                "receipt": 15079625,
+                "unassigned": 1214208
+              },
+              "exclusive": {
+                "eventFence": 10859458,
+                "collectionLookup": 792,
+                "liveLookup": 417333,
+                "native": 5550540,
+                "decodeEligible": 5238459,
+                "storeOther": 1085,
+                "nominationOther": 291,
+                "model": 485459,
+                "rank": 360375,
+                "pack": 146333,
+                "receiptFence": 9811667,
+                "receiptStripe": 708,
+                "commit": 600541,
+                "journalQueue": 41,
+                "receiptOther": 4666668,
+                "svcOther": 155833,
+                "httpOther": 1958,
+                "decode": 8584,
+                "encode": 323958,
+                "dispatch": 266750,
+                "clientOutside": 428167,
+                "responseCheck": 28958
+              },
+              "graphRead": 292,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-134",
+              "offer": 11003000000,
+              "status": 200,
+              "age": 39152125,
+              "groups": {
+                "search": 13811125,
+                "modelRankPack": 3172375,
+                "receipt": 21067417,
+                "unassigned": 1101208
+              },
+              "exclusive": {
+                "eventFence": 9074791,
+                "collectionLookup": 1167,
+                "liveLookup": 566250,
+                "native": 2445834,
+                "decodeEligible": 1721500,
+                "storeOther": 874,
+                "nominationOther": 709,
+                "model": 2512958,
+                "rank": 494500,
+                "pack": 164917,
+                "receiptFence": 13427292,
+                "receiptStripe": 1833,
+                "commit": 558209,
+                "journalQueue": 3345958,
+                "receiptOther": 3734125,
+                "svcOther": 221458,
+                "httpOther": 2251,
+                "decode": 22625,
+                "encode": 268208,
+                "dispatch": 196250,
+                "clientOutside": 362000,
+                "responseCheck": 28416
+              },
+              "graphRead": 1625,
+              "snapshotRead": 0,
+              "attempts": 1,
+              "scans": 2,
+              "expansions": 1
+            },
+            {
+              "id": "audit-115",
+              "offer": 9503000000,
+              "status": 200,
+              "age": 38768875,
+              "groups": {
+                "search": 26112125,
+                "modelRankPack": 984625,
+                "receipt": 9258208,
+                "unassigned": 2413917
+              },
+              "exclusive": {
+                "eventFence": 6612500,
+                "collectionLookup": 1167,
+                "liveLookup": 359208,
+                "native": 8681417,
+                "decodeEligible": 10453459,
+                "storeOther": 4208,
+                "nominationOther": 166,
+                "model": 475375,
+                "rank": 391208,
+                "pack": 118042,
+                "receiptFence": 4958500,
+                "receiptStripe": 792,
+                "commit": 4187667,
+                "journalQueue": 42,
+                "receiptOther": 111207,
+                "svcOther": 153209,
+                "httpOther": 791,
+                "decode": 7250,
+                "encode": 1466167,
+                "dispatch": 300708,
+                "clientOutside": 453833,
+                "responseCheck": 31959
+              },
+              "graphRead": 375,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 4,
+              "expansions": 3
+            },
+            {
+              "id": "audit-235",
+              "offer": 19503000000,
+              "status": 200,
+              "age": 38285708,
+              "groups": {
+                "search": 32904458,
+                "modelRankPack": 849083,
+                "receipt": 605250,
+                "unassigned": 3926917
+              },
+              "exclusive": {
+                "eventFence": 26931000,
+                "collectionLookup": 959,
+                "liveLookup": 426500,
+                "native": 1361042,
+                "decodeEligible": 4184417,
+                "storeOther": 374,
+                "nominationOther": 166,
+                "model": 408875,
+                "rank": 339042,
+                "pack": 101166,
+                "receiptFence": 41,
+                "receiptStripe": 667,
+                "commit": 510292,
+                "journalQueue": 41,
+                "receiptOther": 94209,
+                "svcOther": 133500,
+                "httpOther": 2251,
+                "decode": 6500,
+                "encode": 3083375,
+                "dispatch": 272250,
+                "clientOutside": 408958,
+                "responseCheck": 20083
+              },
+              "graphRead": 292,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 4,
+              "expansions": 3
+            },
+            {
+              "id": "audit-264",
+              "offer": 22003000000,
+              "status": 200,
+              "age": 37938542,
+              "groups": {
+                "search": 18618292,
+                "modelRankPack": 944750,
+                "receipt": 17410333,
+                "unassigned": 965167
+              },
+              "exclusive": {
+                "eventFence": 7493417,
+                "collectionLookup": 1292,
+                "liveLookup": 429000,
+                "native": 7619542,
+                "decodeEligible": 3074001,
+                "storeOther": 748,
+                "nominationOther": 292,
+                "model": 554625,
+                "rank": 306250,
+                "pack": 83875,
+                "receiptFence": 209,
+                "receiptStripe": 16510875,
+                "commit": 492500,
+                "journalQueue": 42,
+                "receiptOther": 406707,
+                "svcOther": 130750,
+                "httpOther": 1458,
+                "decode": 8250,
+                "encode": 194042,
+                "dispatch": 248625,
+                "clientOutside": 360583,
+                "responseCheck": 21459
+              },
+              "graphRead": 250,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            }
+          ]
+        }
+      }
+    },
+    "1469792172": {
+      "checkpointTrace": {
+        "service": {
+          "capture": {
+            "p99NS": 30291625,
+            "late": 0,
+            "delivered": 960,
+            "statuses": {}
+          },
+          "recall": {
+            "p99NS": 40378417,
+            "late": 0,
+            "delivered": 2400,
+            "statuses": {}
+          },
+          "audit": {
+            "p99NS": 40232667,
+            "late": 80,
+            "delivered": 288,
+            "statuses": {}
+          },
+          "rotate": {
+            "p99NS": 49607000,
+            "late": 0,
+            "delivered": 40,
+            "statuses": {}
+          }
+        },
+        "cut": 1702,
+        "freshNS": 68164958,
+        "worker": {
+          "nominations": 2689,
+          "timely": 65
+        },
+        "trace": {
+          "all": {
+            "n": 288,
+            "medianNS": 11921667,
+            "groupsMedian": {
+              "search": 7271334,
+              "modelRankPack": 1002500,
+              "receipt": 1393334,
+              "unassigned": 1608208
+            },
+            "exclusiveMedian": {
+              "eventFence": 3022500,
+              "collectionLookup": 625,
+              "liveLookup": 310417,
+              "native": 1191791,
+              "decodeEligible": 2310916,
+              "storeOther": 374,
+              "nominationOther": 209,
+              "model": 489959,
+              "rank": 365875,
+              "pack": 86083,
+              "receiptFence": 83,
+              "receiptStripe": 791,
+              "commit": 644791,
+              "journalQueue": 42,
+              "receiptOther": 189291,
+              "svcOther": 160958,
+              "httpOther": 1291,
+              "decode": 6916,
+              "encode": 231542,
+              "dispatch": 484208,
+              "clientOutside": 365833,
+              "responseCheck": 24541
+            },
+            "scans": {
+              "2": 92,
+              "3": 143,
+              "4": 53
+            },
+            "expansions": {
+              "1": 92,
+              "2": 143,
+              "3": 53
+            },
+            "combinedFenceMedianNS": 3141250,
+            "combinedFenceGreaterThanNative": 204,
+            "retries": {
+              "1": 288
+            }
+          },
+          "late": {
+            "n": 80,
+            "medianNS": 32037792,
+            "groupsMedian": {
+              "search": 17349708,
+              "modelRankPack": 1380041,
+              "receipt": 8097166,
+              "unassigned": 1912834
+            },
+            "exclusiveMedian": {
+              "eventFence": 6879042,
+              "collectionLookup": 1166,
+              "liveLookup": 515750,
+              "native": 4506542,
+              "decodeEligible": 3214958,
+              "storeOther": 667,
+              "nominationOther": 417,
+              "model": 621084,
+              "rank": 443625,
+              "pack": 88667,
+              "receiptFence": 3637625,
+              "receiptStripe": 917,
+              "commit": 631667,
+              "journalQueue": 42,
+              "receiptOther": 193417,
+              "svcOther": 185083,
+              "httpOther": 1792,
+              "decode": 9583,
+              "encode": 829208,
+              "dispatch": 229167,
+              "clientOutside": 464834,
+              "responseCheck": 29375
+            },
+            "scans": {
+              "2": 19,
+              "3": 48,
+              "4": 13
+            },
+            "expansions": {
+              "1": 19,
+              "2": 48,
+              "3": 13
+            },
+            "combinedFenceMedianNS": 13124041,
+            "combinedFenceGreaterThanNative": 73,
+            "retries": {
+              "1": 80
+            }
+          },
+          "timely": {
+            "n": 208,
+            "medianNS": 10305125,
+            "groupsMedian": {
+              "search": 5652000,
+              "modelRankPack": 933293,
+              "receipt": 1029583,
+              "unassigned": 1408666
+            },
+            "exclusiveMedian": {
+              "eventFence": 2702917,
+              "collectionLookup": 542,
+              "liveLookup": 282459,
+              "native": 904541,
+              "decodeEligible": 2035376,
+              "storeOther": 333,
+              "nominationOther": 167,
+              "model": 467750,
+              "rank": 360167,
+              "pack": 84625,
+              "receiptFence": 42,
+              "receiptStripe": 750,
+              "commit": 646958,
+              "journalQueue": 42,
+              "receiptOther": 181667,
+              "svcOther": 157541,
+              "httpOther": 1208,
+              "decode": 6166,
+              "encode": 210292,
+              "dispatch": 505125,
+              "clientOutside": 344625,
+              "responseCheck": 23249
+            },
+            "scans": {
+              "2": 73,
+              "3": 95,
+              "4": 40
+            },
+            "expansions": {
+              "1": 73,
+              "2": 95,
+              "3": 40
+            },
+            "combinedFenceMedianNS": 2702959,
+            "combinedFenceGreaterThanNative": 131,
+            "retries": {
+              "1": 208
+            }
+          },
+          "tail": {
+            "n": 12,
+            "medianNS": 38843625,
+            "groupsMedian": {
+              "search": 20031625,
+              "modelRankPack": 1418250,
+              "receipt": 15459167,
+              "unassigned": 1656292
+            },
+            "exclusiveMedian": {
+              "eventFence": 9869875,
+              "collectionLookup": 1000,
+              "liveLookup": 441250,
+              "native": 4506542,
+              "decodeEligible": 3422708,
+              "storeOther": 583,
+              "nominationOther": 292,
+              "model": 592917,
+              "rank": 428250,
+              "pack": 81916,
+              "receiptFence": 8149583,
+              "receiptStripe": 833,
+              "commit": 506000,
+              "journalQueue": 84,
+              "receiptOther": 634208,
+              "svcOther": 183834,
+              "httpOther": 3041,
+              "decode": 9917,
+              "encode": 633166,
+              "dispatch": 245208,
+              "clientOutside": 458166,
+              "responseCheck": 23083
+            },
+            "scans": {
+              "2": 2,
+              "3": 9,
+              "4": 1
+            },
+            "expansions": {
+              "1": 2,
+              "2": 9,
+              "3": 1
+            },
+            "combinedFenceMedianNS": 18638124,
+            "combinedFenceGreaterThanNative": 12,
+            "retries": {
+              "1": 12
+            }
+          },
+          "slowest": [
+            {
+              "id": "audit-114",
+              "offer": 9503000000,
+              "status": 200,
+              "age": 43656917,
+              "groups": {
+                "search": 21894000,
+                "modelRankPack": 1094166,
+                "receipt": 17919709,
+                "unassigned": 2749042
+              },
+              "exclusive": {
+                "eventFence": 8904291,
+                "collectionLookup": 2834,
+                "liveLookup": 823333,
+                "native": 6705334,
+                "decodeEligible": 5456833,
+                "storeOther": 875,
+                "nominationOther": 500,
+                "model": 592917,
+                "rank": 437958,
+                "pack": 63291,
+                "receiptFence": 13524125,
+                "receiptStripe": 833,
+                "commit": 794000,
+                "journalQueue": 488250,
+                "receiptOther": 3112501,
+                "svcOther": 192666,
+                "httpOther": 1292,
+                "decode": 9917,
+                "encode": 1791500,
+                "dispatch": 221792,
+                "clientOutside": 507667,
+                "responseCheck": 24208
+              },
+              "graphRead": 542,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-248",
+              "offer": 20503000000,
+              "status": 200,
+              "age": 40407333,
+              "groups": {
+                "search": 35930041,
+                "modelRankPack": 821209,
+                "receipt": 603750,
+                "unassigned": 3052333
+              },
+              "exclusive": {
+                "eventFence": 32911041,
+                "collectionLookup": 459,
+                "liveLookup": 375416,
+                "native": 947917,
+                "decodeEligible": 1694542,
+                "storeOther": 458,
+                "nominationOther": 208,
+                "model": 407792,
+                "rank": 311542,
+                "pack": 101875,
+                "receiptFence": 84,
+                "receiptStripe": 583,
+                "commit": 509000,
+                "journalQueue": 42,
+                "receiptOther": 94041,
+                "svcOther": 136917,
+                "httpOther": 3916,
+                "decode": 8375,
+                "encode": 2094250,
+                "dispatch": 263500,
+                "clientOutside": 493709,
+                "responseCheck": 51666
+              },
+              "graphRead": 208,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-134",
+              "offer": 11003000000,
+              "status": 200,
+              "age": 40232667,
+              "groups": {
+                "search": 20746375,
+                "modelRankPack": 1775583,
+                "receipt": 16430458,
+                "unassigned": 1280251
+              },
+              "exclusive": {
+                "eventFence": 9869875,
+                "collectionLookup": 1250,
+                "liveLookup": 799292,
+                "native": 3443834,
+                "decodeEligible": 6631126,
+                "storeOther": 706,
+                "nominationOther": 292,
+                "model": 1294917,
+                "rank": 388791,
+                "pack": 91875,
+                "receiptFence": 9440333,
+                "receiptStripe": 1083,
+                "commit": 465625,
+                "journalQueue": 2120708,
+                "receiptOther": 4402709,
+                "svcOther": 236084,
+                "httpOther": 3041,
+                "decode": 12084,
+                "encode": 245625,
+                "dispatch": 351708,
+                "clientOutside": 413542,
+                "responseCheck": 18167
+              },
+              "graphRead": 416,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 2,
+              "expansions": 1
+            },
+            {
+              "id": "audit-276",
+              "offer": 23003000000,
+              "status": 200,
+              "age": 40066167,
+              "groups": {
+                "search": 17893625,
+                "modelRankPack": 1427251,
+                "receipt": 18292666,
+                "unassigned": 2452625
+              },
+              "exclusive": {
+                "eventFence": 9698666,
+                "collectionLookup": 1000,
+                "liveLookup": 441250,
+                "native": 4589333,
+                "decodeEligible": 3162168,
+                "storeOther": 583,
+                "nominationOther": 625,
+                "model": 703709,
+                "rank": 667625,
+                "pack": 55917,
+                "receiptFence": 8939458,
+                "receiptStripe": 792,
+                "commit": 457125,
+                "journalQueue": 955167,
+                "receiptOther": 7940124,
+                "svcOther": 219333,
+                "httpOther": 3709,
+                "decode": 17000,
+                "encode": 1605541,
+                "dispatch": 245208,
+                "clientOutside": 343583,
+                "responseCheck": 18251
+              },
+              "graphRead": 334,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-240",
+              "offer": 20003000000,
+              "status": 200,
+              "age": 39352333,
+              "groups": {
+                "search": 14652750,
+                "modelRankPack": 3231041,
+                "receipt": 20556917,
+                "unassigned": 911625
+              },
+              "exclusive": {
+                "eventFence": 6649333,
+                "collectionLookup": 1125,
+                "liveLookup": 484625,
+                "native": 3944750,
+                "decodeEligible": 3571126,
+                "storeOther": 666,
+                "nominationOther": 1125,
+                "model": 2720875,
+                "rank": 428250,
+                "pack": 81916,
+                "receiptFence": 9851125,
+                "receiptStripe": 708,
+                "commit": 455583,
+                "journalQueue": 2706667,
+                "receiptOther": 7542834,
+                "svcOther": 183834,
+                "httpOther": 3042,
+                "decode": 15250,
+                "encode": 154541,
+                "dispatch": 188375,
+                "clientOutside": 343500,
+                "responseCheck": 23083
+              },
+              "graphRead": 459,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-222",
+              "offer": 18503000000,
+              "status": 200,
+              "age": 39172042,
+              "groups": {
+                "search": 20436208,
+                "modelRankPack": 2414293,
+                "receipt": 14808375,
+                "unassigned": 1513166
+              },
+              "exclusive": {
+                "eventFence": 13062333,
+                "collectionLookup": 1042,
+                "liveLookup": 381791,
+                "native": 4506542,
+                "decodeEligible": 2483793,
+                "storeOther": 457,
+                "nominationOther": 250,
+                "model": 1881209,
+                "rank": 443625,
+                "pack": 89459,
+                "receiptFence": 7614833,
+                "receiptStripe": 792,
+                "commit": 522709,
+                "journalQueue": 209,
+                "receiptOther": 6669832,
+                "svcOther": 186374,
+                "httpOther": 3542,
+                "decode": 11625,
+                "encode": 695791,
+                "dispatch": 210292,
+                "clientOutside": 384208,
+                "responseCheck": 21334
+              },
+              "graphRead": 250,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-242",
+              "offer": 20003000000,
+              "status": 200,
+              "age": 38843625,
+              "groups": {
+                "search": 18687708,
+                "modelRankPack": 862875,
+                "receipt": 18363167,
+                "unassigned": 929875
+              },
+              "exclusive": {
+                "eventFence": 6108333,
+                "collectionLookup": 1250,
+                "liveLookup": 515750,
+                "native": 2758916,
+                "decodeEligible": 9300333,
+                "storeOther": 2876,
+                "nominationOther": 250,
+                "model": 456042,
+                "rank": 353625,
+                "pack": 53208,
+                "receiptFence": 8149583,
+                "receiptStripe": 667,
+                "commit": 506000,
+                "journalQueue": 2233041,
+                "receiptOther": 7473876,
+                "svcOther": 146458,
+                "httpOther": 958,
+                "decode": 5584,
+                "encode": 162625,
+                "dispatch": 234875,
+                "clientOutside": 358042,
+                "responseCheck": 21333
+              },
+              "graphRead": 292,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-277",
+              "offer": 23003000000,
+              "status": 200,
+              "age": 38739375,
+              "groups": {
+                "search": 19541250,
+                "modelRankPack": 1418250,
+                "receipt": 16118083,
+                "unassigned": 1661792
+              },
+              "exclusive": {
+                "eventFence": 10086500,
+                "collectionLookup": 750,
+                "liveLookup": 417875,
+                "native": 6223541,
+                "decodeEligible": 2811832,
+                "storeOther": 460,
+                "nominationOther": 292,
+                "model": 588084,
+                "rank": 765583,
+                "pack": 64583,
+                "receiptFence": 125,
+                "receiptStripe": 15032125,
+                "commit": 451541,
+                "journalQueue": 84,
+                "receiptOther": 634208,
+                "svcOther": 191667,
+                "httpOther": 1792,
+                "decode": 6500,
+                "encode": 633166,
+                "dispatch": 271458,
+                "clientOutside": 533709,
+                "responseCheck": 23500
+              },
+              "graphRead": 333,
+              "snapshotRead": 0,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-116",
+              "offer": 9503000000,
+              "status": 200,
+              "age": 38661542,
+              "groups": {
+                "search": 20031625,
+                "modelRankPack": 1514458,
+                "receipt": 15459167,
+                "unassigned": 1656292
+              },
+              "exclusive": {
+                "eventFence": 9043000,
+                "collectionLookup": 1000,
+                "liveLookup": 770625,
+                "native": 3499626,
+                "decodeEligible": 6716417,
+                "storeOther": 540,
+                "nominationOther": 417,
+                "model": 905125,
+                "rank": 497333,
+                "pack": 112000,
+                "receiptFence": 14418416,
+                "receiptStripe": 1209,
+                "commit": 904500,
+                "journalQueue": 83,
+                "receiptOther": 134959,
+                "svcOther": 232916,
+                "httpOther": 1958,
+                "decode": 11834,
+                "encode": 597667,
+                "dispatch": 251917,
+                "clientOutside": 518750,
+                "responseCheck": 41250
+              },
+              "graphRead": 916,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-224",
+              "offer": 18503000000,
+              "status": 200,
+              "age": 38061583,
+              "groups": {
+                "search": 21312625,
+                "modelRankPack": 1380041,
+                "receipt": 14190250,
+                "unassigned": 1178667
+              },
+              "exclusive": {
+                "eventFence": 11862167,
+                "collectionLookup": 916,
+                "liveLookup": 541209,
+                "native": 5485083,
+                "decodeEligible": 3422708,
+                "storeOther": 334,
+                "nominationOther": 208,
+                "model": 695333,
+                "rank": 613042,
+                "pack": 71666,
+                "receiptFence": 42,
+                "receiptStripe": 13578375,
+                "commit": 476916,
+                "journalQueue": 41,
+                "receiptOther": 134876,
+                "svcOther": 138793,
+                "httpOther": 958,
+                "decode": 7750,
+                "encode": 223875,
+                "dispatch": 236792,
+                "clientOutside": 538500,
+                "responseCheck": 31999
+              },
+              "graphRead": 417,
+              "snapshotRead": 0,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-127",
+              "offer": 10503000000,
+              "status": 200,
+              "age": 38061000,
+              "groups": {
+                "search": 24705709,
+                "modelRankPack": 1009666,
+                "receipt": 9859792,
+                "unassigned": 2485833
+              },
+              "exclusive": {
+                "eventFence": 9871250,
+                "collectionLookup": 2375,
+                "liveLookup": 379000,
+                "native": 4981874,
+                "decodeEligible": 9467375,
+                "storeOther": 3626,
+                "nominationOther": 209,
+                "model": 507375,
+                "rank": 399791,
+                "pack": 102500,
+                "receiptFence": 41,
+                "receiptStripe": 8034459,
+                "commit": 1682334,
+                "journalQueue": 83,
+                "receiptOther": 142875,
+                "svcOther": 170625,
+                "httpOther": 3667,
+                "decode": 12625,
+                "encode": 1465916,
+                "dispatch": 273208,
+                "clientOutside": 525208,
+                "responseCheck": 34584
+              },
+              "graphRead": 500,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 4,
+              "expansions": 3
+            },
+            {
+              "id": "audit-128",
+              "offer": 10503000000,
+              "status": 200,
+              "age": 38054583,
+              "groups": {
+                "search": 19111416,
+                "modelRankPack": 1833500,
+                "receipt": 13429584,
+                "unassigned": 3680083
+              },
+              "exclusive": {
+                "eventFence": 10253125,
+                "collectionLookup": 1000,
+                "liveLookup": 348792,
+                "native": 6829833,
+                "decodeEligible": 1677542,
+                "storeOther": 792,
+                "nominationOther": 332,
+                "model": 522542,
+                "rank": 395250,
+                "pack": 915708,
+                "receiptFence": 10078959,
+                "receiptStripe": 958,
+                "commit": 3235459,
+                "journalQueue": 42,
+                "receiptOther": 114166,
+                "svcOther": 165375,
+                "httpOther": 3668,
+                "decode": 7375,
+                "encode": 2693666,
+                "dispatch": 332417,
+                "clientOutside": 458166,
+                "responseCheck": 19416
+              },
+              "graphRead": 958,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 2,
+              "expansions": 1
+            }
+          ]
+        }
+      },
+      "checkpoint": {
+        "service": {
+          "capture": {
+            "p99NS": 31390125,
+            "late": 0,
+            "delivered": 960,
+            "statuses": {}
+          },
+          "recall": {
+            "p99NS": 42597625,
+            "late": 0,
+            "delivered": 2400,
+            "statuses": {}
+          },
+          "audit": {
+            "p99NS": 44002208,
+            "late": 70,
+            "delivered": 288,
+            "statuses": {}
+          },
+          "rotate": {
+            "p99NS": 51727708,
+            "late": 0,
+            "delivered": 40,
+            "statuses": {}
+          }
+        },
+        "cut": 1702,
+        "freshNS": 66238709,
+        "worker": {
+          "nominations": 2689,
+          "timely": 62
+        },
+        "trace": null
+      },
+      "observeTrace": {
+        "service": {
+          "capture": {
+            "p99NS": 31264500,
+            "late": 0,
+            "delivered": 960,
+            "statuses": {}
+          },
+          "recall": {
+            "p99NS": 42927584,
+            "late": 0,
+            "delivered": 2400,
+            "statuses": {}
+          },
+          "audit": {
+            "p99NS": 48501084,
+            "late": 73,
+            "delivered": 288,
+            "statuses": {}
+          },
+          "rotate": {
+            "p99NS": 51967875,
+            "late": 0,
+            "delivered": 40,
+            "statuses": {}
+          }
+        },
+        "cut": 1702,
+        "freshNS": 112555042,
+        "worker": {
+          "nominations": 2689,
+          "timely": 66
+        },
+        "trace": {
+          "all": {
+            "n": 288,
+            "medianNS": 11707375,
+            "groupsMedian": {
+              "search": 6927375,
+              "modelRankPack": 957292,
+              "receipt": 1319000,
+              "unassigned": 1362209
+            },
+            "exclusiveMedian": {
+              "eventFence": 3249208,
+              "collectionLookup": 667,
+              "liveLookup": 313959,
+              "native": 1141125,
+              "decodeEligible": 2292458,
+              "storeOther": 335,
+              "nominationOther": 209,
+              "model": 479833,
+              "rank": 367917,
+              "pack": 92125,
+              "receiptFence": 83,
+              "receiptStripe": 792,
+              "commit": 667125,
+              "journalQueue": 42,
+              "receiptOther": 222790,
+              "svcOther": 163291,
+              "httpOther": 1292,
+              "decode": 7250,
+              "encode": 254917,
+              "dispatch": 286042,
+              "clientOutside": 372833,
+              "responseCheck": 24583
+            },
+            "scans": {
+              "2": 92,
+              "3": 143,
+              "4": 53
+            },
+            "expansions": {
+              "1": 92,
+              "2": 143,
+              "3": 53
+            },
+            "combinedFenceMedianNS": 3457875,
+            "combinedFenceGreaterThanNative": 213,
+            "retries": {
+              "1": 288
+            }
+          },
+          "late": {
+            "n": 73,
+            "medianNS": 34859292,
+            "groupsMedian": {
+              "search": 18238625,
+              "modelRankPack": 1275834,
+              "receipt": 11127333,
+              "unassigned": 1806083
+            },
+            "exclusiveMedian": {
+              "eventFence": 8265417,
+              "collectionLookup": 1291,
+              "liveLookup": 532208,
+              "native": 4338749,
+              "decodeEligible": 3381334,
+              "storeOther": 748,
+              "nominationOther": 458,
+              "model": 655750,
+              "rank": 460375,
+              "pack": 97667,
+              "receiptFence": 7115375,
+              "receiptStripe": 1000,
+              "commit": 765417,
+              "journalQueue": 84,
+              "receiptOther": 1282959,
+              "svcOther": 195708,
+              "httpOther": 2166,
+              "decode": 11000,
+              "encode": 643875,
+              "dispatch": 229334,
+              "clientOutside": 461000,
+              "responseCheck": 29708
+            },
+            "scans": {
+              "2": 16,
+              "3": 45,
+              "4": 12
+            },
+            "expansions": {
+              "1": 16,
+              "2": 45,
+              "3": 12
+            },
+            "combinedFenceMedianNS": 16894708,
+            "combinedFenceGreaterThanNative": 72,
+            "retries": {
+              "1": 73
+            }
+          },
+          "timely": {
+            "n": 215,
+            "medianNS": 10115459,
+            "groupsMedian": {
+              "search": 6066917,
+              "modelRankPack": 923875,
+              "receipt": 975250,
+              "unassigned": 1313125
+            },
+            "exclusiveMedian": {
+              "eventFence": 2855042,
+              "collectionLookup": 542,
+              "liveLookup": 283375,
+              "native": 899000,
+              "decodeEligible": 2042584,
+              "storeOther": 332,
+              "nominationOther": 208,
+              "model": 461958,
+              "rank": 358500,
+              "pack": 90417,
+              "receiptFence": 83,
+              "receiptStripe": 750,
+              "commit": 661042,
+              "journalQueue": 42,
+              "receiptOther": 165792,
+              "svcOther": 157708,
+              "httpOther": 1208,
+              "decode": 6583,
+              "encode": 224000,
+              "dispatch": 469584,
+              "clientOutside": 349167,
+              "responseCheck": 22334
+            },
+            "scans": {
+              "2": 76,
+              "3": 98,
+              "4": 41
+            },
+            "expansions": {
+              "1": 76,
+              "2": 98,
+              "3": 41
+            },
+            "combinedFenceMedianNS": 3036709,
+            "combinedFenceGreaterThanNative": 141,
+            "retries": {
+              "1": 215
+            }
+          },
+          "tail": {
+            "n": 12,
+            "medianNS": 45673542,
+            "groupsMedian": {
+              "search": 23340291,
+              "modelRankPack": 1206333,
+              "receipt": 17592250,
+              "unassigned": 1362209
+            },
+            "exclusiveMedian": {
+              "eventFence": 9913958,
+              "collectionLookup": 1166,
+              "liveLookup": 467084,
+              "native": 7938458,
+              "decodeEligible": 3280875,
+              "storeOther": 709,
+              "nominationOther": 500,
+              "model": 606542,
+              "rank": 402500,
+              "pack": 103500,
+              "receiptFence": 8828209,
+              "receiptStripe": 833,
+              "commit": 607334,
+              "journalQueue": 599792,
+              "receiptOther": 4429208,
+              "svcOther": 170333,
+              "httpOther": 1959,
+              "decode": 10125,
+              "encode": 515750,
+              "dispatch": 231334,
+              "clientOutside": 377166,
+              "responseCheck": 27626
+            },
+            "scans": {
+              "2": 1,
+              "3": 10,
+              "4": 1
+            },
+            "expansions": {
+              "1": 1,
+              "2": 10,
+              "3": 1
+            },
+            "combinedFenceMedianNS": 19023709,
+            "combinedFenceGreaterThanNative": 12,
+            "retries": {
+              "1": 12
+            }
+          },
+          "slowest": [
+            {
+              "id": "audit-109",
+              "offer": 9003000000,
+              "status": 200,
+              "age": 49130459,
+              "groups": {
+                "search": 23340291,
+                "modelRankPack": 1161125,
+                "receipt": 23620500,
+                "unassigned": 1008543
+              },
+              "exclusive": {
+                "eventFence": 9913958,
+                "collectionLookup": 1625,
+                "liveLookup": 381125,
+                "native": 10006250,
+                "decodeEligible": 3032541,
+                "storeOther": 4126,
+                "nominationOther": 666,
+                "model": 606542,
+                "rank": 474458,
+                "pack": 80125,
+                "receiptFence": 8249500,
+                "receiptStripe": 1167,
+                "commit": 541042,
+                "journalQueue": 9373458,
+                "receiptOther": 5455333,
+                "svcOther": 199793,
+                "httpOther": 1959,
+                "decode": 12416,
+                "encode": 200208,
+                "dispatch": 231334,
+                "clientOutside": 339750,
+                "responseCheck": 23083
+              },
+              "graphRead": 584,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-108",
+              "offer": 9003000000,
+              "status": 200,
+              "age": 48554375,
+              "groups": {
+                "search": 21418125,
+                "modelRankPack": 1377125,
+                "receipt": 24702917,
+                "unassigned": 1056208
+              },
+              "exclusive": {
+                "eventFence": 9112959,
+                "collectionLookup": 1166,
+                "liveLookup": 314250,
+                "native": 8708041,
+                "decodeEligible": 3280875,
+                "storeOther": 501,
+                "nominationOther": 333,
+                "model": 916542,
+                "rank": 402500,
+                "pack": 58083,
+                "receiptFence": 9906917,
+                "receiptStripe": 1250,
+                "commit": 3989791,
+                "journalQueue": 5362042,
+                "receiptOther": 5442917,
+                "svcOther": 170333,
+                "httpOther": 1041,
+                "decode": 7458,
+                "encode": 221334,
+                "dispatch": 259167,
+                "clientOutside": 372292,
+                "responseCheck": 24583
+              },
+              "graphRead": 1375,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-222",
+              "offer": 18503000000,
+              "status": 200,
+              "age": 48501084,
+              "groups": {
+                "search": 21208375,
+                "modelRankPack": 5750709,
+                "receipt": 19858667,
+                "unassigned": 1683333
+              },
+              "exclusive": {
+                "eventFence": 13085458,
+                "collectionLookup": 1125,
+                "liveLookup": 445917,
+                "native": 5089708,
+                "decodeEligible": 2584459,
+                "storeOther": 958,
+                "nominationOther": 750,
+                "model": 5255834,
+                "rank": 391375,
+                "pack": 103500,
+                "receiptFence": 13721542,
+                "receiptStripe": 958,
+                "commit": 517875,
+                "journalQueue": 42,
+                "receiptOther": 5618250,
+                "svcOther": 170165,
+                "httpOther": 1834,
+                "decode": 20625,
+                "encode": 876417,
+                "dispatch": 209500,
+                "clientOutside": 377166,
+                "responseCheck": 27626
+              },
+              "graphRead": 542,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-224",
+              "offer": 18503000000,
+              "status": 200,
+              "age": 48455292,
+              "groups": {
+                "search": 25097917,
+                "modelRankPack": 1451125,
+                "receipt": 17592250,
+                "unassigned": 4314000
+              },
+              "exclusive": {
+                "eventFence": 12097834,
+                "collectionLookup": 3375,
+                "liveLookup": 997750,
+                "native": 9121709,
+                "decodeEligible": 2875916,
+                "storeOther": 583,
+                "nominationOther": 750,
+                "model": 862958,
+                "rank": 440292,
+                "pack": 147875,
+                "receiptFence": 14151625,
+                "receiptStripe": 833,
+                "commit": 513500,
+                "journalQueue": 125,
+                "receiptOther": 2926167,
+                "svcOther": 173916,
+                "httpOther": 3292,
+                "decode": 16917,
+                "encode": 3488708,
+                "dispatch": 187167,
+                "clientOutside": 415583,
+                "responseCheck": 28417
+              },
+              "graphRead": 542,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-228",
+              "offer": 19003000000,
+              "status": 200,
+              "age": 47764834,
+              "groups": {
+                "search": 38233291,
+                "modelRankPack": 905542,
+                "receipt": 7426542,
+                "unassigned": 1199459
+              },
+              "exclusive": {
+                "eventFence": 31437292,
+                "collectionLookup": 625,
+                "liveLookup": 406875,
+                "native": 3873833,
+                "decodeEligible": 2513959,
+                "storeOther": 458,
+                "nominationOther": 249,
+                "model": 482417,
+                "rank": 367917,
+                "pack": 55208,
+                "receiptFence": 42,
+                "receiptStripe": 708,
+                "commit": 531375,
+                "journalQueue": 83,
+                "receiptOther": 6894334,
+                "svcOther": 160375,
+                "httpOther": 2458,
+                "decode": 7375,
+                "encode": 256583,
+                "dispatch": 275084,
+                "clientOutside": 471209,
+                "responseCheck": 26375
+              },
+              "graphRead": 375,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-223",
+              "offer": 18503000000,
+              "status": 200,
+              "age": 46061459,
+              "groups": {
+                "search": 30129667,
+                "modelRankPack": 1234875,
+                "receipt": 9816916,
+                "unassigned": 4880001
+              },
+              "exclusive": {
+                "eventFence": 13489875,
+                "collectionLookup": 750,
+                "liveLookup": 467084,
+                "native": 10570501,
+                "decodeEligible": 5598126,
+                "storeOther": 2831,
+                "nominationOther": 500,
+                "model": 479833,
+                "rank": 379292,
+                "pack": 375750,
+                "receiptFence": 6591333,
+                "receiptStripe": 542,
+                "commit": 3097417,
+                "journalQueue": 41,
+                "receiptOther": 127583,
+                "svcOther": 172667,
+                "httpOther": 1209,
+                "decode": 7542,
+                "encode": 3959666,
+                "dispatch": 249042,
+                "clientOutside": 440000,
+                "responseCheck": 49875
+              },
+              "graphRead": 375,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 4,
+              "expansions": 3
+            },
+            {
+              "id": "audit-276",
+              "offer": 23003000000,
+              "status": 200,
+              "age": 45673542,
+              "groups": {
+                "search": 25133750,
+                "modelRankPack": 829209,
+                "receipt": 18716000,
+                "unassigned": 994583
+              },
+              "exclusive": {
+                "eventFence": 10624750,
+                "collectionLookup": 1083,
+                "liveLookup": 484125,
+                "native": 7938458,
+                "decodeEligible": 6082125,
+                "storeOther": 2917,
+                "nominationOther": 292,
+                "model": 395209,
+                "rank": 318333,
+                "pack": 115667,
+                "receiptFence": 8229625,
+                "receiptStripe": 666,
+                "commit": 633208,
+                "journalQueue": 4342834,
+                "receiptOther": 5509667,
+                "svcOther": 148041,
+                "httpOther": 6501,
+                "decode": 14458,
+                "encode": 236333,
+                "dispatch": 191292,
+                "clientOutside": 370625,
+                "responseCheck": 27333
+              },
+              "graphRead": 292,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-277",
+              "offer": 23003000000,
+              "status": 200,
+              "age": 44511250,
+              "groups": {
+                "search": 24512291,
+                "modelRankPack": 847542,
+                "receipt": 17986292,
+                "unassigned": 1165125
+              },
+              "exclusive": {
+                "eventFence": 10195500,
+                "collectionLookup": 1333,
+                "liveLookup": 423667,
+                "native": 7343959,
+                "decodeEligible": 6546624,
+                "storeOther": 584,
+                "nominationOther": 624,
+                "model": 402917,
+                "rank": 316875,
+                "pack": 127750,
+                "receiptFence": 8828209,
+                "receiptStripe": 708,
+                "commit": 1280625,
+                "journalQueue": 2359875,
+                "receiptOther": 5516875,
+                "svcOther": 148875,
+                "httpOther": 3375,
+                "decode": 17375,
+                "encode": 434791,
+                "dispatch": 209584,
+                "clientOutside": 323459,
+                "responseCheck": 27666
+              },
+              "graphRead": 667,
+              "snapshotRead": 0,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-116",
+              "offer": 9503000000,
+              "status": 200,
+              "age": 44439125,
+              "groups": {
+                "search": 23984834,
+                "modelRankPack": 1206333,
+                "receipt": 14301667,
+                "unassigned": 4946291
+              },
+              "exclusive": {
+                "eventFence": 8490916,
+                "collectionLookup": 1125,
+                "liveLookup": 741834,
+                "native": 11109666,
+                "decodeEligible": 3639750,
+                "storeOther": 959,
+                "nominationOther": 584,
+                "model": 642708,
+                "rank": 453250,
+                "pack": 110375,
+                "receiptFence": 8403792,
+                "receiptStripe": 833,
+                "commit": 607334,
+                "journalQueue": 1710875,
+                "receiptOther": 3578833,
+                "svcOther": 185041,
+                "httpOther": 1042,
+                "decode": 6958,
+                "encode": 3830417,
+                "dispatch": 235709,
+                "clientOutside": 661208,
+                "responseCheck": 25916
+              },
+              "graphRead": 708,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-114",
+              "offer": 9503000000,
+              "status": 200,
+              "age": 44208917,
+              "groups": {
+                "search": 20315167,
+                "modelRankPack": 1878500,
+                "receipt": 16282250,
+                "unassigned": 5733000
+              },
+              "exclusive": {
+                "eventFence": 8493500,
+                "collectionLookup": 1292,
+                "liveLookup": 723625,
+                "native": 8172374,
+                "decodeEligible": 2923375,
+                "storeOther": 709,
+                "nominationOther": 292,
+                "model": 950166,
+                "rank": 819167,
+                "pack": 109167,
+                "receiptFence": 11270500,
+                "receiptStripe": 1333,
+                "commit": 769833,
+                "journalQueue": 599792,
+                "receiptOther": 3640792,
+                "svcOther": 283333,
+                "httpOther": 2125,
+                "decode": 7416,
+                "encode": 4766584,
+                "dispatch": 266625,
+                "clientOutside": 374917,
+                "responseCheck": 32000
+              },
+              "graphRead": 3084,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            },
+            {
+              "id": "audit-128",
+              "offer": 10503000000,
+              "status": 200,
+              "age": 42629084,
+              "groups": {
+                "search": 21440167,
+                "modelRankPack": 1112625,
+                "receipt": 18714083,
+                "unassigned": 1362209
+              },
+              "exclusive": {
+                "eventFence": 8247042,
+                "collectionLookup": 1750,
+                "liveLookup": 647916,
+                "native": 3496292,
+                "decodeEligible": 9046292,
+                "storeOther": 375,
+                "nominationOther": 500,
+                "model": 600375,
+                "rank": 431250,
+                "pack": 81000,
+                "receiptFence": 9218000,
+                "receiptStripe": 1083,
+                "commit": 2594292,
+                "journalQueue": 2471500,
+                "receiptOther": 4429208,
+                "svcOther": 167167,
+                "httpOther": 3458,
+                "decode": 12208,
+                "encode": 545792,
+                "dispatch": 214084,
+                "clientOutside": 389750,
+                "responseCheck": 29750
+              },
+              "graphRead": 584,
+              "snapshotRead": 41,
+              "attempts": 1,
+              "scans": 2,
+              "expansions": 1
+            },
+            {
+              "id": "audit-229",
+              "offer": 19003000000,
+              "status": 200,
+              "age": 39813750,
+              "groups": {
+                "search": 22373584,
+                "modelRankPack": 1259583,
+                "receipt": 12820500,
+                "unassigned": 3360083
+              },
+              "exclusive": {
+                "eventFence": 9835125,
+                "collectionLookup": 2708,
+                "liveLookup": 1033042,
+                "native": 7619458,
+                "decodeEligible": 3881958,
+                "storeOther": 751,
+                "nominationOther": 542,
+                "model": 677708,
+                "rank": 498458,
+                "pack": 83417,
+                "receiptFence": 10564708,
+                "receiptStripe": 1334,
+                "commit": 556000,
+                "journalQueue": 0,
+                "receiptOther": 1698458,
+                "svcOther": 195708,
+                "httpOther": 1291,
+                "decode": 10125,
+                "encode": 515750,
+                "dispatch": 248334,
+                "clientOutside": 2361001,
+                "responseCheck": 27874
+              },
+              "graphRead": 833,
+              "snapshotRead": 42,
+              "attempts": 1,
+              "scans": 3,
+              "expansions": 2
+            }
+          ]
+        }
+      },
+      "observe": {
+        "service": {
+          "capture": {
+            "p99NS": 31873416,
+            "late": 0,
+            "delivered": 960,
+            "statuses": {}
+          },
+          "recall": {
+            "p99NS": 42940250,
+            "late": 0,
+            "delivered": 2400,
+            "statuses": {}
+          },
+          "audit": {
+            "p99NS": 44191666,
+            "late": 72,
+            "delivered": 288,
+            "statuses": {}
+          },
+          "rotate": {
+            "p99NS": 51962750,
+            "late": 0,
+            "delivered": 40,
+            "statuses": {}
+          }
+        },
+        "cut": 1702,
+        "freshNS": 111818000,
+        "worker": {
+          "nominations": 2689,
+          "timely": 65
+        },
+        "trace": null
+      }
+    }
+  },
+  "screens": {
+    "208593690": {
+      "observe": {
+        "sameCut": true,
+        "phases": {
+          "capture": {
+            "p99": false,
+            "misses": true
+          },
+          "recall": {
+            "p99": false,
+            "misses": true
+          },
+          "audit": {
+            "p99": true,
+            "misses": false
+          }
+        },
+        "pass": false
+      },
+      "checkpoint": {
+        "sameCut": true,
+        "phases": {
+          "capture": {
+            "p99": true,
+            "misses": true
+          },
+          "recall": {
+            "p99": true,
+            "misses": true
+          },
+          "audit": {
+            "p99": true,
+            "misses": false
+          }
+        },
+        "pass": false
+      }
+    },
+    "1469792172": {
+      "observe": {
+        "sameCut": true,
+        "phases": {
+          "capture": {
+            "p99": true,
+            "misses": true
+          },
+          "recall": {
+            "p99": true,
+            "misses": true
+          },
+          "audit": {
+            "p99": false,
+            "misses": false
+          }
+        },
+        "pass": false
+      },
+      "checkpoint": {
+        "sameCut": true,
+        "phases": {
+          "capture": {
+            "p99": true,
+            "misses": true
+          },
+          "recall": {
+            "p99": true,
+            "misses": true
+          },
+          "audit": {
+            "p99": true,
+            "misses": false
+          }
+        },
+        "pass": false
+      }
+    }
+  }
+}
