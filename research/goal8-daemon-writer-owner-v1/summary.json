@@ -1,0 +1,1341 @@
+{
+  "digest": {
+    "960": "cabea9a13c399762dbfe4fe76f06219a1235a834afb9c2a89b40a073a28ff1ab"
+  },
+  "waves": {
+    "91815542": {
+      "shiftedTrace": {
+        "service": {
+          "capture": {
+            "p99NS": 18971250,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 39367625,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 22617291,
+            "late": 3,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 46656916,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 113868208,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            1,
+            2,
+            0,
+            0
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "owner": {
+          "logged": 6603,
+          "owners": {
+            "event": 1293,
+            "write": 1294,
+            "shared": 3976,
+            "rotations": 40
+          },
+          "all": {
+            "offers": 288,
+            "event": {
+              "windows": 288,
+              "long": 36,
+              "wall": 111968696,
+              "covered": 99905123,
+              "uncovered": 12063573,
+              "pending": 5988542,
+              "pendingWithShared": 0,
+              "capture": 99905123,
+              "maintenance": 0,
+              "ownerAtStart": 37,
+              "multipleOwners": 0,
+              "longWithOwner": 36,
+              "releaseToRead": 6511418
+            },
+            "write": {
+              "windows": 291,
+              "long": 35,
+              "wall": 151585502,
+              "covered": 145879750,
+              "uncovered": 5705752,
+              "pending": 5083418,
+              "pendingWithShared": 2163748,
+              "capture": 145879750,
+              "maintenance": 0,
+              "ownerAtStart": 33,
+              "multipleOwners": 0,
+              "longWithOwner": 35,
+              "releaseToRead": 3373046,
+              "captureWaitingEvent": 16223166,
+              "captureHoldingEvent": 129585291
+            },
+            "journalQueueNS": 485241,
+            "journalCommitNS": 211775366
+          },
+          "late": {
+            "offers": 3,
+            "event": {
+              "windows": 3,
+              "long": 2,
+              "wall": 12534500,
+              "covered": 9141832,
+              "uncovered": 3392668,
+              "pending": 2733334,
+              "pendingWithShared": 0,
+              "capture": 9141832,
+              "maintenance": 0,
+              "ownerAtStart": 2,
+              "multipleOwners": 0,
+              "longWithOwner": 2,
+              "releaseToRead": 659334
+            },
+            "write": {
+              "windows": 3,
+              "long": 2,
+              "wall": 8594791,
+              "covered": 8548416,
+              "uncovered": 46375,
+              "pending": 0,
+              "pendingWithShared": 0,
+              "capture": 8548416,
+              "maintenance": 0,
+              "ownerAtStart": 2,
+              "multipleOwners": 0,
+              "longWithOwner": 2,
+              "releaseToRead": 46292,
+              "captureWaitingEvent": 307749,
+              "captureHoldingEvent": 8238875
+            },
+            "journalQueueNS": 291,
+            "journalCommitNS": 2786500
+          },
+          "timely": {
+            "offers": 285,
+            "event": {
+              "windows": 285,
+              "long": 34,
+              "wall": 99434196,
+              "covered": 90763291,
+              "uncovered": 8670905,
+              "pending": 3255208,
+              "pendingWithShared": 0,
+              "capture": 90763291,
+              "maintenance": 0,
+              "ownerAtStart": 35,
+              "multipleOwners": 0,
+              "longWithOwner": 34,
+              "releaseToRead": 5852084
+            },
+            "write": {
+              "windows": 288,
+              "long": 33,
+              "wall": 142990711,
+              "covered": 137331334,
+              "uncovered": 5659377,
+              "pending": 5083418,
+              "pendingWithShared": 2163748,
+              "capture": 137331334,
+              "maintenance": 0,
+              "ownerAtStart": 31,
+              "multipleOwners": 0,
+              "longWithOwner": 33,
+              "releaseToRead": 3326754,
+              "captureWaitingEvent": 15915417,
+              "captureHoldingEvent": 121346416
+            },
+            "journalQueueNS": 484950,
+            "journalCommitNS": 208988866
+          },
+          "tail": {
+            "offers": 12,
+            "event": {
+              "windows": 12,
+              "long": 9,
+              "wall": 37655042,
+              "covered": 30553458,
+              "uncovered": 7101584,
+              "pending": 3986792,
+              "pendingWithShared": 0,
+              "capture": 30553458,
+              "maintenance": 0,
+              "ownerAtStart": 7,
+              "multipleOwners": 0,
+              "longWithOwner": 9,
+              "releaseToRead": 3115084
+            },
+            "write": {
+              "windows": 12,
+              "long": 10,
+              "wall": 52404376,
+              "covered": 49105500,
+              "uncovered": 3298876,
+              "pending": 3188832,
+              "pendingWithShared": 757833,
+              "capture": 49105500,
+              "maintenance": 0,
+              "ownerAtStart": 9,
+              "multipleOwners": 0,
+              "longWithOwner": 10,
+              "releaseToRead": 2107418,
+              "captureWaitingEvent": 9125624,
+              "captureHoldingEvent": 39929541
+            },
+            "journalQueueNS": 705,
+            "journalCommitNS": 12239040
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 516,
+          "busyTicks": 116,
+          "wakeStarts": 116,
+          "dispatches": 478,
+          "pending": 8,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2401,
+              "Accepted": 416,
+              "Completed": 2,
+              "Timely": 2,
+              "Stale": 407,
+              "Failed": 0,
+              "Dropped": 1919,
+              "Dedup": 66
+            },
+            "earlier": {
+              "Nominated": 288,
+              "Accepted": 70,
+              "Completed": 69,
+              "Timely": 69,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 218,
+              "Dedup": 0
+            }
+          },
+          "timely": 71,
+          "stale": 407,
+          "failed": 0
+        }
+      },
+      "shifted": {
+        "service": {
+          "capture": {
+            "p99NS": 15598333,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 37220375,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 20854417,
+            "late": 3,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 46617750,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 115699042,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "owner": null,
+        "worker": {
+          "capacity": 8,
+          "ticks": 515,
+          "busyTicks": 219,
+          "wakeStarts": 220,
+          "dispatches": 480,
+          "pending": 7,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2401,
+              "Accepted": 391,
+              "Completed": 2,
+              "Timely": 2,
+              "Stale": 384,
+              "Failed": 0,
+              "Dropped": 1953,
+              "Dedup": 57
+            },
+            "earlier": {
+              "Nominated": 288,
+              "Accepted": 96,
+              "Completed": 94,
+              "Timely": 94,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 192,
+              "Dedup": 0
+            }
+          },
+          "timely": 96,
+          "stale": 384,
+          "failed": 0
+        }
+      },
+      "alignedTrace": {
+        "service": {
+          "capture": {
+            "p99NS": 25298000,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 37467250,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 36171542,
+            "late": 62,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 49323459,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 137554208,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            2,
+            27,
+            0,
+            33
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "owner": {
+          "logged": 5583,
+          "owners": {
+            "event": 1107,
+            "write": 1108,
+            "shared": 3328,
+            "rotations": 40
+          },
+          "all": {
+            "offers": 288,
+            "event": {
+              "windows": 288,
+              "long": 189,
+              "wall": 852175000,
+              "covered": 715061576,
+              "uncovered": 137113424,
+              "pending": 124025583,
+              "pendingWithShared": 0,
+              "capture": 715061576,
+              "maintenance": 0,
+              "ownerAtStart": 199,
+              "multipleOwners": 7,
+              "longWithOwner": 189,
+              "releaseToRead": 60454633
+            },
+            "write": {
+              "windows": 322,
+              "long": 65,
+              "wall": 456070336,
+              "covered": 372773959,
+              "uncovered": 83296377,
+              "pending": 26499124,
+              "pendingWithShared": 22064248,
+              "capture": 372773959,
+              "maintenance": 0,
+              "ownerAtStart": 61,
+              "multipleOwners": 0,
+              "longWithOwner": 65,
+              "releaseToRead": 70395001,
+              "captureWaitingEvent": 28573131,
+              "captureHoldingEvent": 344074407
+            },
+            "journalQueueNS": 60958089,
+            "journalCommitNS": 280077916
+          },
+          "late": {
+            "offers": 62,
+            "event": {
+              "windows": 62,
+              "long": 62,
+              "wall": 420033669,
+              "covered": 308633373,
+              "uncovered": 111400296,
+              "pending": 107338501,
+              "pendingWithShared": 0,
+              "capture": 308633373,
+              "maintenance": 0,
+              "ownerAtStart": 55,
+              "multipleOwners": 7,
+              "longWithOwner": 62,
+              "releaseToRead": 46287710
+            },
+            "write": {
+              "windows": 65,
+              "long": 53,
+              "wall": 397447254,
+              "covered": 318253210,
+              "uncovered": 79194044,
+              "pending": 22481166,
+              "pendingWithShared": 19480833,
+              "capture": 318253210,
+              "maintenance": 0,
+              "ownerAtStart": 49,
+              "multipleOwners": 0,
+              "longWithOwner": 53,
+              "releaseToRead": 66348667,
+              "captureWaitingEvent": 27850422,
+              "captureHoldingEvent": 290288950
+            },
+            "journalQueueNS": 53403830,
+            "journalCommitNS": 107803958
+          },
+          "timely": {
+            "offers": 226,
+            "event": {
+              "windows": 226,
+              "long": 127,
+              "wall": 432141331,
+              "covered": 406428203,
+              "uncovered": 25713128,
+              "pending": 16687082,
+              "pendingWithShared": 0,
+              "capture": 406428203,
+              "maintenance": 0,
+              "ownerAtStart": 144,
+              "multipleOwners": 0,
+              "longWithOwner": 127,
+              "releaseToRead": 14166923
+            },
+            "write": {
+              "windows": 257,
+              "long": 12,
+              "wall": 58623082,
+              "covered": 54520749,
+              "uncovered": 4102333,
+              "pending": 4017958,
+              "pendingWithShared": 2583415,
+              "capture": 54520749,
+              "maintenance": 0,
+              "ownerAtStart": 12,
+              "multipleOwners": 0,
+              "longWithOwner": 12,
+              "releaseToRead": 4046334,
+              "captureWaitingEvent": 722709,
+              "captureHoldingEvent": 53785457
+            },
+            "journalQueueNS": 7554259,
+            "journalCommitNS": 172273958
+          },
+          "tail": {
+            "offers": 12,
+            "event": {
+              "windows": 12,
+              "long": 12,
+              "wall": 86803877,
+              "covered": 70098126,
+              "uncovered": 16705751,
+              "pending": 14787332,
+              "pendingWithShared": 0,
+              "capture": 70098126,
+              "maintenance": 0,
+              "ownerAtStart": 10,
+              "multipleOwners": 2,
+              "longWithOwner": 12,
+              "releaseToRead": 6924750
+            },
+            "write": {
+              "windows": 13,
+              "long": 10,
+              "wall": 102600001,
+              "covered": 72028374,
+              "uncovered": 30571627,
+              "pending": 7247792,
+              "pendingWithShared": 6211292,
+              "capture": 72028374,
+              "maintenance": 0,
+              "ownerAtStart": 8,
+              "multipleOwners": 0,
+              "longWithOwner": 10,
+              "releaseToRead": 23323293,
+              "captureWaitingEvent": 8531211,
+              "captureHoldingEvent": 63469829
+            },
+            "journalQueueNS": 41700872,
+            "journalCommitNS": 20274877
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 514,
+          "busyTicks": 48,
+          "wakeStarts": 50,
+          "dispatches": 481,
+          "pending": 7,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2403,
+              "Accepted": 421,
+              "Completed": 3,
+              "Timely": 3,
+              "Stale": 412,
+              "Failed": 0,
+              "Dropped": 1939,
+              "Dedup": 43
+            },
+            "earlier": {
+              "Nominated": 286,
+              "Accepted": 67,
+              "Completed": 66,
+              "Timely": 66,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 219,
+              "Dedup": 0
+            }
+          },
+          "timely": 69,
+          "stale": 412,
+          "failed": 0
+        }
+      },
+      "aligned": {
+        "service": {
+          "capture": {
+            "p99NS": 24409917,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 36732292,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 36717667,
+            "late": 67,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 46724792,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 113372750,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            3,
+            33,
+            1,
+            30
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "owner": null,
+        "worker": {
+          "capacity": 8,
+          "ticks": 515,
+          "busyTicks": 1,
+          "wakeStarts": 3,
+          "dispatches": 480,
+          "pending": 8,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2404,
+              "Accepted": 384,
+              "Completed": 4,
+              "Timely": 4,
+              "Stale": 373,
+              "Failed": 0,
+              "Dropped": 1975,
+              "Dedup": 45
+            },
+            "earlier": {
+              "Nominated": 285,
+              "Accepted": 104,
+              "Completed": 103,
+              "Timely": 103,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 181,
+              "Dedup": 0
+            }
+          },
+          "timely": 107,
+          "stale": 373,
+          "failed": 0
+        }
+      }
+    },
+    "672804213": {
+      "aligned": {
+        "service": {
+          "capture": {
+            "p99NS": 23605000,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 36839042,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 38268250,
+            "late": 71,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 67305709,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 122909417,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            34,
+            0,
+            33,
+            4
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "owner": null,
+        "worker": {
+          "capacity": 8,
+          "ticks": 518,
+          "busyTicks": 123,
+          "wakeStarts": 124,
+          "dispatches": 481,
+          "pending": 8,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2403,
+              "Accepted": 425,
+              "Completed": 3,
+              "Timely": 3,
+              "Stale": 414,
+              "Failed": 0,
+              "Dropped": 1932,
+              "Dedup": 46
+            },
+            "earlier": {
+              "Nominated": 286,
+              "Accepted": 64,
+              "Completed": 64,
+              "Timely": 64,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 222,
+              "Dedup": 0
+            }
+          },
+          "timely": 67,
+          "stale": 414,
+          "failed": 0
+        }
+      },
+      "alignedTrace": {
+        "service": {
+          "capture": {
+            "p99NS": 22670791,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 37703000,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 38109583,
+            "late": 68,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 49418958,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 123534042,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            36,
+            3,
+            29,
+            0
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "owner": {
+          "logged": 5536,
+          "owners": {
+            "event": 1100,
+            "write": 1101,
+            "shared": 3295,
+            "rotations": 40
+          },
+          "all": {
+            "offers": 288,
+            "event": {
+              "windows": 288,
+              "long": 211,
+              "wall": 884101912,
+              "covered": 759997706,
+              "uncovered": 124104206,
+              "pending": 113965508,
+              "pendingWithShared": 0,
+              "capture": 759997706,
+              "maintenance": 0,
+              "ownerAtStart": 199,
+              "multipleOwners": 0,
+              "longWithOwner": 211,
+              "releaseToRead": 47499330
+            },
+            "write": {
+              "windows": 332,
+              "long": 71,
+              "wall": 522720548,
+              "covered": 425334458,
+              "uncovered": 97386090,
+              "pending": 7930460,
+              "pendingWithShared": 7057498,
+              "capture": 425334458,
+              "maintenance": 0,
+              "ownerAtStart": 70,
+              "multipleOwners": 0,
+              "longWithOwner": 71,
+              "releaseToRead": 95908878,
+              "captureWaitingEvent": 61592126,
+              "captureHoldingEvent": 363622075
+            },
+            "journalQueueNS": 43050807,
+            "journalCommitNS": 277349164
+          },
+          "late": {
+            "offers": 68,
+            "event": {
+              "windows": 68,
+              "long": 68,
+              "wall": 463895669,
+              "covered": 360776046,
+              "uncovered": 103119623,
+              "pending": 102143630,
+              "pendingWithShared": 0,
+              "capture": 360776046,
+              "maintenance": 0,
+              "ownerAtStart": 61,
+              "multipleOwners": 0,
+              "longWithOwner": 68,
+              "releaseToRead": 36924582
+            },
+            "write": {
+              "windows": 77,
+              "long": 65,
+              "wall": 490862292,
+              "covered": 395015708,
+              "uncovered": 95846584,
+              "pending": 7353334,
+              "pendingWithShared": 6500626,
+              "capture": 395015708,
+              "maintenance": 0,
+              "ownerAtStart": 64,
+              "multipleOwners": 0,
+              "longWithOwner": 65,
+              "releaseToRead": 94400046,
+              "captureWaitingEvent": 60852544,
+              "captureHoldingEvent": 334049367
+            },
+            "journalQueueNS": 37156753,
+            "journalCommitNS": 122602873
+          },
+          "timely": {
+            "offers": 220,
+            "event": {
+              "windows": 220,
+              "long": 143,
+              "wall": 420206243,
+              "covered": 399221660,
+              "uncovered": 20984583,
+              "pending": 11821878,
+              "pendingWithShared": 0,
+              "capture": 399221660,
+              "maintenance": 0,
+              "ownerAtStart": 138,
+              "multipleOwners": 0,
+              "longWithOwner": 143,
+              "releaseToRead": 10574748
+            },
+            "write": {
+              "windows": 255,
+              "long": 6,
+              "wall": 31858256,
+              "covered": 30318750,
+              "uncovered": 1539506,
+              "pending": 577126,
+              "pendingWithShared": 556872,
+              "capture": 30318750,
+              "maintenance": 0,
+              "ownerAtStart": 6,
+              "multipleOwners": 0,
+              "longWithOwner": 6,
+              "releaseToRead": 1508832,
+              "captureWaitingEvent": 739582,
+              "captureHoldingEvent": 29572708
+            },
+            "journalQueueNS": 5894054,
+            "journalCommitNS": 154746291
+          },
+          "tail": {
+            "offers": 12,
+            "event": {
+              "windows": 12,
+              "long": 12,
+              "wall": 120806792,
+              "covered": 52621293,
+              "uncovered": 68185499,
+              "pending": 68072750,
+              "pendingWithShared": 0,
+              "capture": 52621293,
+              "maintenance": 0,
+              "ownerAtStart": 9,
+              "multipleOwners": 0,
+              "longWithOwner": 12,
+              "releaseToRead": 6137501
+            },
+            "write": {
+              "windows": 15,
+              "long": 13,
+              "wall": 98448998,
+              "covered": 67924665,
+              "uncovered": 30524333,
+              "pending": 1697125,
+              "pendingWithShared": 1446875,
+              "capture": 67924665,
+              "maintenance": 0,
+              "ownerAtStart": 12,
+              "multipleOwners": 0,
+              "longWithOwner": 13,
+              "releaseToRead": 29078626,
+              "captureWaitingEvent": 5524665,
+              "captureHoldingEvent": 62387334
+            },
+            "journalQueueNS": 23475625,
+            "journalCommitNS": 10634623
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 516,
+          "busyTicks": 265,
+          "wakeStarts": 266,
+          "dispatches": 481,
+          "pending": 8,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2404,
+              "Accepted": 423,
+              "Completed": 4,
+              "Timely": 4,
+              "Stale": 411,
+              "Failed": 0,
+              "Dropped": 1935,
+              "Dedup": 46
+            },
+            "earlier": {
+              "Nominated": 285,
+              "Accepted": 66,
+              "Completed": 66,
+              "Timely": 66,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 219,
+              "Dedup": 0
+            }
+          },
+          "timely": 70,
+          "stale": 411,
+          "failed": 0
+        }
+      },
+      "shifted": {
+        "service": {
+          "capture": {
+            "p99NS": 17137084,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 39157292,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 19176834,
+            "late": 2,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 42510334,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 139856334,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "owner": null,
+        "worker": {
+          "capacity": 8,
+          "ticks": 515,
+          "busyTicks": 170,
+          "wakeStarts": 170,
+          "dispatches": 480,
+          "pending": 8,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2401,
+              "Accepted": 406,
+              "Completed": 4,
+              "Timely": 4,
+              "Stale": 394,
+              "Failed": 0,
+              "Dropped": 1931,
+              "Dedup": 64
+            },
+            "earlier": {
+              "Nominated": 288,
+              "Accepted": 82,
+              "Completed": 82,
+              "Timely": 82,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 206,
+              "Dedup": 0
+            }
+          },
+          "timely": 86,
+          "stale": 394,
+          "failed": 0
+        }
+      },
+      "shiftedTrace": {
+        "service": {
+          "capture": {
+            "p99NS": 16865791,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 36423750,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 20485666,
+            "late": 3,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 43433833,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 124507500,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "owner": {
+          "logged": 6585,
+          "owners": {
+            "event": 1293,
+            "write": 1294,
+            "shared": 3958,
+            "rotations": 40
+          },
+          "all": {
+            "offers": 288,
+            "event": {
+              "windows": 288,
+              "long": 35,
+              "wall": 127502289,
+              "covered": 119518082,
+              "uncovered": 7984207,
+              "pending": 4291085,
+              "pendingWithShared": 0,
+              "capture": 119518082,
+              "maintenance": 0,
+              "ownerAtStart": 44,
+              "multipleOwners": 0,
+              "longWithOwner": 35,
+              "releaseToRead": 3937417
+            },
+            "write": {
+              "windows": 297,
+              "long": 41,
+              "wall": 172303373,
+              "covered": 164971038,
+              "uncovered": 7332335,
+              "pending": 3646001,
+              "pendingWithShared": 784626,
+              "capture": 164971038,
+              "maintenance": 0,
+              "ownerAtStart": 39,
+              "multipleOwners": 0,
+              "longWithOwner": 41,
+              "releaseToRead": 5841044,
+              "captureWaitingEvent": 11605873,
+              "captureHoldingEvent": 153333248
+            },
+            "journalQueueNS": 5628246,
+            "journalCommitNS": 213786124
+          },
+          "late": {
+            "offers": 3,
+            "event": {
+              "windows": 3,
+              "long": 3,
+              "wall": 15362167,
+              "covered": 14685958,
+              "uncovered": 676209,
+              "pending": 256084,
+              "pendingWithShared": 0,
+              "capture": 14685958,
+              "maintenance": 0,
+              "ownerAtStart": 3,
+              "multipleOwners": 0,
+              "longWithOwner": 3,
+              "releaseToRead": 676209
+            },
+            "write": {
+              "windows": 3,
+              "long": 3,
+              "wall": 19674709,
+              "covered": 18339250,
+              "uncovered": 1335459,
+              "pending": 4834,
+              "pendingWithShared": 1250,
+              "capture": 18339250,
+              "maintenance": 0,
+              "ownerAtStart": 2,
+              "multipleOwners": 0,
+              "longWithOwner": 3,
+              "releaseToRead": 1330625,
+              "captureWaitingEvent": 7355584,
+              "captureHoldingEvent": 10981042
+            },
+            "journalQueueNS": 208,
+            "journalCommitNS": 5882958
+          },
+          "timely": {
+            "offers": 285,
+            "event": {
+              "windows": 285,
+              "long": 32,
+              "wall": 112140122,
+              "covered": 104832124,
+              "uncovered": 7307998,
+              "pending": 4035001,
+              "pendingWithShared": 0,
+              "capture": 104832124,
+              "maintenance": 0,
+              "ownerAtStart": 41,
+              "multipleOwners": 0,
+              "longWithOwner": 32,
+              "releaseToRead": 3261208
+            },
+            "write": {
+              "windows": 294,
+              "long": 38,
+              "wall": 152628664,
+              "covered": 146631788,
+              "uncovered": 5996876,
+              "pending": 3641167,
+              "pendingWithShared": 783376,
+              "capture": 146631788,
+              "maintenance": 0,
+              "ownerAtStart": 37,
+              "multipleOwners": 0,
+              "longWithOwner": 38,
+              "releaseToRead": 4510419,
+              "captureWaitingEvent": 4250289,
+              "captureHoldingEvent": 142352206
+            },
+            "journalQueueNS": 5628038,
+            "journalCommitNS": 207903166
+          },
+          "tail": {
+            "offers": 12,
+            "event": {
+              "windows": 12,
+              "long": 12,
+              "wall": 59072332,
+              "covered": 53364959,
+              "uncovered": 5707373,
+              "pending": 4290668,
+              "pendingWithShared": 0,
+              "capture": 53364959,
+              "maintenance": 0,
+              "ownerAtStart": 8,
+              "multipleOwners": 0,
+              "longWithOwner": 12,
+              "releaseToRead": 1676789
+            },
+            "write": {
+              "windows": 13,
+              "long": 9,
+              "wall": 49820457,
+              "covered": 44089708,
+              "uncovered": 5730749,
+              "pending": 3116584,
+              "pendingWithShared": 771333,
+              "capture": 44089708,
+              "maintenance": 0,
+              "ownerAtStart": 7,
+              "multipleOwners": 0,
+              "longWithOwner": 9,
+              "releaseToRead": 4275375,
+              "captureWaitingEvent": 9308250,
+              "captureHoldingEvent": 34772833
+            },
+            "journalQueueNS": 625666,
+            "journalCommitNS": 12701124
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 514,
+          "busyTicks": 178,
+          "wakeStarts": 180,
+          "dispatches": 482,
+          "pending": 8,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2401,
+              "Accepted": 397,
+              "Completed": 4,
+              "Timely": 4,
+              "Stale": 386,
+              "Failed": 0,
+              "Dropped": 1937,
+              "Dedup": 67
+            },
+            "earlier": {
+              "Nominated": 288,
+              "Accepted": 93,
+              "Completed": 92,
+              "Timely": 92,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 195,
+              "Dedup": 0
+            }
+          },
+          "timely": 96,
+          "stale": 386,
+          "failed": 0
+        }
+      }
+    }
+  },
+  "perturbation": {
+    "91815542": {
+      "aligned": {
+        "capture": true,
+        "recall": true,
+        "audit": true
+      },
+      "shifted": {
+        "capture": false,
+        "recall": false,
+        "audit": false
+      }
+    },
+    "672804213": {
+      "aligned": {
+        "capture": true,
+        "recall": true,
+        "audit": true
+      },
+      "shifted": {
+        "capture": true,
+        "recall": true,
+        "audit": false
+      }
+    }
+  }
+}

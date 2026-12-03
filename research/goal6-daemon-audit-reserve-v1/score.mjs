@@ -31,7 +31,7 @@ for(const [i,r] of rows.entries()){
   const seed=seeds[i<4?0:1],k=i<4?i:7-i,n=schedule?.prefill?.(k)??(k>=2?960:320);
   assert.equal(r.Seed,seed,'unexpected schedule seed');
   assert.equal(r.Policy,'fast-wake-pair-flat-'+suffix[k]);
-  assert.ok(r.Prefill===n&&!r.Profile&&r.CadenceMS===50&&r.Archives===0&&!r.AfterIdle.enabled);
+  assert.ok(r.Prefill===n&&r.Profile===Boolean(schedule?.profile?.(k))&&r.CadenceMS===50&&r.Archives===0&&!r.AfterIdle.enabled);
   assert.ok(r.Checkpoint.Offer===18250e6&&!r.Checkpoint.Published);
   assert.deepEqual(r.HeavyNegative,{backfill:true,retired:true});
   assert.equal(r.Replayed,960);
@@ -96,6 +96,7 @@ for(const [i,r] of rows.entries()){
   assert.equal(done.length,total('Completed'));
   assert.equal(done.filter(x=>x<=1e9).length,total('Timely'),'deadline accounting');
   (waves[seed]??={})[names[k]]={service,freshNS:r.FreshNS,...(schedule?{blockMisses}:{}),
+    ...(schedule?.measure?{owner:schedule.measure(r,k)}:{}),
     worker:{capacity:q.capacity,ticks:q.LabTicks,
     busyTicks:q.LabBusyTicks,wakeStarts:q.LabWakeStarts,dispatches:dispatch.length,pending:q.queue_depth,
     cohorts:{ordinary:c[0],earlier:c[1]},timely:total('Timely'),stale:total('Stale'),failed:total('Failed')}};

@@ -1,0 +1,59 @@
+package labownership
+
+import (
+ "os"
+ "sync"
+ "time"
+)
+
+var Enabled=os.Getenv("EF_LAB_WRITER_OWNER")=="1"
+var epoch=time.Now()
+var history struct {
+ sync.Mutex
+ rows []Window
+ dropped int
+}
+
+const capacity=8192
+type Window struct {
+ Resource,Kind string
+ Asked,Acquired,Released int64
+}
+type Report struct {
+ Rows []Window
+ Dropped int
+}
+func Now()int64{return time.Since(epoch).Nanoseconds()}
+
+// Record after releasing the measured lock. The small log may itself
+// perturb the run; its saturation invalidates phase attribution.
+func record(w Window){
+ history.Lock()
+ defer history.Unlock()
+ if len(history.rows)>=capacity{history.dropped++;return}
+ history.rows=append(history.rows,w)
+}
+func Snapshot()Report{
+ history.Lock()
+ defer history.Unlock()
+ return Report{append([]Window(nil),history.rows...),history.dropped}
+}
+func Lock(mu sync.Locker,resource,kind string)func(){
+ if !Enabled{mu.Lock();return mu.Unlock}
+ w:=Window{Resource:resource,Kind:kind,Asked:Now()}
+ mu.Lock()
+ w.Acquired=Now()
+ return func(){w.Released=Now();mu.Unlock();record(w)}
+}
+func Receipt(mu interface{RLock();RUnlock()})(func(),Window){
+ if !Enabled{mu.RLock();return mu.RUnlock,Window{}}
+ w:=Window{Resource:"write",Kind:"receipt-shared",Asked:Now()}
+ mu.RLock()
+ w.Acquired=Now()
+ return func(){w.Released=Now();mu.RUnlock();record(w)},w
+}
+func Operation(resource,kind string)func(){
+ if !Enabled{return func(){}}
+ begin:=Now()
+ return func(){record(Window{resource,kind,begin,begin,Now()})}
+}
