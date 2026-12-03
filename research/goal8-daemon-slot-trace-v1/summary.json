@@ -1,0 +1,678 @@
+{
+  "waves": {
+    "208593690": {
+      "fast-off-slots": {
+        "serving": {
+          "capture": {
+            "delivered": 960,
+            "late": 0,
+            "p99NS": 82370292,
+            "firstMissNS": null
+          },
+          "recall": {
+            "delivered": 2400,
+            "late": 306,
+            "p99NS": 1152092125,
+            "firstMissNS": 14081000000
+          },
+          "audit": {
+            "delivered": 288,
+            "late": 164,
+            "p99NS": 1184502584,
+            "firstMissNS": 3000000
+          },
+          "rotate": {
+            "delivered": 40,
+            "late": 0,
+            "p99NS": 55356125,
+            "firstMissNS": null
+          }
+        },
+        "replayed": 960,
+        "journals": 2690,
+        "timely": 0,
+        "completed": 0,
+        "nominations": 2689,
+        "slowest24Median": null,
+        "largestHolders": [],
+        "holderP99NS": null,
+        "innerMeasuredHoldFraction14to18": null
+      },
+      "fast-wake-slots": {
+        "serving": {
+          "capture": {
+            "delivered": 960,
+            "late": 0,
+            "p99NS": 77650542,
+            "firstMissNS": null
+          },
+          "recall": {
+            "delivered": 2400,
+            "late": 384,
+            "p99NS": 1299272208,
+            "firstMissNS": 14081000000
+          },
+          "audit": {
+            "delivered": 288,
+            "late": 175,
+            "p99NS": 1305671208,
+            "firstMissNS": 3000000
+          },
+          "rotate": {
+            "delivered": 40,
+            "late": 0,
+            "p99NS": 56599250,
+            "firstMissNS": null
+          }
+        },
+        "replayed": 960,
+        "journals": 2690,
+        "timely": 388,
+        "completed": 396,
+        "nominations": 2689,
+        "slowest24Median": null,
+        "largestHolders": [],
+        "holderP99NS": null,
+        "innerMeasuredHoldFraction14to18": null
+      },
+      "fast-off-slots-trace": {
+        "serving": {
+          "capture": {
+            "delivered": 960,
+            "late": 0,
+            "p99NS": 78249625,
+            "firstMissNS": null
+          },
+          "recall": {
+            "delivered": 2400,
+            "late": 391,
+            "p99NS": 1295135750,
+            "firstMissNS": 14071000000
+          },
+          "audit": {
+            "delivered": 288,
+            "late": 165,
+            "p99NS": 1298545292,
+            "firstMissNS": 3000000
+          },
+          "rotate": {
+            "delivered": 40,
+            "late": 0,
+            "p99NS": 58311625,
+            "firstMissNS": null
+          }
+        },
+        "replayed": 960,
+        "journals": 2690,
+        "timely": 0,
+        "completed": 0,
+        "nominations": 2689,
+        "slowest24Median": {
+          "permit": 1317889167,
+          "stripe": 417,
+          "fence": 27614709,
+          "lookup": 162292,
+          "insert": 317416,
+          "queue": 0,
+          "commit": 312667,
+          "witness": 2959,
+          "sync": 114083,
+          "paused": 0,
+          "state": 68583,
+          "search": 5164500,
+          "receipt": 1342582041,
+          "clientOutside": 3726875,
+          "receiptOther": 12917
+        },
+        "largestHolders": [
+          {
+            "id": "recall-1655",
+            "offerNS": 16551000000,
+            "duration": 60829375,
+            "lookup": 162292,
+            "fence": 29697708,
+            "insert": 284416,
+            "queue": 42,
+            "commit": 281042,
+            "witness": 3000,
+            "sync": 95125,
+            "contractLoNS": 17836060500,
+            "contractHiNS": 17887163083
+          },
+          {
+            "id": "recall-1662",
+            "offerNS": 16621000000,
+            "duration": 59377375,
+            "lookup": 143792,
+            "fence": 30940667,
+            "insert": 297125,
+            "queue": 41,
+            "commit": 293750,
+            "witness": 3000,
+            "sync": 96416,
+            "contractLoNS": 17925688791,
+            "contractHiNS": 17984558500
+          },
+          {
+            "id": "recall-1658",
+            "offerNS": 16581000000,
+            "duration": 56781042,
+            "lookup": 458,
+            "fence": 27614709,
+            "insert": 378083,
+            "queue": 0,
+            "commit": 374583,
+            "witness": 2916,
+            "sync": 114083,
+            "contractLoNS": 17896911083,
+            "contractHiNS": 17942736709
+          },
+          {
+            "id": "recall-1450",
+            "offerNS": 14501000000,
+            "duration": 56104750,
+            "lookup": 139834,
+            "fence": 25916083,
+            "insert": 300125,
+            "queue": 0,
+            "commit": 296791,
+            "witness": 2959,
+            "sync": 101834,
+            "contractLoNS": 14627952250,
+            "contractHiNS": 14683982208
+          },
+          {
+            "id": "recall-2300",
+            "offerNS": 23001000000,
+            "duration": 52030833,
+            "lookup": 458,
+            "fence": 51561875,
+            "insert": 466750,
+            "queue": 0,
+            "commit": 462666,
+            "witness": 3125,
+            "sync": 133499,
+            "contractLoNS": 23001802208,
+            "contractHiNS": 23053554875
+          }
+        ],
+        "holderP99NS": 38165833,
+        "innerMeasuredHoldFraction14to18": 0.82989296825
+      },
+      "fast-wake-slots-trace": {
+        "serving": {
+          "capture": {
+            "delivered": 960,
+            "late": 0,
+            "p99NS": 78511250,
+            "firstMissNS": null
+          },
+          "recall": {
+            "delivered": 2400,
+            "late": 375,
+            "p99NS": 1123390584,
+            "firstMissNS": 13981000000
+          },
+          "audit": {
+            "delivered": 288,
+            "late": 159,
+            "p99NS": 1166457792,
+            "firstMissNS": 3000000
+          },
+          "rotate": {
+            "delivered": 40,
+            "late": 0,
+            "p99NS": 56808917,
+            "firstMissNS": null
+          }
+        },
+        "replayed": 960,
+        "journals": 2690,
+        "timely": 387,
+        "completed": 396,
+        "nominations": 2689,
+        "slowest24Median": {
+          "permit": 1151638625,
+          "stripe": 458,
+          "fence": 25366750,
+          "lookup": 237458,
+          "insert": 329583,
+          "queue": 42,
+          "commit": 325291,
+          "witness": 2959,
+          "sync": 111749,
+          "paused": 0,
+          "state": 68916,
+          "search": 4031958,
+          "receipt": 1175244958,
+          "clientOutside": 2214999,
+          "receiptOther": 12959
+        },
+        "largestHolders": [
+          {
+            "id": "recall-1428",
+            "offerNS": 14281000000,
+            "duration": 53193708,
+            "lookup": 375,
+            "fence": 26482292,
+            "insert": 125,
+            "queue": 0,
+            "commit": 0,
+            "witness": 0,
+            "sync": 0,
+            "contractLoNS": 14450679584,
+            "contractHiNS": 14503750417
+          },
+          {
+            "id": "recall-1610",
+            "offerNS": 16101000000,
+            "duration": 52406750,
+            "lookup": 744083,
+            "fence": 25799667,
+            "insert": 295958,
+            "queue": 0,
+            "commit": 292459,
+            "witness": 2917,
+            "sync": 102582,
+            "contractLoNS": 16822659292,
+            "contractHiNS": 16874511500
+          },
+          {
+            "id": "recall-1552",
+            "offerNS": 15521000000,
+            "duration": 52128291,
+            "lookup": 386500,
+            "fence": 23698334,
+            "insert": 373500,
+            "queue": 0,
+            "commit": 370292,
+            "witness": 2917,
+            "sync": 138666,
+            "contractLoNS": 15920672376,
+            "contractHiNS": 15972378542
+          },
+          {
+            "id": "recall-2280",
+            "offerNS": 22801000000,
+            "duration": 49724750,
+            "lookup": 584,
+            "fence": 49277750,
+            "insert": 445208,
+            "queue": 41,
+            "commit": 441250,
+            "witness": 3041,
+            "sync": 136208,
+            "contractLoNS": 22802579208,
+            "contractHiNS": 22852046084
+          },
+          {
+            "id": "recall-2260",
+            "offerNS": 22601000000,
+            "duration": 44702750,
+            "lookup": 542,
+            "fence": 44294708,
+            "insert": 406250,
+            "queue": 0,
+            "commit": 402292,
+            "witness": 3167,
+            "sync": 126166,
+            "contractLoNS": 22602543333,
+            "contractHiNS": 22647123583
+          }
+        ],
+        "holderP99NS": 38543542,
+        "innerMeasuredHoldFraction14to18": 0.840362933375
+      }
+    },
+    "1469792172": {
+      "fast-wake-slots-trace": {
+        "serving": {
+          "capture": {
+            "delivered": 960,
+            "late": 0,
+            "p99NS": 75279541,
+            "firstMissNS": null
+          },
+          "recall": {
+            "delivered": 2400,
+            "late": 352,
+            "p99NS": 1316104458,
+            "firstMissNS": 14431000000
+          },
+          "audit": {
+            "delivered": 288,
+            "late": 165,
+            "p99NS": 1295345416,
+            "firstMissNS": 503000000
+          },
+          "rotate": {
+            "delivered": 40,
+            "late": 0,
+            "p99NS": 49400333,
+            "firstMissNS": null
+          }
+        },
+        "replayed": 960,
+        "journals": 2690,
+        "timely": 389,
+        "completed": 397,
+        "nominations": 2689,
+        "slowest24Median": {
+          "permit": 1340516667,
+          "stripe": 459,
+          "fence": 28024292,
+          "lookup": 231834,
+          "insert": 343791,
+          "queue": 41,
+          "commit": 340500,
+          "witness": 3000,
+          "sync": 127583,
+          "paused": 0,
+          "state": 69291,
+          "search": 3622000,
+          "receipt": 1361496917,
+          "clientOutside": 203917,
+          "receiptOther": 13167
+        },
+        "largestHolders": [
+          {
+            "id": "recall-1550",
+            "offerNS": 15501000000,
+            "duration": 57025208,
+            "lookup": 343583,
+            "fence": 30560667,
+            "insert": 270500,
+            "queue": 42,
+            "commit": 267084,
+            "witness": 3000,
+            "sync": 88501,
+            "contractLoNS": 16093973583,
+            "contractHiNS": 16148945667
+          },
+          {
+            "id": "recall-1448",
+            "offerNS": 14481000000,
+            "duration": 51157584,
+            "lookup": 514875,
+            "fence": 26844000,
+            "insert": 312125,
+            "queue": 42,
+            "commit": 308791,
+            "witness": 2959,
+            "sync": 107459,
+            "contractLoNS": 14597085916,
+            "contractHiNS": 14648145209
+          },
+          {
+            "id": "recall-1470",
+            "offerNS": 14701000000,
+            "duration": 51078292,
+            "lookup": 461042,
+            "fence": 22544583,
+            "insert": 372291,
+            "queue": 42,
+            "commit": 368958,
+            "witness": 2917,
+            "sync": 145332,
+            "contractLoNS": 14895012291,
+            "contractHiNS": 14934831458
+          },
+          {
+            "id": "audit-180",
+            "offerNS": 15003000000,
+            "duration": 47777333,
+            "lookup": 414708,
+            "fence": 21578209,
+            "insert": 304417,
+            "queue": 0,
+            "commit": 300958,
+            "witness": 2916,
+            "sync": 108790,
+            "contractLoNS": 15347163624,
+            "contractHiNS": 15388034166
+          },
+          {
+            "id": "recall-1486",
+            "offerNS": 14861000000,
+            "duration": 47661875,
+            "lookup": 292,
+            "fence": 23183708,
+            "insert": 410875,
+            "queue": 41,
+            "commit": 405958,
+            "witness": 3209,
+            "sync": 101543,
+            "contractLoNS": 15123002208,
+            "contractHiNS": 15167134541
+          }
+        ],
+        "holderP99NS": 37779958,
+        "innerMeasuredHoldFraction14to18": 0.836503454
+      },
+      "fast-off-slots-trace": {
+        "serving": {
+          "capture": {
+            "delivered": 960,
+            "late": 0,
+            "p99NS": 77460167,
+            "firstMissNS": null
+          },
+          "recall": {
+            "delivered": 2400,
+            "late": 390,
+            "p99NS": 1292396000,
+            "firstMissNS": 14041000000
+          },
+          "audit": {
+            "delivered": 288,
+            "late": 163,
+            "p99NS": 1291738292,
+            "firstMissNS": 3000000
+          },
+          "rotate": {
+            "delivered": 40,
+            "late": 0,
+            "p99NS": 63175000,
+            "firstMissNS": null
+          }
+        },
+        "replayed": 960,
+        "journals": 2690,
+        "timely": 0,
+        "completed": 0,
+        "nominations": 2689,
+        "slowest24Median": {
+          "permit": 1317139959,
+          "stripe": 417,
+          "fence": 26089209,
+          "lookup": 146416,
+          "insert": 348417,
+          "queue": 0,
+          "commit": 339000,
+          "witness": 3000,
+          "sync": 115166,
+          "paused": 0,
+          "state": 67417,
+          "search": 6128750,
+          "receipt": 1342230500,
+          "clientOutside": 3817666,
+          "receiptOther": 13374
+        },
+        "largestHolders": [
+          {
+            "id": "recall-1659",
+            "offerNS": 16591000000,
+            "duration": 57717458,
+            "lookup": 119958,
+            "fence": 30693167,
+            "insert": 270834,
+            "queue": 0,
+            "commit": 267584,
+            "witness": 2958,
+            "sync": 93874,
+            "contractLoNS": 17929699583,
+            "contractHiNS": 17987326625
+          },
+          {
+            "id": "recall-1656",
+            "offerNS": 16561000000,
+            "duration": 55608542,
+            "lookup": 500,
+            "fence": 28635708,
+            "insert": 375583,
+            "queue": 41,
+            "commit": 371000,
+            "witness": 2958,
+            "sync": 117959,
+            "contractLoNS": 17873757208,
+            "contractHiNS": 17929251833
+          },
+          {
+            "id": "recall-1553",
+            "offerNS": 15531000000,
+            "duration": 49607625,
+            "lookup": 177750,
+            "fence": 24905042,
+            "insert": 285584,
+            "queue": 0,
+            "commit": 282333,
+            "witness": 2916,
+            "sync": 110625,
+            "contractLoNS": 16266011958,
+            "contractHiNS": 16315489042
+          },
+          {
+            "id": "recall-2350",
+            "offerNS": 23501000000,
+            "duration": 46652708,
+            "lookup": 667,
+            "fence": 46045083,
+            "insert": 605917,
+            "queue": 42,
+            "commit": 602209,
+            "witness": 3000,
+            "sync": 182874,
+            "contractLoNS": 23502559584,
+            "contractHiNS": 23549033125
+          },
+          {
+            "id": "recall-2396",
+            "offerNS": 23913000000,
+            "duration": 44647958,
+            "lookup": 478375,
+            "fence": 43869625,
+            "insert": 299250,
+            "queue": 42,
+            "commit": 294833,
+            "witness": 2958,
+            "sync": 111959,
+            "contractLoNS": 23937623208,
+            "contractHiNS": 23969909417
+          }
+        ],
+        "holderP99NS": 38378375,
+        "innerMeasuredHoldFraction14to18": 0.84047635975
+      },
+      "fast-wake-slots": {
+        "serving": {
+          "capture": {
+            "delivered": 960,
+            "late": 0,
+            "p99NS": 78878291,
+            "firstMissNS": null
+          },
+          "recall": {
+            "delivered": 2400,
+            "late": 352,
+            "p99NS": 1190049083,
+            "firstMissNS": 14101000000
+          },
+          "audit": {
+            "delivered": 288,
+            "late": 171,
+            "p99NS": 1234658750,
+            "firstMissNS": 6003000000
+          },
+          "rotate": {
+            "delivered": 40,
+            "late": 0,
+            "p99NS": 58326000,
+            "firstMissNS": null
+          }
+        },
+        "replayed": 960,
+        "journals": 2690,
+        "timely": 385,
+        "completed": 393,
+        "nominations": 2689,
+        "slowest24Median": null,
+        "largestHolders": [],
+        "holderP99NS": null,
+        "innerMeasuredHoldFraction14to18": null
+      },
+      "fast-off-slots": {
+        "serving": {
+          "capture": {
+            "delivered": 960,
+            "late": 8,
+            "p99NS": 87952625,
+            "firstMissNS": 18102000000
+          },
+          "recall": {
+            "delivered": 2400,
+            "late": 396,
+            "p99NS": 1342042875,
+            "firstMissNS": 13011000000
+          },
+          "audit": {
+            "delivered": 288,
+            "late": 177,
+            "p99NS": 1322473250,
+            "firstMissNS": 3000000
+          },
+          "rotate": {
+            "delivered": 40,
+            "late": 0,
+            "p99NS": 92861250,
+            "firstMissNS": null
+          }
+        },
+        "replayed": 960,
+        "journals": 2690,
+        "timely": 0,
+        "completed": 0,
+        "nominations": 2689,
+        "slowest24Median": null,
+        "largestHolders": [],
+        "holderP99NS": null,
+        "innerMeasuredHoldFraction14to18": null
+      }
+    }
+  },
+  "perturbation": {
+    "208593690": {
+      "off": {
+        "capture": true,
+        "recall": false,
+        "audit": false
+      },
+      "wake": {
+        "capture": true,
+        "recall": true,
+        "audit": true
+      }
+    },
+    "1469792172": {
+      "off": {
+        "capture": true,
+        "recall": true,
+        "audit": true
+      },
+      "wake": {
+        "capture": true,
+        "recall": false,
+        "audit": true
+      }
+    }
+  }
+}
