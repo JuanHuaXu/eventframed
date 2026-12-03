@@ -1,0 +1,54 @@
+package labownership
+
+import "sync"
+
+var phaseLog struct{
+ sync.Mutex
+ rows []CapturePhase
+ dropped int
+}
+
+type CapturePhase struct{
+ Count,New int
+ Stamps [15]int64
+}
+type CapturePhaseReport struct{
+ Rows []CapturePhase
+ Dropped int
+}
+var phaseIndex=map[string]int{
+ "capture_store_locked":0,
+ "group_tx_begin":1,
+ "tx_state_begin":2,
+ "tx_index_prepare":3,
+ "tx_index_build":4,
+ "tx_storage_begin":5,
+ "tx_storage_durable":6,
+ "tx_publish_end":7,
+ "group_tx_end":8,
+ "group_publish":9,
+ "wal_append_begin":10,
+ "wal_append_end":11,
+ "wal_sync_end":12,
+ "auto_checkpoint_begin":13,
+ "auto_checkpoint_end":14,
+}
+
+func NewCapturePhase(count int)*CapturePhase{
+ if !Enabled{return nil}
+ return &CapturePhase{Count:count}
+}
+func (c *CapturePhase) Mark(key string){
+ if i,ok:=phaseIndex[key];ok&&c.Stamps[i]==0{c.Stamps[i]=Now()}
+}
+func (c *CapturePhase) Save(){
+ phaseLog.Lock()
+ defer phaseLog.Unlock()
+ if len(phaseLog.rows)>=capacity{phaseLog.dropped++;return}
+ phaseLog.rows=append(phaseLog.rows,*c)
+}
+func PhaseSnapshot()CapturePhaseReport{
+ phaseLog.Lock()
+ defer phaseLog.Unlock()
+ return CapturePhaseReport{append([]CapturePhase(nil),phaseLog.rows...),phaseLog.dropped}
+}
