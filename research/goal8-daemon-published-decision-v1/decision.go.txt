@@ -1,0 +1,83 @@
+package libravdbstore
+
+import (
+ "context"
+ "encoding/json"
+ "errors"
+ "os"
+ "sync/atomic"
+)
+
+var decisionPublishEnabled=os.Getenv("EF_LAB_PUBLISHED_DECISION")=="1"
+
+type publishedDecision struct{
+ view *pinnedCut
+ pair *researchGraphPair
+}
+type decisionPublication struct{
+ current atomic.Pointer[publishedDecision]
+ unverified atomic.Bool
+ binds,fallback,published,revoked atomic.Uint64
+}
+type decisionReport struct{Binds,Fallback,Published,Revoked uint64}
+func(d *decisionPublication)report()decisionReport{
+ return decisionReport{d.binds.Load(),d.fallback.Load(),d.published.Load(),d.revoked.Load()}
+}
+func(s *Store) researchRevokeDecision(){
+ if decisionPublishEnabled&&s.decisionPublication.current.Swap(nil)!=nil{s.decisionPublication.revoked.Add(1)}
+}
+func(s *Store) researchLoseDecisionAuthority(){
+ if decisionPublishEnabled{s.decisionPublication.unverified.Store(true);s.researchRevokeDecision()}
+ if cutReceiptEnabled{s.cutReceipt.markUnverified()}
+}
+
+// The slow enrollment path already holds the store and event read fences.
+// Reestablish authority from the durable runtime record, not just RAM.
+func(s *Store) researchPrimeDecisionLocked(ctx context.Context,tenant string,v *pinnedCut)bool{
+ if !decisionPublishEnabled||tenant!=cutReceiptTenant||!v.cut.Equal(cutReceiptTime){return true}
+ if s.decisionPublication.unverified.Load(){return false}
+ c,err:=s.db.GetCollection(systemCollection)
+ if err!=nil{return false}
+ r,err:=c.Get(ctx,"runtime")
+ var state persistentState
+ if err!=nil{return false}
+ raw,ok:=r.Metadata["state_json"].(string)
+ if !ok||json.Unmarshal([]byte(raw),&state)!=nil||state.Snapshot!=s.snapshot{
+  s.researchLoseDecisionAuthority();return false
+ }
+ g:=s.researchGraphState.view.Load()
+ if g==nil||g.tenant!=tenant||g.snapshot!=s.snapshot{
+  graph,err:=s.getPredictiveGraphLocked(ctx,tenant)
+  if err!=nil{return false}
+  s.researchGraphState.view.Store(&researchGraphPair{tenant,graph,s.snapshot})
+ }
+ return true
+}
+
+// The enclosing store fence serializes this with Capture and semantic
+// publishers. The pinned-view mutex orders it with retirement and readers.
+func(s *Store) researchPublishDecisionLocked(){
+ if !decisionPublishEnabled||s.decisionPublication.unverified.Load(){return}
+ v:=s.fixedRead.view
+ g:=s.researchGraphState.view.Load()
+ if v==nil||v.retired||!v.cut.Equal(cutReceiptTime)||g==nil||g.tenant!=cutReceiptTenant||g.snapshot!=s.snapshot{
+  s.researchRevokeDecision();return
+ }
+ s.decisionPublication.current.Store(&publishedDecision{v,g})
+ s.decisionPublication.published.Add(1)
+}
+func(s *Store) researchAdvanceDecision(){
+ if !decisionPublishEnabled{return}
+ s.fixedRead.mu.Lock();defer s.fixedRead.mu.Unlock()
+ s.researchPublishDecisionLocked()
+}
+func(s *Store) researchLoadDecision(v *pinnedCut,tenant string)*researchGraphPair{
+ if !decisionPublishEnabled||tenant!=cutReceiptTenant||!v.cut.Equal(cutReceiptTime){return nil}
+ s.fixedRead.mu.Lock();defer s.fixedRead.mu.Unlock()
+ p:=s.decisionPublication.current.Load()
+ if p==nil||p.view!=v||s.fixedRead.view!=v||v.retired||s.decisionPublication.unverified.Load(){return nil}
+ return p.pair
+}
+
+type researchLostCaptureKey struct{}
+var errResearchLostCaptureAck=errors.New("lab lost Capture acknowledgment after durable commit")

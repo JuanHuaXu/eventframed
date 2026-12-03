@@ -1,0 +1,98 @@
+package libravdbstore
+
+import (
+ "context"
+ "errors"
+ "path/filepath"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/model"
+ "github.com/JuanHuaXu/eventframed/internal/store"
+ "github.com/JuanHuaXu/eventframed/internal/testutil"
+)
+
+func TestResearchPublishedDecision(t *testing.T){
+ ctx:=context.Background()
+ oldFlat,oldPin,oldCut,oldPublish:=researchFlatCaptures,fixedReadEnabled,cutReceiptEnabled,decisionPublishEnabled
+ researchFlatCaptures,fixedReadEnabled,cutReceiptEnabled,decisionPublishEnabled=true,true,true,true
+ defer func(){researchFlatCaptures,fixedReadEnabled,cutReceiptEnabled,decisionPublishEnabled=oldFlat,oldPin,oldCut,oldPublish}()
+ cfg:=Config{Path:filepath.Join(t.TempDir(),"corpus.libra"),Dimension:4,Quantization:"none",EmbeddingModel:"publish-test",LabJournalMode:"generation-create"}
+ s,err:=Open(cfg)
+ if err!=nil{t.Fatal(err)}
+ live:=true
+ defer func(){if live{_ =s.Close()}}()
+ q:=[]float32{1,0,0,0}
+ put:=func(scope context.Context,id string,at time.Time)(store.PutResult,error){
+  e:=testutil.Event(id,"public decision fixture "+id,at);e.TenantID=cutReceiptTenant
+  return s.Put(scope,e,q,id)
+ }
+ if _,err:=put(ctx,"visible",cutReceiptTime);err!=nil{t.Fatal(err)}
+ if _,err:=put(ctx,"future",cutReceiptTime.Add(time.Second));err!=nil{t.Fatal(err)}
+ read:=func()(int,model.Snapshot,bool,error){
+  rows,_,snap,used,err:=s.ResearchFixedRead(ctx,cutReceiptTenant,q,cutReceiptTime,5)
+  return len(rows),snap,used,err
+ }
+ n,before,used,err:=read()
+ if err!=nil||!used||n!=1||s.decisionPublication.binds.Load()!=1{t.Fatalf("warm published read: %v",err)}
+ r,err:=put(ctx,"later",cutReceiptTime.Add(2*time.Second))
+ if err!=nil||r.Snapshot.EvidenceEpoch<=before.EvidenceEpoch{t.Fatalf("future Capture: %v",err)}
+ type result struct{n int; snap model.Snapshot; used bool; err error}
+ done:=make(chan result,1)
+ s.writeMu.Lock()
+ go func(){n,snap,used,err:=read();done<-result{n,snap,used,err}}()
+ select{
+ case hit:=<-done:
+  s.writeMu.Unlock()
+  if hit.err!=nil||!hit.used||hit.n!=1||hit.snap!=r.Snapshot{t.Fatalf("wrong coherent epoch: %+v",hit)}
+ case <-time.After(3*time.Second):s.writeMu.Unlock();t.Fatal("published binding took the global writer lock")
+ }
+
+ v,_:=s.fixedRead.acquire(cutReceiptTime)
+ if v==nil{t.Fatal("missing scan lease")}
+ held:=true
+ defer func(){if held{s.fixedRead.release(v)}}()
+ if _,err:=put(ctx,"visible-backfill",cutReceiptTime);err!=nil{t.Fatal(err)}
+ if p:=s.researchLoadDecision(v,cutReceiptTenant);p!=nil{t.Fatal("retired scan reused a published decision")}
+ stale:=model.BayesianJournalEntry{TenantID:cutReceiptTenant,ID:"old-decision",AsOf:cutReceiptTime,Snapshot:r.Snapshot}
+ if err:=s.PutBayesianJournal(ctx,stale);!errors.Is(err,store.ErrStaleSnapshot){t.Fatalf("old decision persisted: %v",err)}
+ s.fixedRead.release(v);held=false
+ if n,_,used,err:=read();n!=2||!used||err!=nil{t.Fatalf("backfill did not rebind: %d, %v",n,err)}
+ state,err:=s.BindBayesianPolicy(ctx,"new-lab-policy")
+ if err!=nil||s.decisionPublication.current.Load()!=nil{t.Fatalf("semantic publication did not revoke: %v",err)}
+ if _,fresh,used,err:=read();fresh!=state||!used||err!=nil{t.Fatalf("policy did not rebind: %v",err)}
+
+ // Commit real corpus bytes, queue a fallback behind that writer, then drop
+ // the success before publishing the snapshot or releasing the fence.
+ fault:=context.WithValue(ctx,researchLostCaptureKey{},func(){
+  s.researchRevokeDecision()
+  prior:=s.decisionPublication.fallback.Load()
+  go func(){n,snap,used,err:=read();done<-result{n,snap,used,err}}()
+  for deadline:=time.Now().Add(time.Second);s.decisionPublication.fallback.Load()==prior;{
+   if time.Now().After(deadline){t.Fatal("fallback did not reach the held writer fence")}
+   time.Sleep(time.Millisecond)
+  }
+ })
+ if _,err:=put(fault,"unacknowledged-after-commit",cutReceiptTime.Add(3*time.Second));err!=nil{
+  t.Fatalf("existing durable-duplicate resolution changed: %v",err)
+ }
+ if !s.decisionPublication.unverified.Load()||s.decisionPublication.current.Load()!=nil||s.cutReceipt.token.Load()!=nil{
+  t.Fatal("lost commit acknowledgment did not revoke both authorities")
+ }
+ select{
+ case queued:=<-done:if !errors.Is(queued.err,store.ErrStaleSnapshot){t.Fatalf("queued fallback crossed uncertainty: %+v",queued)}
+ case <-time.After(3*time.Second):t.Fatal("queued fallback did not resolve")
+ }
+ if _,_,_,err:=read();!errors.Is(err,store.ErrStaleSnapshot){t.Fatalf("unverified read was not refused: %v",err)}
+ cutReceiptEnabled=false
+ refused:=stale;refused.ID="must-not-ack-unverified-decision";refused.Snapshot=state
+ if err:=s.PutBayesianJournal(ctx,refused);!errors.Is(err,store.ErrStaleSnapshot){t.Fatalf("stock receipt accepted unverified decision state: %v",err)}
+ if err:=s.Close();err!=nil{t.Fatal(err)}
+ live=false
+ cfg.LabJournalMode="generation-open"
+ reopened,err:=Open(cfg)
+ if err!=nil{t.Fatal(err)}
+ defer reopened.Close()
+ rows,err:=reopened.GetEventsWithVectors(ctx,cutReceiptTenant,[]string{"unacknowledged-after-commit"},cutReceiptTime.Add(4*time.Second))
+ if err!=nil||len(rows)!=1||reopened.Snapshot(ctx).RuntimeVersion<=state.RuntimeVersion{t.Fatalf("fault did not leave a genuine durable commit: %v",err)}
+}
