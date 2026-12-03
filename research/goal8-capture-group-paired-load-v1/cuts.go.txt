@@ -1,0 +1,96 @@
+package libravdbstore
+
+import (
+ "bufio"
+ "context"
+ "fmt"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/testutil"
+)
+
+func groupCutEvents() []captureGroupJob {
+ ctx:=context.Background()
+ at:=time.Unix(1000,0).UTC()
+ var jobs []captureGroupJob
+ for _,tenant:=range []string{"cut-a","cut-b"} {
+  for _,id:=range []string{"event-1","event-2"}{
+   event:=testutil.Event(id,"group capture",at)
+   event.TenantID=tenant
+   meta,err:=captureMetadata(event,id)
+   if err!=nil{panic(err)}
+   jobs=append(jobs,captureGroupJob{ctx:ctx,tenant:tenant,id:id,digest:id,
+    at:at,vec:[]float32{1,0,0,0},meta:meta,reply:make(chan captureGroupResult,1)})
+  }
+ }
+ return jobs
+}
+
+func TestResearchCaptureGroupCutChild(t *testing.T){
+ path,cut:=os.Getenv("EF_CAPTURE_GROUP_PATH"),os.Getenv("EF_CAPTURE_GROUP_CUT")
+ if path==""{return}
+ s,e:=Open(recoveryConfig(path,"generation-create"))
+ if e!=nil{t.Fatal(e)}
+ defer s.Close()
+ s.ResearchEnableCaptureQueue(4,nil)
+ s.captureCut=func(stage string){
+  if stage!=cut{return}
+  fmt.Println("GROUP_CUT",stage)
+  time.Sleep(30*time.Second)
+  panic("child was not terminated at the boundary")
+ }
+ if e=s.commitCaptureGroup(groupCutEvents());e!=nil{t.Fatal(e)}
+ t.Fatal("child missed the requested commit boundary")
+}
+
+func TestResearchCaptureGroupProcessCuts(t *testing.T){
+ for _,cut:=range []string{"before-commit","after-commit"}{
+  t.Run(cut,func(t *testing.T){
+   ctx,cancel:=context.WithTimeout(context.Background(),20*time.Second)
+   defer cancel()
+   path:=filepath.Join(t.TempDir(),"capture.libra")
+   cmd:=exec.CommandContext(ctx,os.Args[0],"-test.run=^TestResearchCaptureGroupCutChild$","-test.v")
+   cmd.Env=append(os.Environ(),"EF_CAPTURE_GROUP_PATH="+path,"EF_CAPTURE_GROUP_CUT="+cut)
+   pipe,e:=cmd.StdoutPipe()
+   if e!=nil{t.Fatal(e)}
+   cmd.Stderr=cmd.Stdout
+   if e=cmd.Start();e!=nil{t.Fatal(e)}
+   var diagnostics []string
+   var found bool
+   scanner:=bufio.NewScanner(pipe)
+   for scanner.Scan(){
+    line:=scanner.Text()
+    if line=="GROUP_CUT "+cut{found=true;break}
+    diagnostics=append(diagnostics,line)
+   }
+   if !found{
+    _=cmd.Process.Kill()
+    _=cmd.Wait()
+    t.Fatalf("missing barrier: %v %v",scanner.Err(),diagnostics)
+   }
+   if e=cmd.Process.Kill();e!=nil{t.Fatal(e)}
+   if e=cmd.Wait();e==nil{t.Fatal("expected a killed child")}
+   s,e:=Open(recoveryConfig(path,"generation-open"))
+   if e!=nil{t.Fatal(e)}
+   defer s.Close()
+   rows,e:=s.ListAllEvents(ctx)
+   if e!=nil{t.Fatal(e)}
+   want:=0
+   if cut=="after-commit"{want=4}
+   snap:=s.Snapshot(ctx)
+   if len(rows)!=want||snap.RuntimeVersion!=uint64(want)||snap.EvidenceEpoch!=uint64(want){
+    t.Fatalf("non-atomic recovery: rows=%d snapshot=%+v",len(rows),snap)
+   }
+   for _,j:=range groupCutEvents(){
+    event:=testutil.Event(j.id,"group capture",j.at)
+    event.TenantID=j.tenant
+    r,e:=s.Put(ctx,event,j.vec,j.digest)
+    if e!=nil||r.Duplicate!=(want>0){t.Fatalf("retry %s/%s: %+v %v",j.tenant,j.id,r,e)}
+   }
+  })
+ }
+}
