@@ -1,0 +1,517 @@
+{
+  "ordinary": [
+    {
+      "block": 0,
+      "world": "stable",
+      "measured": {
+        "fixed": {
+          "marked": 55,
+          "timely": 55,
+          "returned": 55,
+          "checks": 208,
+          "ackP95": 0.878583,
+          "probeP95": 4.514625,
+          "missP95": 4.271625,
+          "publicationP95": 15.178125,
+          "recallP99": 15.396791,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "autocommit": {
+          "marked": 55,
+          "timely": 55,
+          "returned": 55,
+          "checks": 206,
+          "ackP95": 0.86625,
+          "probeP95": 4.465875,
+          "missP95": 4.408834,
+          "publicationP95": 11.678083,
+          "recallP99": 14.81475,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "cached": {
+          "marked": 55,
+          "timely": 55,
+          "returned": 55,
+          "checks": 212,
+          "ackP95": 1.083958,
+          "probeP95": 4.656083,
+          "missP95": 4.384209,
+          "publicationP95": 13.596958,
+          "recallP99": 19.547,
+          "recallLate": 0,
+          "audits": 12
+        }
+      },
+      "gates": {
+        "ack": false,
+        "deadlines": true,
+        "tails": false
+      },
+      "pass": false
+    },
+    {
+      "block": 0,
+      "world": "delayed",
+      "measured": {
+        "fixed": {
+          "marked": 55,
+          "timely": 47,
+          "returned": 53,
+          "checks": 254,
+          "ackP95": 0.816167,
+          "probeP95": 4.670958,
+          "missP95": 4.041875,
+          "publicationP95": 13.745708,
+          "recallP99": 16.787083,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "autocommit": {
+          "marked": 55,
+          "timely": 49,
+          "returned": 54,
+          "checks": 255,
+          "ackP95": 1.025,
+          "probeP95": 4.448833,
+          "missP95": 4.096916,
+          "publicationP95": 14.618459,
+          "recallP99": 16.711584,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "cached": {
+          "marked": 55,
+          "timely": 41,
+          "returned": 43,
+          "checks": 272,
+          "ackP95": 1.011167,
+          "probeP95": 4.179,
+          "missP95": 4.014625,
+          "publicationP95": 32.137375,
+          "recallP99": 57.275125,
+          "recallLate": 0,
+          "audits": 12
+        }
+      },
+      "gates": {
+        "ack": false,
+        "deadlines": false,
+        "tails": false
+      },
+      "pass": false
+    },
+    {
+      "block": 1,
+      "world": "stable",
+      "measured": {
+        "fixed": {
+          "marked": 49,
+          "timely": 49,
+          "returned": 49,
+          "checks": 196,
+          "ackP95": 0.75975,
+          "probeP95": 4.547666,
+          "missP95": 4.440792,
+          "publicationP95": 11.49225,
+          "recallP99": 16.54575,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "autocommit": {
+          "marked": 49,
+          "timely": 49,
+          "returned": 49,
+          "checks": 200,
+          "ackP95": 0.858084,
+          "probeP95": 4.503625,
+          "missP95": 3.857042,
+          "publicationP95": 14.026041,
+          "recallP99": 16.23825,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "cached": {
+          "marked": 49,
+          "timely": 49,
+          "returned": 49,
+          "checks": 198,
+          "ackP95": 1.304667,
+          "probeP95": 4.496458,
+          "missP95": 4.487666,
+          "publicationP95": 10.673375,
+          "recallP99": 15.639209,
+          "recallLate": 0,
+          "audits": 12
+        }
+      },
+      "gates": {
+        "ack": false,
+        "deadlines": true,
+        "tails": true
+      },
+      "pass": false
+    },
+    {
+      "block": 1,
+      "world": "delayed",
+      "measured": {
+        "fixed": {
+          "marked": 49,
+          "timely": 47,
+          "returned": 47,
+          "checks": 238,
+          "ackP95": 0.806417,
+          "probeP95": 4.508083,
+          "missP95": 4.013209,
+          "publicationP95": 12.973625,
+          "recallP99": 16.119375,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "autocommit": {
+          "marked": 49,
+          "timely": 47,
+          "returned": 49,
+          "checks": 234,
+          "ackP95": 0.827417,
+          "probeP95": 4.728709,
+          "missP95": 4.275917,
+          "publicationP95": 11.267125,
+          "recallP99": 16.301041,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "cached": {
+          "marked": 49,
+          "timely": 45,
+          "returned": 47,
+          "checks": 240,
+          "ackP95": 0.959417,
+          "probeP95": 4.850125,
+          "missP95": 4.086,
+          "publicationP95": 14.274708,
+          "recallP99": 18.184708,
+          "recallLate": 0,
+          "audits": 12
+        }
+      },
+      "gates": {
+        "ack": false,
+        "deadlines": false,
+        "tails": false
+      },
+      "pass": false
+    },
+    {
+      "block": 2,
+      "world": "stable",
+      "measured": {
+        "fixed": {
+          "marked": 53,
+          "timely": 53,
+          "returned": 53,
+          "checks": 195,
+          "ackP95": 0.81325,
+          "probeP95": 5.090042,
+          "missP95": 4.443,
+          "publicationP95": 11.521416,
+          "recallP99": 17.497125,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "autocommit": {
+          "marked": 53,
+          "timely": 52,
+          "returned": 53,
+          "checks": 196,
+          "ackP95": 0.894709,
+          "probeP95": 5.003875,
+          "missP95": 4.454417,
+          "publicationP95": 16.278084,
+          "recallP99": 25.416417,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "cached": {
+          "marked": 53,
+          "timely": 53,
+          "returned": 53,
+          "checks": 197,
+          "ackP95": 0.955375,
+          "probeP95": 4.066,
+          "missP95": 3.776791,
+          "publicationP95": 13.930292,
+          "recallP99": 15.938792,
+          "recallLate": 0,
+          "audits": 12
+        }
+      },
+      "gates": {
+        "ack": false,
+        "deadlines": true,
+        "tails": true
+      },
+      "pass": false
+    },
+    {
+      "block": 2,
+      "world": "delayed",
+      "measured": {
+        "fixed": {
+          "marked": 53,
+          "timely": 47,
+          "returned": 51,
+          "checks": 239,
+          "ackP95": 0.872625,
+          "probeP95": 4.494959,
+          "missP95": 4.145,
+          "publicationP95": 11.7825,
+          "recallP99": 15.876333,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "autocommit": {
+          "marked": 53,
+          "timely": 51,
+          "returned": 52,
+          "checks": 236,
+          "ackP95": 0.965958,
+          "probeP95": 4.594375,
+          "missP95": 3.897541,
+          "publicationP95": 11.856708,
+          "recallP99": 15.956041,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "cached": {
+          "marked": 53,
+          "timely": 44,
+          "returned": 48,
+          "checks": 243,
+          "ackP95": 1.13325,
+          "probeP95": 4.437375,
+          "missP95": 4.277291,
+          "publicationP95": 16.648459,
+          "recallP99": 22.467334,
+          "recallLate": 0,
+          "audits": 12
+        }
+      },
+      "gates": {
+        "ack": false,
+        "deadlines": false,
+        "tails": false
+      },
+      "pass": false
+    },
+    {
+      "block": 3,
+      "world": "stable",
+      "measured": {
+        "fixed": {
+          "marked": 57,
+          "timely": 51,
+          "returned": 55,
+          "checks": 203,
+          "ackP95": 0.853125,
+          "probeP95": 4.1135,
+          "missP95": 4.075958,
+          "publicationP95": 49.309167,
+          "recallP99": 83.405167,
+          "recallLate": 0,
+          "audits": 13
+        },
+        "autocommit": {
+          "marked": 57,
+          "timely": 57,
+          "returned": 57,
+          "checks": 175,
+          "ackP95": 0.786875,
+          "probeP95": 4.559625,
+          "missP95": 4.401833,
+          "publicationP95": 10.126875,
+          "recallP99": 16.104333,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "cached": {
+          "marked": 57,
+          "timely": 57,
+          "returned": 57,
+          "checks": 179,
+          "ackP95": 1.12025,
+          "probeP95": 4.323916,
+          "missP95": 4.189958,
+          "publicationP95": 10.467875,
+          "recallP99": 14.4375,
+          "recallLate": 0,
+          "audits": 12
+        }
+      },
+      "gates": {
+        "ack": false,
+        "deadlines": true,
+        "tails": false
+      },
+      "pass": false
+    },
+    {
+      "block": 3,
+      "world": "delayed",
+      "measured": {
+        "fixed": {
+          "marked": 57,
+          "timely": 52,
+          "returned": 56,
+          "checks": 233,
+          "ackP95": 0.873125,
+          "probeP95": 4.33975,
+          "missP95": 4.053125,
+          "publicationP95": 11.161417,
+          "recallP99": 14.283167,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "autocommit": {
+          "marked": 57,
+          "timely": 51,
+          "returned": 54,
+          "checks": 229,
+          "ackP95": 0.862542,
+          "probeP95": 4.458625,
+          "missP95": 4.204875,
+          "publicationP95": 14.517542,
+          "recallP99": 20.503833,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "cached": {
+          "marked": 57,
+          "timely": 51,
+          "returned": 53,
+          "checks": 231,
+          "ackP95": 1.034,
+          "probeP95": 3.98225,
+          "missP95": 3.193333,
+          "publicationP95": 11.376416,
+          "recallP99": 14.299375,
+          "recallLate": 0,
+          "audits": 12
+        }
+      },
+      "gates": {
+        "ack": false,
+        "deadlines": false,
+        "tails": true
+      },
+      "pass": false
+    }
+  ],
+  "race": [
+    {
+      "block": 0,
+      "world": "stable",
+      "measured": {
+        "fixed": {
+          "marked": 55,
+          "timely": 53,
+          "returned": 55,
+          "checks": 202,
+          "ackP95": 0.966958,
+          "probeP95": 5.202,
+          "missP95": 4.646709,
+          "publicationP95": 14.928542,
+          "recallP99": 21.134542,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "autocommit": {
+          "marked": 55,
+          "timely": 55,
+          "returned": 55,
+          "checks": 201,
+          "ackP95": 1.094166,
+          "probeP95": 5.100583,
+          "missP95": 4.551958,
+          "publicationP95": 16.061542,
+          "recallP99": 21.199,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "cached": {
+          "marked": 55,
+          "timely": 54,
+          "returned": 55,
+          "checks": 213,
+          "ackP95": 2.615791,
+          "probeP95": 4.417333,
+          "missP95": 3.851208,
+          "publicationP95": 16.477041,
+          "recallP99": 22.659791,
+          "recallLate": 0,
+          "audits": 12
+        }
+      },
+      "gates": {
+        "ack": false,
+        "deadlines": false,
+        "tails": false
+      },
+      "pass": false
+    },
+    {
+      "block": 0,
+      "world": "delayed",
+      "measured": {
+        "fixed": {
+          "marked": 55,
+          "timely": 43,
+          "returned": 51,
+          "checks": 242,
+          "ackP95": 3.982834,
+          "probeP95": 5.11125,
+          "missP95": 4.71825,
+          "publicationP95": 15.506875,
+          "recallP99": 20.909666,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "autocommit": {
+          "marked": 55,
+          "timely": 40,
+          "returned": 50,
+          "checks": 249,
+          "ackP95": 4.2955,
+          "probeP95": 5.309875,
+          "missP95": 4.730959,
+          "publicationP95": 17.013167,
+          "recallP99": 24.15175,
+          "recallLate": 0,
+          "audits": 12
+        },
+        "cached": {
+          "marked": 55,
+          "timely": 48,
+          "returned": 52,
+          "checks": 256,
+          "ackP95": 1.630666,
+          "probeP95": 4.247417,
+          "missP95": 3.858708,
+          "publicationP95": 17.265208,
+          "recallP99": 20.500583,
+          "recallLate": 0,
+          "audits": 12
+        }
+      },
+      "gates": {
+        "ack": true,
+        "deadlines": true,
+        "tails": true
+      },
+      "pass": true
+    }
+  ],
+  "promote": false
+}

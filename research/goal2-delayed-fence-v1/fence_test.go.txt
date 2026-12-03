@@ -1,0 +1,32 @@
+package pairedbet
+
+import (
+	"slices"
+	"testing"
+)
+
+func TestCarryFence(t *testing.T){
+	on:=make([]float64,64)
+	for i:=range on{on[i]=.5}
+	for i:=10;i<15;i++{on[i]=.4}
+	read:=func(i,r int)int{
+		if r!=i+8{t.Fatal(i,r)}
+		return 1
+	}
+	control:=delayedMix(on,[]int{8,11,20},8,1,read)
+	var gap,react fenceTrace
+	a:=delayedMixWithFence(on,[]int{8,11,20},8,1,1,read,&gap)
+	b:=delayedMixWithFence(on,[]int{8,11,20},8,1,2,read,&react)
+	if control.P[16]<=.4||a.P[16]!=.4||a.P[18]!=.4||a.P[19]<=.4||
+		b.P[19]!=.4||b.P[27]!=.4||b.P[28]<=.4||gap.cuts!=1||react.cuts!=1{
+		t.Fatal("late or quiet-period receipt crossed the wrong fence")
+	}
+	for i:=range on{on[i]=.5}
+	bits:=func(i,r int)int{if i==0{return 1};return -1}
+	c:=delayedMix(on,[]int{0,10,20},2,1,bits)
+	d:=delayedMixWithFence(on,[]int{0,10,20},2,1,3,bits,nil)
+	if !slices.Equal(c.P[:22],d.P[:22])||d.P[22]>=c.P[22]{t.Fatal("negative fence not release-causal")}
+	var missing fenceTrace
+	delayedMixWithFence(on,[]int{0,10,20},2,1,3,func(i,r int)int{if i==10{return 0};return -1},&missing)
+	if missing.cuts!=0{t.Fatal("missing receipt joined negative streak")}
+}

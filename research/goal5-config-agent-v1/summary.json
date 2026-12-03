@@ -1,0 +1,121 @@
+{
+  "cases": 19,
+  "oldCorrect": 16,
+  "mismatches": [
+    "Q03",
+    "Q05",
+    "Q08"
+  ],
+  "rescues": {
+    "random": 0,
+    "uncertainty": 0,
+    "targeted": 3
+  },
+  "expectedUniformRescues": 0.7894736842105263,
+  "scores": [
+    {
+      "arm": "random",
+      "replica": 0,
+      "correct": 16,
+      "wrong": 3,
+      "invalid": 0
+    },
+    {
+      "arm": "uncertainty",
+      "replica": 0,
+      "correct": 16,
+      "wrong": 3,
+      "invalid": 0
+    },
+    {
+      "arm": "targeted",
+      "replica": 0,
+      "correct": 19,
+      "wrong": 0,
+      "invalid": 0
+    },
+    {
+      "arm": "targeted",
+      "replica": 1,
+      "correct": 19,
+      "wrong": 0,
+      "invalid": 0
+    },
+    {
+      "arm": "uncertainty",
+      "replica": 1,
+      "correct": 16,
+      "wrong": 3,
+      "invalid": 0
+    },
+    {
+      "arm": "random",
+      "replica": 1,
+      "correct": 16,
+      "wrong": 3,
+      "invalid": 0
+    }
+  ],
+  "gates": [
+    {
+      "better": true,
+      "noHarm": true
+    },
+    {
+      "better": true,
+      "noHarm": true
+    }
+  ],
+  "flagCostNS": 6584041,
+  "costs": {
+    "random": {
+      "parseNS": 124875,
+      "wallNS": 77745084
+    },
+    "uncertainty": {
+      "parseNS": 89209,
+      "wallNS": 3552917
+    },
+    "targeted": {
+      "parseNS": 71000,
+      "wallNS": 3289542
+    }
+  },
+  "repeatedCosts": {
+    "random": {
+      "ParseNS": {
+        "median": 45958.5,
+        "max": 85084
+      },
+      "WallNS": {
+        "median": 1864333.5,
+        "max": 3241250
+      }
+    },
+    "uncertainty": {
+      "ParseNS": {
+        "median": 46167,
+        "max": 73542
+      },
+      "WallNS": {
+        "median": 1896458.5,
+        "max": 3068334
+      }
+    },
+    "targeted": {
+      "ParseNS": {
+        "median": 47708.5,
+        "max": 70875
+      },
+      "WallNS": {
+        "median": 1945354.5,
+        "max": 2823417
+      }
+    }
+  },
+  "direct": {
+    "parseNS": 296292,
+    "wallNS": 128659750
+  },
+  "pilotPass": true
+}

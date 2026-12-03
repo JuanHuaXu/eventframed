@@ -1,0 +1,731 @@
+{
+  "ordinary": [
+    {
+      "block": 0,
+      "world": "stable",
+      "rows": {
+        "fixed": {
+          "marked": 56,
+          "missed": 0,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 178,
+          "audits": 12,
+          "publicationP95MS": 14.827375,
+          "recallP99MS": 15.97325,
+          "recallLate": 0
+        },
+        "forecast": {
+          "marked": 56,
+          "missed": 0,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 130,
+          "audits": 12,
+          "publicationP95MS": 12.492375,
+          "recallP99MS": 16.498584,
+          "recallLate": 0
+        },
+        "fixed-trace": {
+          "marked": 56,
+          "missed": 1,
+          "reasons": {
+            "storageNotVisible": 0,
+            "ackAfterRead": 0,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 1
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.002,
+          "bracketMaxMS": 0.008334,
+          "lookupMissSlack": [],
+          "checks": 185,
+          "audits": 12,
+          "publicationP95MS": 18.25225,
+          "recallP99MS": 18.351833,
+          "recallLate": 0
+        },
+        "forecast-trace": {
+          "marked": 56,
+          "missed": 0,
+          "reasons": {
+            "storageNotVisible": 0,
+            "ackAfterRead": 0,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 0
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.001834,
+          "bracketMaxMS": 0.147042,
+          "lookupMissSlack": [],
+          "checks": 130,
+          "audits": 12,
+          "publicationP95MS": 15.733584,
+          "recallP99MS": 15.889667,
+          "recallLate": 0
+        }
+      }
+    },
+    {
+      "block": 0,
+      "world": "delayed",
+      "rows": {
+        "fixed": {
+          "marked": 56,
+          "missed": 6,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 231,
+          "audits": 12,
+          "publicationP95MS": 15.132292,
+          "recallP99MS": 18.165958,
+          "recallLate": 0
+        },
+        "forecast": {
+          "marked": 56,
+          "missed": 1,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 180,
+          "audits": 12,
+          "publicationP95MS": 10.096666,
+          "recallP99MS": 16.170875,
+          "recallLate": 0
+        },
+        "fixed-trace": {
+          "marked": 56,
+          "missed": 4,
+          "reasons": {
+            "storageNotVisible": 1,
+            "ackAfterRead": 2,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 1
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.002,
+          "bracketMaxMS": 0.002333,
+          "lookupMissSlack": [],
+          "checks": 230,
+          "audits": 12,
+          "publicationP95MS": 16.668917,
+          "recallP99MS": 15.876959,
+          "recallLate": 0
+        },
+        "forecast-trace": {
+          "marked": 56,
+          "missed": 5,
+          "reasons": {
+            "storageNotVisible": 3,
+            "ackAfterRead": 0,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 2
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.001458,
+          "bracketMaxMS": 0.001667,
+          "lookupMissSlack": [],
+          "checks": 179,
+          "audits": 12,
+          "publicationP95MS": 13.401417,
+          "recallP99MS": 14.351375,
+          "recallLate": 0
+        }
+      }
+    },
+    {
+      "block": 1,
+      "world": "stable",
+      "rows": {
+        "fixed": {
+          "marked": 56,
+          "missed": 0,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 180,
+          "audits": 12,
+          "publicationP95MS": 14.153292,
+          "recallP99MS": 16.126167,
+          "recallLate": 0
+        },
+        "forecast": {
+          "marked": 56,
+          "missed": 1,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 128,
+          "audits": 12,
+          "publicationP95MS": 16.126916,
+          "recallP99MS": 26.22975,
+          "recallLate": 0
+        },
+        "fixed-trace": {
+          "marked": 56,
+          "missed": 1,
+          "reasons": {
+            "storageNotVisible": 0,
+            "ackAfterRead": 1,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 0
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.00175,
+          "bracketMaxMS": 0.005834,
+          "lookupMissSlack": [],
+          "checks": 181,
+          "audits": 12,
+          "publicationP95MS": 12.978875,
+          "recallP99MS": 15.963125,
+          "recallLate": 0
+        },
+        "forecast-trace": {
+          "marked": 56,
+          "missed": 0,
+          "reasons": {
+            "storageNotVisible": 0,
+            "ackAfterRead": 0,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 0
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.001958,
+          "bracketMaxMS": 0.004083,
+          "lookupMissSlack": [],
+          "checks": 124,
+          "audits": 12,
+          "publicationP95MS": 11.096208,
+          "recallP99MS": 16.162792,
+          "recallLate": 0
+        }
+      }
+    },
+    {
+      "block": 1,
+      "world": "delayed",
+      "rows": {
+        "fixed": {
+          "marked": 56,
+          "missed": 6,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 222,
+          "audits": 12,
+          "publicationP95MS": 11.56225,
+          "recallP99MS": 16.680459,
+          "recallLate": 0
+        },
+        "forecast": {
+          "marked": 56,
+          "missed": 5,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 175,
+          "audits": 12,
+          "publicationP95MS": 11.571083,
+          "recallP99MS": 16.5605,
+          "recallLate": 0
+        },
+        "fixed-trace": {
+          "marked": 56,
+          "missed": 4,
+          "reasons": {
+            "storageNotVisible": 1,
+            "ackAfterRead": 0,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 3
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.001458,
+          "bracketMaxMS": 0.001792,
+          "lookupMissSlack": [],
+          "checks": 223,
+          "audits": 12,
+          "publicationP95MS": 12.327916,
+          "recallP99MS": 16.322083,
+          "recallLate": 0
+        },
+        "forecast-trace": {
+          "marked": 56,
+          "missed": 5,
+          "reasons": {
+            "storageNotVisible": 2,
+            "ackAfterRead": 0,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 3
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.001667,
+          "bracketMaxMS": 0.001917,
+          "lookupMissSlack": [],
+          "checks": 174,
+          "audits": 12,
+          "publicationP95MS": 13.09575,
+          "recallP99MS": 16.290125,
+          "recallLate": 0
+        }
+      }
+    },
+    {
+      "block": 2,
+      "world": "stable",
+      "rows": {
+        "fixed": {
+          "marked": 61,
+          "missed": 6,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 212,
+          "audits": 12,
+          "publicationP95MS": 63.562666,
+          "recallP99MS": 81.549708,
+          "recallLate": 0
+        },
+        "forecast": {
+          "marked": 61,
+          "missed": 1,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 122,
+          "audits": 12,
+          "publicationP95MS": 18.999541,
+          "recallP99MS": 33.015083,
+          "recallLate": 0
+        },
+        "fixed-trace": {
+          "marked": 61,
+          "missed": 0,
+          "reasons": {
+            "storageNotVisible": 0,
+            "ackAfterRead": 0,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 0
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.001792,
+          "bracketMaxMS": 0.01625,
+          "lookupMissSlack": [],
+          "checks": 173,
+          "audits": 12,
+          "publicationP95MS": 11.85325,
+          "recallP99MS": 16.956208,
+          "recallLate": 0
+        },
+        "forecast-trace": {
+          "marked": 61,
+          "missed": 0,
+          "reasons": {
+            "storageNotVisible": 0,
+            "ackAfterRead": 0,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 0
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.002542,
+          "bracketMaxMS": 0.217208,
+          "lookupMissSlack": [],
+          "checks": 116,
+          "audits": 12,
+          "publicationP95MS": 11.144167,
+          "recallP99MS": 16.4315,
+          "recallLate": 0
+        }
+      }
+    },
+    {
+      "block": 2,
+      "world": "delayed",
+      "rows": {
+        "fixed": {
+          "marked": 61,
+          "missed": 5,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 222,
+          "audits": 12,
+          "publicationP95MS": 14.450875,
+          "recallP99MS": 19.481667,
+          "recallLate": 0
+        },
+        "forecast": {
+          "marked": 61,
+          "missed": 5,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 175,
+          "audits": 12,
+          "publicationP95MS": 14.11925,
+          "recallP99MS": 26.359125,
+          "recallLate": 0
+        },
+        "fixed-trace": {
+          "marked": 61,
+          "missed": 2,
+          "reasons": {
+            "storageNotVisible": 0,
+            "ackAfterRead": 1,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 1
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.00225,
+          "bracketMaxMS": 0.004666,
+          "lookupMissSlack": [],
+          "checks": 215,
+          "audits": 12,
+          "publicationP95MS": 10.988042,
+          "recallP99MS": 16.157083,
+          "recallLate": 0
+        },
+        "forecast-trace": {
+          "marked": 61,
+          "missed": 17,
+          "reasons": {
+            "storageNotVisible": 14,
+            "ackAfterRead": 2,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 1
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.001458,
+          "bracketMaxMS": 0.005542,
+          "lookupMissSlack": [],
+          "checks": 195,
+          "audits": 12,
+          "publicationP95MS": 41.85675,
+          "recallP99MS": 94.848791,
+          "recallLate": 0
+        }
+      }
+    },
+    {
+      "block": 3,
+      "world": "stable",
+      "rows": {
+        "fixed": {
+          "marked": 56,
+          "missed": 0,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 181,
+          "audits": 12,
+          "publicationP95MS": 12.687541,
+          "recallP99MS": 15.807791,
+          "recallLate": 0
+        },
+        "forecast": {
+          "marked": 56,
+          "missed": 3,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 140,
+          "audits": 12,
+          "publicationP95MS": 25.910917,
+          "recallP99MS": 30.937459,
+          "recallLate": 0
+        },
+        "fixed-trace": {
+          "marked": 56,
+          "missed": 2,
+          "reasons": {
+            "storageNotVisible": 0,
+            "ackAfterRead": 1,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 1
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.001958,
+          "bracketMaxMS": 0.002583,
+          "lookupMissSlack": [],
+          "checks": 190,
+          "audits": 12,
+          "publicationP95MS": 21.875375,
+          "recallP99MS": 24.972958,
+          "recallLate": 0
+        },
+        "forecast-trace": {
+          "marked": 56,
+          "missed": 0,
+          "reasons": {
+            "storageNotVisible": 0,
+            "ackAfterRead": 0,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 0
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.001791,
+          "bracketMaxMS": 0.013625,
+          "lookupMissSlack": [],
+          "checks": 123,
+          "audits": 12,
+          "publicationP95MS": 10.147417,
+          "recallP99MS": 16.215,
+          "recallLate": 0
+        }
+      }
+    },
+    {
+      "block": 3,
+      "world": "delayed",
+      "rows": {
+        "fixed": {
+          "marked": 56,
+          "missed": 6,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 227,
+          "audits": 12,
+          "publicationP95MS": 11.6585,
+          "recallP99MS": 16.632375,
+          "recallLate": 0
+        },
+        "forecast": {
+          "marked": 56,
+          "missed": 15,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 188,
+          "audits": 12,
+          "publicationP95MS": 29.0215,
+          "recallP99MS": 85.162833,
+          "recallLate": 0
+        },
+        "fixed-trace": {
+          "marked": 56,
+          "missed": 5,
+          "reasons": {
+            "storageNotVisible": 1,
+            "ackAfterRead": 1,
+            "noTimelySuccessfulLookup": 2,
+            "unresolved": 1
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.002708,
+          "bracketMaxMS": 0.141625,
+          "lookupMissSlack": [
+            0.177166,
+            1.088916
+          ],
+          "checks": 228,
+          "audits": 12,
+          "publicationP95MS": 16.877084,
+          "recallP99MS": 22.870959,
+          "recallLate": 0
+        },
+        "forecast-trace": {
+          "marked": 56,
+          "missed": 3,
+          "reasons": {
+            "storageNotVisible": 2,
+            "ackAfterRead": 0,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 1
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.001833,
+          "bracketMaxMS": 0.021334,
+          "lookupMissSlack": [],
+          "checks": 177,
+          "audits": 12,
+          "publicationP95MS": 10.1225,
+          "recallP99MS": 15.384875,
+          "recallLate": 0
+        }
+      }
+    }
+  ],
+  "race": [
+    {
+      "block": 0,
+      "world": "stable",
+      "rows": {
+        "fixed": {
+          "marked": 56,
+          "missed": 1,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 172,
+          "audits": 12,
+          "publicationP95MS": 13.413917,
+          "recallP99MS": 18.283958,
+          "recallLate": 0
+        },
+        "forecast": {
+          "marked": 56,
+          "missed": 1,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 134,
+          "audits": 12,
+          "publicationP95MS": 18.161875,
+          "recallP99MS": 17.529625,
+          "recallLate": 0
+        },
+        "fixed-trace": {
+          "marked": 56,
+          "missed": 0,
+          "reasons": {
+            "storageNotVisible": 0,
+            "ackAfterRead": 0,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 0
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.001417,
+          "bracketMaxMS": 0.001667,
+          "lookupMissSlack": [],
+          "checks": 175,
+          "audits": 12,
+          "publicationP95MS": 16.727333,
+          "recallP99MS": 24.641708,
+          "recallLate": 0
+        },
+        "forecast-trace": {
+          "marked": 56,
+          "missed": 1,
+          "reasons": {
+            "storageNotVisible": 0,
+            "ackAfterRead": 0,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 1
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.001417,
+          "bracketMaxMS": 0.006167,
+          "lookupMissSlack": [],
+          "checks": 135,
+          "audits": 12,
+          "publicationP95MS": 15.648167,
+          "recallP99MS": 22.3485,
+          "recallLate": 0
+        }
+      }
+    },
+    {
+      "block": 0,
+      "world": "delayed",
+      "rows": {
+        "fixed": {
+          "marked": 56,
+          "missed": 5,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 211,
+          "audits": 12,
+          "publicationP95MS": 13.657167,
+          "recallP99MS": 21.309125,
+          "recallLate": 0
+        },
+        "forecast": {
+          "marked": 56,
+          "missed": 4,
+          "reasons": null,
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": null,
+          "bracketMaxMS": null,
+          "lookupMissSlack": [],
+          "checks": 170,
+          "audits": 12,
+          "publicationP95MS": 14.233084,
+          "recallP99MS": 21.21225,
+          "recallLate": 0
+        },
+        "fixed-trace": {
+          "marked": 56,
+          "missed": 8,
+          "reasons": {
+            "storageNotVisible": 3,
+            "ackAfterRead": 2,
+            "noTimelySuccessfulLookup": 1,
+            "unresolved": 2
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.001375,
+          "bracketMaxMS": 0.010209,
+          "lookupMissSlack": [
+            0.782875
+          ],
+          "checks": 217,
+          "audits": 12,
+          "publicationP95MS": 13.411958,
+          "recallP99MS": 23.534042,
+          "recallLate": 0
+        },
+        "forecast-trace": {
+          "marked": 56,
+          "missed": 5,
+          "reasons": {
+            "storageNotVisible": 3,
+            "ackAfterRead": 1,
+            "noTimelySuccessfulLookup": 0,
+            "unresolved": 1
+          },
+          "earlyReturnsNotVisible": 0,
+          "bracketP95MS": 0.001333,
+          "bracketMaxMS": 0.001792,
+          "lookupMissSlack": [],
+          "checks": 181,
+          "audits": 12,
+          "publicationP95MS": 20.128125,
+          "recallP99MS": 39.247458,
+          "recallLate": 0
+        }
+      }
+    }
+  ]
+}

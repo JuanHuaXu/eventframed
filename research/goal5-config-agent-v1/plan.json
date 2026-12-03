@@ -1,0 +1,346 @@
+{
+  "tasks": [
+    {
+      "Group": "TestWorkingBeliefRequiresExplicitTrustAndComposition",
+      "Args": [
+        "--forecast-rescue"
+      ],
+      "ID": "Q01"
+    },
+    {
+      "Group": "TestWorkingBeliefRequiresExplicitTrustAndComposition",
+      "Args": [
+        "--forecast-rescue",
+        "--grid-belief",
+        "--working-belief",
+        "--evidence-trust-file",
+        "keys.json"
+      ],
+      "ID": "Q02"
+    },
+    {
+      "Group": "TestWorkingBeliefRequiresExplicitTrustAndComposition",
+      "Args": [
+        "--forecast-rescue",
+        "--grid-belief",
+        "--working-belief",
+        "--evidence-trust-file",
+        "keys.json",
+        "--residual-mode",
+        "disabled"
+      ],
+      "ID": "Q03"
+    },
+    {
+      "Group": "TestWorkingBeliefRequiresExplicitTrustAndComposition",
+      "Args": [
+        "--grid-belief"
+      ],
+      "ID": "Q04"
+    },
+    {
+      "Group": "TestWorkingBeliefRequiresExplicitTrustAndComposition",
+      "Args": [
+        "--grid-belief",
+        "--working-belief",
+        "--evidence-trust-file",
+        "keys.json"
+      ],
+      "ID": "Q05"
+    },
+    {
+      "Group": "TestWorkingBeliefRequiresExplicitTrustAndComposition",
+      "Args": [
+        "--working-belief"
+      ],
+      "ID": "Q06"
+    },
+    {
+      "Group": "TestWorkingBeliefRequiresExplicitTrustAndComposition",
+      "Args": [
+        "--working-belief",
+        "--evidence-trust-file",
+        "keys.json",
+        "--hierarchical-posterior"
+      ],
+      "ID": "Q07"
+    },
+    {
+      "Group": "TestWorkingBeliefRequiresExplicitTrustAndComposition",
+      "Args": [
+        "--working-belief",
+        "--evidence-trust-file",
+        "keys.json"
+      ],
+      "ID": "Q08"
+    },
+    {
+      "Group": "TestResidualModeRejectsUnknownBehavior",
+      "Args": [
+        "-residual-mode",
+        "sometimes"
+      ],
+      "ID": "Q09"
+    },
+    {
+      "Group": "TestElasticRankDeltaConfiguration",
+      "Args": [
+        "-elastic-rank-delta-min-scale",
+        "0.25",
+        "-elastic-rank-delta-max-scale",
+        "3"
+      ],
+      "ID": "Q10"
+    },
+    {
+      "Group": "TestElasticRankDeltaConfiguration",
+      "Args": [
+        "-elastic-rank-delta-min-scale",
+        "2",
+        "-elastic-rank-delta-max-scale",
+        "1"
+      ],
+      "ID": "Q11"
+    },
+    {
+      "Group": "TestElasticRankDeltaConfiguration",
+      "Args": [
+        "-elastic-rank-delta-max-scale",
+        "11"
+      ],
+      "ID": "Q12"
+    },
+    {
+      "Group": "TestBackgroundFuzzConfigurationIsBoundedAndCanBeDisabled",
+      "Args": [
+        "-background-fuzz-certainty",
+        "0.3",
+        "-background-fuzz-queue",
+        "16",
+        "-background-fuzz-interval-ms",
+        "500"
+      ],
+      "ID": "Q13"
+    },
+    {
+      "Group": "TestBackgroundFuzzConfigurationIsBoundedAndCanBeDisabled",
+      "Args": [
+        "-background-fuzz=false",
+        "-background-fuzz-queue",
+        "0"
+      ],
+      "ID": "Q14"
+    },
+    {
+      "Group": "TestBackgroundFuzzConfigurationIsBoundedAndCanBeDisabled",
+      "Args": [
+        "-background-fuzz-certainty",
+        "0"
+      ],
+      "ID": "Q15"
+    },
+    {
+      "Group": "TestBackgroundFuzzConfigurationIsBoundedAndCanBeDisabled",
+      "Args": [
+        "-background-fuzz-queue",
+        "0"
+      ],
+      "ID": "Q16"
+    },
+    {
+      "Group": "TestBackgroundFuzzConfigurationIsBoundedAndCanBeDisabled",
+      "Args": [
+        "-background-fuzz-interval-ms",
+        "0"
+      ],
+      "ID": "Q17"
+    },
+    {
+      "Group": "TestBackgroundFuzzConfigurationIsBoundedAndCanBeDisabled",
+      "Args": [
+        "-background-fuzz-max-events",
+        "1"
+      ],
+      "ID": "Q18"
+    },
+    {
+      "Group": "TestBackgroundFuzzConfigurationIsBoundedAndCanBeDisabled",
+      "Args": [
+        "-background-fuzz-max-trials",
+        "513"
+      ],
+      "ID": "Q19"
+    }
+  ],
+  "old": {
+    "Q01": "reject",
+    "Q02": "reject",
+    "Q03": "reject",
+    "Q04": "reject",
+    "Q05": "reject",
+    "Q06": "reject",
+    "Q07": "reject",
+    "Q08": "reject",
+    "Q09": "reject",
+    "Q10": "accept",
+    "Q11": "reject",
+    "Q12": "reject",
+    "Q13": "accept",
+    "Q14": "accept",
+    "Q15": "reject",
+    "Q16": "reject",
+    "Q17": "reject",
+    "Q18": "reject",
+    "Q19": "reject"
+  },
+  "oldFlags": [
+    "agency-authority-token",
+    "agency-enabled",
+    "agency-issuer-token",
+    "agency-private-key",
+    "agency-public-key",
+    "background-fuzz",
+    "background-fuzz-certainty",
+    "background-fuzz-cooldown-seconds",
+    "background-fuzz-interval-ms",
+    "background-fuzz-max-events",
+    "background-fuzz-max-trials",
+    "background-fuzz-queue",
+    "background-fuzz-timeout-ms",
+    "calibration-bias",
+    "calibration-floor",
+    "calibration-scale",
+    "contextual-scoring",
+    "database",
+    "dimension",
+    "elastic-rank-delta",
+    "elastic-rank-delta-max-scale",
+    "elastic-rank-delta-min-scale",
+    "embedder",
+    "embedding-api-key-env",
+    "embedding-document-prefix",
+    "embedding-model",
+    "embedding-query-prefix",
+    "embedding-timeout",
+    "embedding-url",
+    "hierarchical-posterior",
+    "libravdb-circuit-cooldown-ms",
+    "libravdb-circuit-failures",
+    "libravdb-contract-attempts",
+    "libravdb-contract-concurrency",
+    "libravdb-contract-endpoint",
+    "libravdb-contract-timeout-ms",
+    "libravdb-contract-tls-ca",
+    "libravdb-contract-tls-client-cert",
+    "libravdb-contract-tls-client-key",
+    "libravdb-contract-tls-mode",
+    "libravdb-ranker-endpoint",
+    "listen",
+    "log-level",
+    "migrate-eventframe-corpus",
+    "migrate-v1",
+    "migration-backup",
+    "pack-k",
+    "predictive-calibration-bias",
+    "predictive-calibration-floor",
+    "predictive-calibration-scale",
+    "quantization",
+    "rank-delta-cache-entries",
+    "rank-delta-sqlite",
+    "recall-k",
+    "reindex-eventframe-contract",
+    "residual-mode",
+    "shared-evidence-weight",
+    "token-budget"
+  ],
+  "targetFlags": [
+    "agency-authority-token",
+    "agency-enabled",
+    "agency-issuer-token",
+    "agency-private-key",
+    "agency-public-key",
+    "background-fuzz",
+    "background-fuzz-certainty",
+    "background-fuzz-cooldown-seconds",
+    "background-fuzz-interval-ms",
+    "background-fuzz-max-events",
+    "background-fuzz-max-trials",
+    "background-fuzz-queue",
+    "background-fuzz-timeout-ms",
+    "calibration-bias",
+    "calibration-floor",
+    "calibration-scale",
+    "contextual-scoring",
+    "database",
+    "dimension",
+    "elastic-rank-delta",
+    "elastic-rank-delta-max-scale",
+    "elastic-rank-delta-min-scale",
+    "embedder",
+    "embedding-api-key-env",
+    "embedding-document-prefix",
+    "embedding-model",
+    "embedding-query-prefix",
+    "embedding-timeout",
+    "embedding-url",
+    "evidence-occupancy-limit",
+    "evidence-similarity",
+    "evidence-trust-file",
+    "forecast-rescue",
+    "grid-belief",
+    "hierarchical-posterior",
+    "libravdb-circuit-cooldown-ms",
+    "libravdb-circuit-failures",
+    "libravdb-contract-attempts",
+    "libravdb-contract-concurrency",
+    "libravdb-contract-endpoint",
+    "libravdb-contract-timeout-ms",
+    "libravdb-contract-tls-ca",
+    "libravdb-contract-tls-client-cert",
+    "libravdb-contract-tls-client-key",
+    "libravdb-contract-tls-mode",
+    "libravdb-ranker-endpoint",
+    "listen",
+    "log-level",
+    "migrate-eventframe-corpus",
+    "migrate-v1",
+    "migration-backup",
+    "pack-k",
+    "predictive-calibration-bias",
+    "predictive-calibration-floor",
+    "predictive-calibration-scale",
+    "quantization",
+    "rank-delta-cache-entries",
+    "rank-delta-sqlite",
+    "recall-k",
+    "reindex-eventframe-contract",
+    "residual-mode",
+    "shared-evidence-weight",
+    "token-budget",
+    "working-belief"
+  ],
+  "allocations": {
+    "random": [
+      "Q18",
+      "Q16",
+      "Q15",
+      "Q01",
+      "Q07"
+    ],
+    "uncertainty": [
+      "Q18",
+      "Q16",
+      "Q15",
+      "Q01",
+      "Q07"
+    ],
+    "targeted": [
+      "Q02",
+      "Q03",
+      "Q05",
+      "Q07",
+      "Q08"
+    ]
+  },
+  "flagCostNS": 6584041
+}

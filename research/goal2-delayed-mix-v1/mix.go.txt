@@ -1,0 +1,65 @@
+package pairedbet
+
+import "math"
+
+type savedIssue struct {
+	at, due int
+	fast, slow float64
+}
+
+// Only released receipt history and issue-time predictions enter this loop.
+func delayedMix(trigger []float64, slots []int, delay, mode int, read func(int,int)int) markerResult {
+	out:=markerResult{P:make([]float64,len(trigger))}
+	pending:=make([]savedIssue,0,len(slots))
+	var hist [4]labelMark
+	count,next,head:=0,0,0
+	fastWeight:=.7
+	latest:=labelMark{-100,0}
+	for t,signal:=range trigger{
+		for head<len(pending)&&pending[head].due==t{
+			q:=pending[head]
+			head++
+			bit:=read(q.at,t)
+			latest=labelMark{q.at,bit}
+			if bit==0 {continue}
+			hist[count%len(hist)]=latest;count++
+			if mode==3{
+				y:=0.;if bit>0{y=1}
+				f,s:=q.fast-y,q.slow-y
+				// The ratio update cancels the common normalization.
+				a,b:=fastWeight*math.Exp(-24*f*f),(1-fastWeight)*math.Exp(-24*s*s)
+				fastWeight=.88*a/(a+b)+.12*.7
+			}
+		}
+		fast,slow:=.4,.4
+		if signal>.4{
+			if latest.bit!=0&&t-latest.sample<16 {
+				if latest.bit>0{fast+=.015}else{fast-=.005}
+			}
+			pos,total:=.75*.4,.75
+			for i:=0;i<min(count,len(hist));i++{
+				m:=hist[i]
+				age:=t-m.sample
+				if age>=48{continue}
+				w:=1-float64(age)/48
+				total+=w
+				if m.bit>0{pos+=w}
+			}
+			d:=pos/total-.4
+			if d>0{slow+=.015*min(d/.25,1)}else{slow+=.005*max(d/.25,-1)}
+		}
+		switch mode{
+		case 0:out.P[t]=fast
+		case 1:out.P[t]=slow
+		case 2:out.P[t]=.7*fast+.3*slow
+		case 3:out.P[t]=fastWeight*fast+(1-fastWeight)*slow
+		}
+		if fast==.4&&slow==.4{out.P[t]=.4}
+		if out.P[t]!=.4{out.Allowed++}
+		if next<len(slots)&&slots[next]==t{
+			pending=append(pending,savedIssue{t,t+delay,fast,slow})
+			next++;out.Requests++
+		}
+	}
+	return out
+}
