@@ -1,0 +1,3172 @@
+{
+  "gates": {
+    "steady/256019": {
+      "none": {
+        "absolute": true,
+        "relative": true,
+        "joint": null
+      },
+      "timer": {
+        "absolute": true,
+        "relative": false,
+        "joint": false
+      },
+      "gen-only": {
+        "absolute": true,
+        "relative": true,
+        "joint": null
+      },
+      "gen-initial": {
+        "absolute": true,
+        "relative": false,
+        "joint": false
+      }
+    },
+    "steady/852089": {
+      "none": {
+        "absolute": true,
+        "relative": true,
+        "joint": null
+      },
+      "timer": {
+        "absolute": true,
+        "relative": true,
+        "joint": true
+      },
+      "gen-only": {
+        "absolute": true,
+        "relative": true,
+        "joint": null
+      },
+      "gen-initial": {
+        "absolute": true,
+        "relative": false,
+        "joint": false
+      }
+    },
+    "burst/256019": {
+      "none": {
+        "absolute": false,
+        "relative": true,
+        "joint": null
+      },
+      "timer": {
+        "absolute": true,
+        "relative": true,
+        "joint": true
+      },
+      "gen-only": {
+        "absolute": true,
+        "relative": true,
+        "joint": null
+      },
+      "gen-initial": {
+        "absolute": true,
+        "relative": true,
+        "joint": true
+      }
+    },
+    "burst/852089": {
+      "none": {
+        "absolute": true,
+        "relative": true,
+        "joint": null
+      },
+      "timer": {
+        "absolute": true,
+        "relative": true,
+        "joint": true
+      },
+      "gen-only": {
+        "absolute": true,
+        "relative": true,
+        "joint": null
+      },
+      "gen-initial": {
+        "absolute": true,
+        "relative": true,
+        "joint": true
+      }
+    }
+  },
+  "pooledOrdinary": {
+    "writes": 9600,
+    "over10ms": 1,
+    "slowestPercentN": 96,
+    "maxPreparationFraction": 0.013780240681853819
+  },
+  "ordinary": {
+    "steady/256019": {
+      "none": {
+        "writes": 600,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 954167,
+          "prepare": 14416,
+          "flush": 286833,
+          "stepOther": 661916,
+          "statementOther": 19333,
+          "finalize": 542,
+          "driverOther": 374,
+          "outsideDriver": 4791
+        },
+        "slowestExec": [
+          {
+            "total": 8066208,
+            "prepare": 3834,
+            "flush": 5489707,
+            "stepOther": 2527585,
+            "statementOther": 12708,
+            "finalize": 458,
+            "driverOther": 250,
+            "outsideDriver": 31666
+          },
+          {
+            "total": 1595875,
+            "prepare": 6208,
+            "flush": 201041,
+            "stepOther": 457168,
+            "statementOther": 16999,
+            "finalize": 375,
+            "driverOther": 251,
+            "outsideDriver": 913833
+          },
+          {
+            "total": 1478375,
+            "prepare": 42791,
+            "flush": 395499,
+            "stepOther": 973209,
+            "statementOther": 46376,
+            "finalize": 2333,
+            "driverOther": 375,
+            "outsideDriver": 17792
+          },
+          {
+            "total": 1422000,
+            "prepare": 25291,
+            "flush": 421291,
+            "stepOther": 940376,
+            "statementOther": 28624,
+            "finalize": 708,
+            "driverOther": 418,
+            "outsideDriver": 5292
+          },
+          {
+            "total": 1235750,
+            "prepare": 34000,
+            "flush": 266874,
+            "stepOther": 840251,
+            "statementOther": 81000,
+            "finalize": 1083,
+            "driverOther": 459,
+            "outsideDriver": 12083
+          },
+          {
+            "total": 1195208,
+            "prepare": 15708,
+            "flush": 311001,
+            "stepOther": 840916,
+            "statementOther": 21167,
+            "finalize": 416,
+            "driverOther": 250,
+            "outsideDriver": 5750
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 0,
+            "reader": 600
+          },
+          "all": {
+            "capture": 0,
+            "backup": 0,
+            "reader": 42,
+            "uncovered": 20718,
+            "captureTx": 0
+          },
+          "slow": {
+            "capture": 0,
+            "backup": 0,
+            "reader": 0,
+            "uncovered": 293,
+            "captureTx": 0
+          },
+          "slowRows": [
+            {
+              "latency": 19394791,
+              "queue": 875,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 16356875,
+              "queue": 875,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 11917250,
+              "queue": 1208,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 0,
+              "captureTx": 0
+            },
+            {
+              "latency": 11521208,
+              "queue": 2000,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 125,
+              "captureTx": 0
+            },
+            {
+              "latency": 11176958,
+              "queue": 1542,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 11114041,
+              "queue": 3208,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            }
+          ]
+        }
+      },
+      "timer": {
+        "writes": 600,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 1023584,
+          "prepare": 13167,
+          "flush": 340791,
+          "stepOther": 683127,
+          "statementOther": 19417,
+          "finalize": 583,
+          "driverOther": 334,
+          "outsideDriver": 4083
+        },
+        "slowestExec": [
+          {
+            "total": 7274167,
+            "prepare": 6875,
+            "flush": 3423708,
+            "stepOther": 3828584,
+            "statementOther": 11500,
+            "finalize": 334,
+            "driverOther": 83,
+            "outsideDriver": 3083
+          },
+          {
+            "total": 6278875,
+            "prepare": 3458,
+            "flush": 3411625,
+            "stepOther": 2851417,
+            "statementOther": 10958,
+            "finalize": 208,
+            "driverOther": 125,
+            "outsideDriver": 1084
+          },
+          {
+            "total": 5727792,
+            "prepare": 12750,
+            "flush": 333501,
+            "stepOther": 5351166,
+            "statementOther": 22208,
+            "finalize": 1250,
+            "driverOther": 500,
+            "outsideDriver": 6417
+          },
+          {
+            "total": 5273667,
+            "prepare": 5333,
+            "flush": 3654333,
+            "stepOther": 1601334,
+            "statementOther": 10249,
+            "finalize": 333,
+            "driverOther": 126,
+            "outsideDriver": 1959
+          },
+          {
+            "total": 4551250,
+            "prepare": 10792,
+            "flush": 556916,
+            "stepOther": 3965084,
+            "statementOther": 14042,
+            "finalize": 458,
+            "driverOther": 250,
+            "outsideDriver": 3708
+          },
+          {
+            "total": 4407750,
+            "prepare": 4791,
+            "flush": 352292,
+            "stepOther": 4033333,
+            "statementOther": 15625,
+            "finalize": 167,
+            "driverOther": 167,
+            "outsideDriver": 1375
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 0,
+            "reader": 600
+          },
+          "all": {
+            "capture": 46658084,
+            "backup": 0,
+            "reader": 123,
+            "uncovered": 86241,
+            "captureTx": 46649334
+          },
+          "slow": {
+            "capture": 24610750,
+            "backup": 0,
+            "reader": 0,
+            "uncovered": 29876,
+            "captureTx": 24605875
+          },
+          "slowRows": [
+            {
+              "latency": 18124208,
+              "queue": 3083,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 15563250,
+              "queue": 3500,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 15116958,
+              "queue": 2000,
+              "capture": 8744292,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 11375,
+              "captureTx": 8742917
+            },
+            {
+              "latency": 13923708,
+              "queue": 958,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 13353500,
+              "queue": 2375,
+              "capture": 8004500,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 9417,
+              "captureTx": 8002750
+            },
+            {
+              "latency": 13209625,
+              "queue": 2083,
+              "capture": 7861958,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 8958,
+              "captureTx": 7860208
+            }
+          ]
+        }
+      },
+      "gen-only": {
+        "writes": 600,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 1068208,
+          "prepare": 25083,
+          "flush": 306375,
+          "stepOther": 737751,
+          "statementOther": 22583,
+          "finalize": 916,
+          "driverOther": 417,
+          "outsideDriver": 6792
+        },
+        "slowestExec": [
+          {
+            "total": 2611250,
+            "prepare": 31208,
+            "flush": 361876,
+            "stepOther": 2193124,
+            "statementOther": 19209,
+            "finalize": 500,
+            "driverOther": 416,
+            "outsideDriver": 4917
+          },
+          {
+            "total": 1537041,
+            "prepare": 37958,
+            "flush": 305541,
+            "stepOther": 1160459,
+            "statementOther": 23500,
+            "finalize": 1042,
+            "driverOther": 333,
+            "outsideDriver": 8208
+          },
+          {
+            "total": 1469250,
+            "prepare": 262000,
+            "flush": 332666,
+            "stepOther": 840501,
+            "statementOther": 19499,
+            "finalize": 1750,
+            "driverOther": 626,
+            "outsideDriver": 12208
+          },
+          {
+            "total": 1441167,
+            "prepare": 72541,
+            "flush": 273709,
+            "stepOther": 1025624,
+            "statementOther": 50126,
+            "finalize": 1917,
+            "driverOther": 749,
+            "outsideDriver": 16501
+          },
+          {
+            "total": 1367417,
+            "prepare": 48083,
+            "flush": 351666,
+            "stepOther": 926793,
+            "statementOther": 27749,
+            "finalize": 1208,
+            "driverOther": 668,
+            "outsideDriver": 11250
+          },
+          {
+            "total": 1301167,
+            "prepare": 57416,
+            "flush": 203417,
+            "stepOther": 989708,
+            "statementOther": 38625,
+            "finalize": 542,
+            "driverOther": 208,
+            "outsideDriver": 11251
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 0,
+            "reader": 602
+          },
+          "all": {
+            "capture": 0,
+            "backup": 0,
+            "reader": 334,
+            "uncovered": 41546,
+            "captureTx": 0
+          },
+          "slow": {
+            "capture": 0,
+            "backup": 0,
+            "reader": 167,
+            "uncovered": 751,
+            "captureTx": 0
+          },
+          "slowRows": [
+            {
+              "latency": 16662792,
+              "queue": 1709,
+              "capture": 0,
+              "backup": 0,
+              "reader": 167,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 15598625,
+              "queue": 958,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 14562709,
+              "queue": 1334,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 83,
+              "captureTx": 0
+            },
+            {
+              "latency": 13376125,
+              "queue": 1375,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 250,
+              "captureTx": 0
+            },
+            {
+              "latency": 13110625,
+              "queue": 1083,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 292,
+              "captureTx": 0
+            },
+            {
+              "latency": 11631584,
+              "queue": 792,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            }
+          ]
+        }
+      },
+      "gen-initial": {
+        "writes": 600,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 998542,
+          "prepare": 23209,
+          "flush": 310084,
+          "stepOther": 682958,
+          "statementOther": 19751,
+          "finalize": 750,
+          "driverOther": 375,
+          "outsideDriver": 5833
+        },
+        "slowestExec": [
+          {
+            "total": 7379667,
+            "prepare": 8792,
+            "flush": 226248,
+            "stepOther": 7126210,
+            "statementOther": 14125,
+            "finalize": 1083,
+            "driverOther": 251,
+            "outsideDriver": 2958
+          },
+          {
+            "total": 7189958,
+            "prepare": 7917,
+            "flush": 205207,
+            "stepOther": 6963876,
+            "statementOther": 10167,
+            "finalize": 333,
+            "driverOther": 209,
+            "outsideDriver": 2249
+          },
+          {
+            "total": 7064375,
+            "prepare": 17042,
+            "flush": 220334,
+            "stepOther": 6806791,
+            "statementOther": 16167,
+            "finalize": 542,
+            "driverOther": 124,
+            "outsideDriver": 3375
+          },
+          {
+            "total": 3569625,
+            "prepare": 9958,
+            "flush": 185875,
+            "stepOther": 3360084,
+            "statementOther": 11166,
+            "finalize": 292,
+            "driverOther": 292,
+            "outsideDriver": 1958
+          },
+          {
+            "total": 3192833,
+            "prepare": 10542,
+            "flush": 254499,
+            "stepOther": 2910334,
+            "statementOther": 13792,
+            "finalize": 458,
+            "driverOther": 208,
+            "outsideDriver": 3000
+          },
+          {
+            "total": 2665458,
+            "prepare": 6208,
+            "flush": 191958,
+            "stepOther": 2453667,
+            "statementOther": 11083,
+            "finalize": 292,
+            "driverOther": 292,
+            "outsideDriver": 1958
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 6,
+            "reader": 601
+          },
+          "all": {
+            "capture": 28498833,
+            "backup": 0,
+            "reader": 125,
+            "uncovered": 57620,
+            "captureTx": 28483666
+          },
+          "slow": {
+            "capture": 13904958,
+            "backup": 0,
+            "reader": 83,
+            "uncovered": 10458,
+            "captureTx": 13903208
+          },
+          "slowRows": [
+            {
+              "latency": 28686500,
+              "queue": 1917,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 41,
+              "captureTx": 0
+            },
+            {
+              "latency": 19370083,
+              "queue": 1458,
+              "capture": 0,
+              "backup": 0,
+              "reader": 83,
+              "uncovered": 0,
+              "captureTx": 0
+            },
+            {
+              "latency": 19101500,
+              "queue": 1208,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 0,
+              "captureTx": 0
+            },
+            {
+              "latency": 18794208,
+              "queue": 1875,
+              "capture": 13904958,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 10209,
+              "captureTx": 13903208
+            },
+            {
+              "latency": 17308833,
+              "queue": 917,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 125,
+              "captureTx": 0
+            },
+            {
+              "latency": 17207541,
+              "queue": 1958,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 83,
+              "captureTx": 0
+            }
+          ]
+        }
+      }
+    },
+    "steady/852089": {
+      "gen-initial": {
+        "writes": 600,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 1244333,
+          "prepare": 31708,
+          "flush": 324667,
+          "stepOther": 863332,
+          "statementOther": 22834,
+          "finalize": 1042,
+          "driverOther": 417,
+          "outsideDriver": 8417
+        },
+        "slowestExec": [
+          {
+            "total": 7136000,
+            "prepare": 11083,
+            "flush": 3622457,
+            "stepOther": 3484627,
+            "statementOther": 12458,
+            "finalize": 708,
+            "driverOther": 125,
+            "outsideDriver": 4542
+          },
+          {
+            "total": 6425500,
+            "prepare": 6875,
+            "flush": 3523833,
+            "stepOther": 2880125,
+            "statementOther": 12292,
+            "finalize": 500,
+            "driverOther": 208,
+            "outsideDriver": 1667
+          },
+          {
+            "total": 6117875,
+            "prepare": 7625,
+            "flush": 3669876,
+            "stepOther": 2422707,
+            "statementOther": 14417,
+            "finalize": 333,
+            "driverOther": 292,
+            "outsideDriver": 2625
+          },
+          {
+            "total": 6113959,
+            "prepare": 11125,
+            "flush": 259291,
+            "stepOther": 5817293,
+            "statementOther": 20583,
+            "finalize": 917,
+            "driverOther": 166,
+            "outsideDriver": 4584
+          },
+          {
+            "total": 4170041,
+            "prepare": 12667,
+            "flush": 3486168,
+            "stepOther": 649665,
+            "statementOther": 15292,
+            "finalize": 1000,
+            "driverOther": 292,
+            "outsideDriver": 4957
+          },
+          {
+            "total": 4011250,
+            "prepare": 8625,
+            "flush": 190585,
+            "stepOther": 3794456,
+            "statementOther": 13084,
+            "finalize": 459,
+            "driverOther": 207,
+            "outsideDriver": 3834
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 6,
+            "reader": 601
+          },
+          "all": {
+            "capture": 167160038,
+            "backup": 0,
+            "reader": 1543,
+            "uncovered": 294585,
+            "captureTx": 167120958
+          },
+          "slow": {
+            "capture": 0,
+            "backup": 0,
+            "reader": 84,
+            "uncovered": 665,
+            "captureTx": 0
+          },
+          "slowRows": [
+            {
+              "latency": 22047250,
+              "queue": 3209,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 375,
+              "captureTx": 0
+            },
+            {
+              "latency": 19495083,
+              "queue": 2834,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 17982583,
+              "queue": 2333,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 166,
+              "captureTx": 0
+            },
+            {
+              "latency": 17275333,
+              "queue": 709,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 41,
+              "captureTx": 0
+            },
+            {
+              "latency": 16555500,
+              "queue": 2000,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 41,
+              "captureTx": 0
+            },
+            {
+              "latency": 15914333,
+              "queue": 2166,
+              "capture": 0,
+              "backup": 0,
+              "reader": 84,
+              "uncovered": 0,
+              "captureTx": 0
+            }
+          ]
+        }
+      },
+      "gen-only": {
+        "writes": 600,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 1099041,
+          "prepare": 29250,
+          "flush": 293501,
+          "stepOther": 750500,
+          "statementOther": 22333,
+          "finalize": 1000,
+          "driverOther": 375,
+          "outsideDriver": 7168
+        },
+        "slowestExec": [
+          {
+            "total": 5165834,
+            "prepare": 9250,
+            "flush": 4760500,
+            "stepOther": 382000,
+            "statementOther": 12167,
+            "finalize": 208,
+            "driverOther": 208,
+            "outsideDriver": 1501
+          },
+          {
+            "total": 4173083,
+            "prepare": 18291,
+            "flush": 3609500,
+            "stepOther": 524042,
+            "statementOther": 17499,
+            "finalize": 333,
+            "driverOther": 168,
+            "outsideDriver": 3250
+          },
+          {
+            "total": 2529500,
+            "prepare": 8625,
+            "flush": 382291,
+            "stepOther": 2125917,
+            "statementOther": 10376,
+            "finalize": 250,
+            "driverOther": 166,
+            "outsideDriver": 1875
+          },
+          {
+            "total": 1506959,
+            "prepare": 29959,
+            "flush": 299501,
+            "stepOther": 1142124,
+            "statementOther": 26708,
+            "finalize": 750,
+            "driverOther": 375,
+            "outsideDriver": 7542
+          },
+          {
+            "total": 1499125,
+            "prepare": 26875,
+            "flush": 309834,
+            "stepOther": 1126041,
+            "statementOther": 27083,
+            "finalize": 584,
+            "driverOther": 333,
+            "outsideDriver": 8375
+          },
+          {
+            "total": 1347042,
+            "prepare": 49166,
+            "flush": 277250,
+            "stepOther": 976708,
+            "statementOther": 28125,
+            "finalize": 1667,
+            "driverOther": 250,
+            "outsideDriver": 13876
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 0,
+            "reader": 600
+          },
+          "all": {
+            "capture": 0,
+            "backup": 0,
+            "reader": 83,
+            "uncovered": 33093,
+            "captureTx": 0
+          },
+          "slow": {
+            "capture": 0,
+            "backup": 0,
+            "reader": 0,
+            "uncovered": 250,
+            "captureTx": 0
+          },
+          "slowRows": [
+            {
+              "latency": 17546833,
+              "queue": 1834,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 41,
+              "captureTx": 0
+            },
+            {
+              "latency": 14785500,
+              "queue": 666,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 12883458,
+              "queue": 667,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 84,
+              "captureTx": 0
+            },
+            {
+              "latency": 12363125,
+              "queue": 708,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 11382542,
+              "queue": 583,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 0,
+              "captureTx": 0
+            },
+            {
+              "latency": 11351667,
+              "queue": 1292,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 41,
+              "captureTx": 0
+            }
+          ]
+        }
+      },
+      "timer": {
+        "writes": 600,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 1006625,
+          "prepare": 12041,
+          "flush": 314334,
+          "stepOther": 655374,
+          "statementOther": 18916,
+          "finalize": 459,
+          "driverOther": 334,
+          "outsideDriver": 4416
+        },
+        "slowestExec": [
+          {
+            "total": 6434000,
+            "prepare": 4458,
+            "flush": 313542,
+            "stepOther": 6100958,
+            "statementOther": 12959,
+            "finalize": 292,
+            "driverOther": 291,
+            "outsideDriver": 1500
+          },
+          {
+            "total": 6015917,
+            "prepare": 9791,
+            "flush": 5385582,
+            "stepOther": 602793,
+            "statementOther": 13625,
+            "finalize": 583,
+            "driverOther": 167,
+            "outsideDriver": 3376
+          },
+          {
+            "total": 5998750,
+            "prepare": 4958,
+            "flush": 3744541,
+            "stepOther": 2238959,
+            "statementOther": 8375,
+            "finalize": 208,
+            "driverOther": 126,
+            "outsideDriver": 1583
+          },
+          {
+            "total": 5896667,
+            "prepare": 5291,
+            "flush": 3473126,
+            "stepOther": 2402999,
+            "statementOther": 12500,
+            "finalize": 417,
+            "driverOther": 125,
+            "outsideDriver": 2209
+          },
+          {
+            "total": 3621416,
+            "prepare": 4542,
+            "flush": 189958,
+            "stepOther": 3416292,
+            "statementOther": 8875,
+            "finalize": 166,
+            "driverOther": 125,
+            "outsideDriver": 1458
+          },
+          {
+            "total": 2524625,
+            "prepare": 6583,
+            "flush": 240084,
+            "stepOther": 2264416,
+            "statementOther": 11833,
+            "finalize": 208,
+            "driverOther": 168,
+            "outsideDriver": 1333
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 0,
+            "reader": 600
+          },
+          "all": {
+            "capture": 0,
+            "backup": 0,
+            "reader": 250,
+            "uncovered": 21421,
+            "captureTx": 0
+          },
+          "slow": {
+            "capture": 0,
+            "backup": 0,
+            "reader": 0,
+            "uncovered": 166,
+            "captureTx": 0
+          },
+          "slowRows": [
+            {
+              "latency": 18474792,
+              "queue": 583,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 0,
+              "captureTx": 0
+            },
+            {
+              "latency": 16066042,
+              "queue": 750,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 41,
+              "captureTx": 0
+            },
+            {
+              "latency": 15146417,
+              "queue": 958,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 14795750,
+              "queue": 834,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 41,
+              "captureTx": 0
+            },
+            {
+              "latency": 14283709,
+              "queue": 583,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 14230042,
+              "queue": 667,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 0,
+              "captureTx": 0
+            }
+          ]
+        }
+      },
+      "none": {
+        "writes": 600,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 985000,
+          "prepare": 13792,
+          "flush": 305625,
+          "stepOther": 644042,
+          "statementOther": 19667,
+          "finalize": 583,
+          "driverOther": 334,
+          "outsideDriver": 4459
+        },
+        "slowestExec": [
+          {
+            "total": 4464625,
+            "prepare": 8375,
+            "flush": 3908958,
+            "stepOther": 532292,
+            "statementOther": 11459,
+            "finalize": 458,
+            "driverOther": 166,
+            "outsideDriver": 2917
+          },
+          {
+            "total": 1437583,
+            "prepare": 15041,
+            "flush": 295416,
+            "stepOther": 1032168,
+            "statementOther": 88916,
+            "finalize": 583,
+            "driverOther": 251,
+            "outsideDriver": 5208
+          },
+          {
+            "total": 1246375,
+            "prepare": 19792,
+            "flush": 391958,
+            "stepOther": 806667,
+            "statementOther": 17750,
+            "finalize": 500,
+            "driverOther": 541,
+            "outsideDriver": 9167
+          },
+          {
+            "total": 1236042,
+            "prepare": 9292,
+            "flush": 356376,
+            "stepOther": 845915,
+            "statementOther": 20334,
+            "finalize": 333,
+            "driverOther": 292,
+            "outsideDriver": 3500
+          },
+          {
+            "total": 1175041,
+            "prepare": 17292,
+            "flush": 304584,
+            "stepOther": 819624,
+            "statementOther": 25917,
+            "finalize": 625,
+            "driverOther": 250,
+            "outsideDriver": 6749
+          },
+          {
+            "total": 1142375,
+            "prepare": 16458,
+            "flush": 315792,
+            "stepOther": 783250,
+            "statementOther": 19625,
+            "finalize": 625,
+            "driverOther": 333,
+            "outsideDriver": 6292
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 0,
+            "reader": 600
+          },
+          "all": {
+            "capture": 127762501,
+            "backup": 0,
+            "reader": 167,
+            "uncovered": 173078,
+            "captureTx": 127741667
+          },
+          "slow": {
+            "capture": 0,
+            "backup": 0,
+            "reader": 0,
+            "uncovered": 209,
+            "captureTx": 0
+          },
+          "slowRows": [
+            {
+              "latency": 18104834,
+              "queue": 2125,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 16560292,
+              "queue": 1875,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 14907584,
+              "queue": 1833,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 0,
+              "captureTx": 0
+            },
+            {
+              "latency": 14429542,
+              "queue": 1667,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 14371917,
+              "queue": 2375,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 42,
+              "captureTx": 0
+            },
+            {
+              "latency": 14153750,
+              "queue": 2000,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 41,
+              "captureTx": 0
+            }
+          ]
+        }
+      }
+    },
+    "burst/256019": {
+      "timer": {
+        "writes": 600,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 2462708,
+          "prepare": 14417,
+          "flush": 343626,
+          "stepOther": 818375,
+          "statementOther": 28334,
+          "finalize": 542,
+          "driverOther": 334,
+          "outsideDriver": 1681458
+        },
+        "slowestExec": [
+          {
+            "total": 4490875,
+            "prepare": 6375,
+            "flush": 226917,
+            "stepOther": 509208,
+            "statementOther": 13958,
+            "finalize": 417,
+            "driverOther": 291,
+            "outsideDriver": 3733709
+          },
+          {
+            "total": 3853750,
+            "prepare": 4750,
+            "flush": 197791,
+            "stepOther": 404293,
+            "statementOther": 12166,
+            "finalize": 333,
+            "driverOther": 250,
+            "outsideDriver": 3234167
+          },
+          {
+            "total": 3729334,
+            "prepare": 10917,
+            "flush": 300376,
+            "stepOther": 712041,
+            "statementOther": 21583,
+            "finalize": 292,
+            "driverOther": 291,
+            "outsideDriver": 2683834
+          },
+          {
+            "total": 3544458,
+            "prepare": 12750,
+            "flush": 265916,
+            "stepOther": 868042,
+            "statementOther": 22583,
+            "finalize": 625,
+            "driverOther": 209,
+            "outsideDriver": 2374333
+          },
+          {
+            "total": 3347083,
+            "prepare": 10833,
+            "flush": 236583,
+            "stepOther": 580000,
+            "statementOther": 24834,
+            "finalize": 291,
+            "driverOther": 292,
+            "outsideDriver": 2494250
+          },
+          {
+            "total": 3265459,
+            "prepare": 6458,
+            "flush": 219708,
+            "stepOther": 495833,
+            "statementOther": 18834,
+            "finalize": 375,
+            "driverOther": 292,
+            "outsideDriver": 2523959
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 0,
+            "reader": 636
+          },
+          "all": {
+            "capture": 1713629637,
+            "backup": 0,
+            "reader": 121438787,
+            "uncovered": 14416985,
+            "captureTx": 1646125547
+          },
+          "slow": {
+            "capture": 57961958,
+            "backup": 0,
+            "reader": 12774166,
+            "uncovered": 128377,
+            "captureTx": 50065500
+          },
+          "slowRows": [
+            {
+              "latency": 45381042,
+              "queue": 1417,
+              "capture": 10847208,
+              "backup": 0,
+              "reader": 2372750,
+              "uncovered": 21209,
+              "captureTx": 9048583
+            },
+            {
+              "latency": 43450667,
+              "queue": 1166,
+              "capture": 10000833,
+              "backup": 0,
+              "reader": 1795916,
+              "uncovered": 22334,
+              "captureTx": 8336042
+            },
+            {
+              "latency": 42905375,
+              "queue": 1458,
+              "capture": 8418542,
+              "backup": 0,
+              "reader": 3577500,
+              "uncovered": 26000,
+              "captureTx": 7584875
+            },
+            {
+              "latency": 42776333,
+              "queue": 3458,
+              "capture": 8785792,
+              "backup": 0,
+              "reader": 10958,
+              "uncovered": 11375,
+              "captureTx": 8783792
+            },
+            {
+              "latency": 42360417,
+              "queue": 1042,
+              "capture": 9757208,
+              "backup": 0,
+              "reader": 2446084,
+              "uncovered": 21875,
+              "captureTx": 8137125
+            },
+            {
+              "latency": 41663583,
+              "queue": 917,
+              "capture": 10152375,
+              "backup": 0,
+              "reader": 2570958,
+              "uncovered": 25584,
+              "captureTx": 8175083
+            }
+          ]
+        }
+      },
+      "gen-only": {
+        "writes": 600,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 1207333,
+          "prepare": 31250,
+          "flush": 309417,
+          "stepOther": 820209,
+          "statementOther": 31500,
+          "finalize": 1000,
+          "driverOther": 375,
+          "outsideDriver": 7958
+        },
+        "slowestExec": [
+          {
+            "total": 3989000,
+            "prepare": 10500,
+            "flush": 161165,
+            "stepOther": 3801377,
+            "statementOther": 12666,
+            "finalize": 209,
+            "driverOther": 167,
+            "outsideDriver": 2916
+          },
+          {
+            "total": 3882416,
+            "prepare": 19666,
+            "flush": 3337792,
+            "stepOther": 504375,
+            "statementOther": 14291,
+            "finalize": 625,
+            "driverOther": 251,
+            "outsideDriver": 5416
+          },
+          {
+            "total": 2177042,
+            "prepare": 136208,
+            "flush": 1129500,
+            "stepOther": 813000,
+            "statementOther": 81916,
+            "finalize": 1292,
+            "driverOther": 1250,
+            "outsideDriver": 13876
+          },
+          {
+            "total": 2159333,
+            "prepare": 60875,
+            "flush": 241292,
+            "stepOther": 1801374,
+            "statementOther": 35750,
+            "finalize": 2209,
+            "driverOther": 416,
+            "outsideDriver": 17417
+          },
+          {
+            "total": 2085208,
+            "prepare": 70459,
+            "flush": 442750,
+            "stepOther": 1496417,
+            "statementOther": 53958,
+            "finalize": 1791,
+            "driverOther": 292,
+            "outsideDriver": 19541
+          },
+          {
+            "total": 1955875,
+            "prepare": 18542,
+            "flush": 209417,
+            "stepOther": 1704791,
+            "statementOther": 15375,
+            "finalize": 708,
+            "driverOther": 251,
+            "outsideDriver": 6791
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 0,
+            "reader": 635
+          },
+          "all": {
+            "capture": 1733069998,
+            "backup": 0,
+            "reader": 107529743,
+            "uncovered": 14914499,
+            "captureTx": 1655613672
+          },
+          "slow": {
+            "capture": 58695875,
+            "backup": 0,
+            "reader": 10134123,
+            "uncovered": 2520711,
+            "captureTx": 46821710
+          },
+          "slowRows": [
+            {
+              "latency": 45201791,
+              "queue": 1250,
+              "capture": 9025833,
+              "backup": 0,
+              "reader": 567166,
+              "uncovered": 17376,
+              "captureTx": 7617709
+            },
+            {
+              "latency": 45149125,
+              "queue": 1209,
+              "capture": 10680209,
+              "backup": 0,
+              "reader": 1701833,
+              "uncovered": 19333,
+              "captureTx": 8185333
+            },
+            {
+              "latency": 44373666,
+              "queue": 1708,
+              "capture": 9787542,
+              "backup": 0,
+              "reader": 1650375,
+              "uncovered": 1075542,
+              "captureTx": 7991542
+            },
+            {
+              "latency": 44154708,
+              "queue": 917,
+              "capture": 9911125,
+              "backup": 0,
+              "reader": 1717500,
+              "uncovered": 663583,
+              "captureTx": 7609792
+            },
+            {
+              "latency": 44057625,
+              "queue": 916,
+              "capture": 9025833,
+              "backup": 0,
+              "reader": 567416,
+              "uncovered": 17376,
+              "captureTx": 7617709
+            },
+            {
+              "latency": 43882291,
+              "queue": 1083,
+              "capture": 10265333,
+              "backup": 0,
+              "reader": 3929833,
+              "uncovered": 727501,
+              "captureTx": 7799625
+            }
+          ]
+        }
+      },
+      "gen-initial": {
+        "writes": 600,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 1318834,
+          "prepare": 31209,
+          "flush": 321292,
+          "stepOther": 896751,
+          "statementOther": 39792,
+          "finalize": 958,
+          "driverOther": 417,
+          "outsideDriver": 8666
+        },
+        "slowestExec": [
+          {
+            "total": 4176500,
+            "prepare": 31583,
+            "flush": 215667,
+            "stepOther": 3907750,
+            "statementOther": 14875,
+            "finalize": 375,
+            "driverOther": 291,
+            "outsideDriver": 5959
+          },
+          {
+            "total": 2293834,
+            "prepare": 8834,
+            "flush": 317541,
+            "stepOther": 1945417,
+            "statementOther": 16750,
+            "finalize": 1083,
+            "driverOther": 209,
+            "outsideDriver": 4000
+          },
+          {
+            "total": 1808375,
+            "prepare": 17541,
+            "flush": 193875,
+            "stepOther": 1453625,
+            "statementOther": 134083,
+            "finalize": 458,
+            "driverOther": 251,
+            "outsideDriver": 8542
+          },
+          {
+            "total": 1716833,
+            "prepare": 357542,
+            "flush": 338541,
+            "stepOther": 944709,
+            "statementOther": 65000,
+            "finalize": 916,
+            "driverOther": 917,
+            "outsideDriver": 9208
+          },
+          {
+            "total": 1694750,
+            "prepare": 13417,
+            "flush": 257458,
+            "stepOther": 1399333,
+            "statementOther": 17584,
+            "finalize": 709,
+            "driverOther": 291,
+            "outsideDriver": 5958
+          },
+          {
+            "total": 1632042,
+            "prepare": 23250,
+            "flush": 375125,
+            "stepOther": 1193083,
+            "statementOther": 32167,
+            "finalize": 750,
+            "driverOther": 417,
+            "outsideDriver": 7250
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 6,
+            "reader": 635
+          },
+          "all": {
+            "capture": 1748750784,
+            "backup": 0,
+            "reader": 104754631,
+            "uncovered": 12297477,
+            "captureTx": 1668393374
+          },
+          "slow": {
+            "capture": 40237541,
+            "backup": 0,
+            "reader": 7009418,
+            "uncovered": 205750,
+            "captureTx": 37359375
+          },
+          "slowRows": [
+            {
+              "latency": 45662584,
+              "queue": 4750,
+              "capture": 6923375,
+              "backup": 0,
+              "reader": 1376,
+              "uncovered": 14833,
+              "captureTx": 6921334
+            },
+            {
+              "latency": 45159250,
+              "queue": 2166,
+              "capture": 7992791,
+              "backup": 0,
+              "reader": 3328709,
+              "uncovered": 24667,
+              "captureTx": 7324667
+            },
+            {
+              "latency": 45119709,
+              "queue": 3334,
+              "capture": 8251708,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 137125,
+              "captureTx": 8251208
+            },
+            {
+              "latency": 44235542,
+              "queue": 120334,
+              "capture": 6696709,
+              "backup": 0,
+              "reader": 3665208,
+              "uncovered": 21208,
+              "captureTx": 6676583
+            },
+            {
+              "latency": 43721417,
+              "queue": 916,
+              "capture": 10372958,
+              "backup": 0,
+              "reader": 14083,
+              "uncovered": 7917,
+              "captureTx": 8185583
+            },
+            {
+              "latency": 43611584,
+              "queue": 31787792,
+              "capture": 0,
+              "backup": 0,
+              "reader": 42,
+              "uncovered": 0,
+              "captureTx": 0
+            }
+          ]
+        }
+      },
+      "none": {
+        "writes": 600,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 2322209,
+          "prepare": 19041,
+          "flush": 286624,
+          "stepOther": 808501,
+          "statementOther": 30000,
+          "finalize": 583,
+          "driverOther": 374,
+          "outsideDriver": 1582167
+        },
+        "slowestExec": [
+          {
+            "total": 4427125,
+            "prepare": 10542,
+            "flush": 333000,
+            "stepOther": 933666,
+            "statementOther": 21042,
+            "finalize": 625,
+            "driverOther": 334,
+            "outsideDriver": 3127916
+          },
+          {
+            "total": 4133042,
+            "prepare": 11625,
+            "flush": 334209,
+            "stepOther": 765333,
+            "statementOther": 28542,
+            "finalize": 584,
+            "driverOther": 290,
+            "outsideDriver": 2992459
+          },
+          {
+            "total": 3569375,
+            "prepare": 23792,
+            "flush": 257415,
+            "stepOther": 730501,
+            "statementOther": 30834,
+            "finalize": 500,
+            "driverOther": 375,
+            "outsideDriver": 2525958
+          },
+          {
+            "total": 3249708,
+            "prepare": 9083,
+            "flush": 255583,
+            "stepOther": 622042,
+            "statementOther": 20375,
+            "finalize": 334,
+            "driverOther": 291,
+            "outsideDriver": 2342000
+          },
+          {
+            "total": 3244250,
+            "prepare": 5958,
+            "flush": 170542,
+            "stepOther": 490625,
+            "statementOther": 12749,
+            "finalize": 333,
+            "driverOther": 168,
+            "outsideDriver": 2563875
+          },
+          {
+            "total": 3210417,
+            "prepare": 6583,
+            "flush": 219124,
+            "stepOther": 690418,
+            "statementOther": 16500,
+            "finalize": 333,
+            "driverOther": 250,
+            "outsideDriver": 2277209
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 0,
+            "reader": 636
+          },
+          "all": {
+            "capture": 1828154621,
+            "backup": 0,
+            "reader": 116464128,
+            "uncovered": 8699592,
+            "captureTx": 1761419785
+          },
+          "slow": {
+            "capture": 85386084,
+            "backup": 0,
+            "reader": 4681584,
+            "uncovered": 40498,
+            "captureTx": 82348875
+          },
+          "slowRows": [
+            {
+              "latency": 70046958,
+              "queue": 21402167,
+              "capture": 0,
+              "backup": 0,
+              "reader": 42,
+              "uncovered": 0,
+              "captureTx": 0
+            },
+            {
+              "latency": 68740208,
+              "queue": 1125,
+              "capture": 42348417,
+              "backup": 0,
+              "reader": 2168417,
+              "uncovered": 18541,
+              "captureTx": 40712417
+            },
+            {
+              "latency": 67605416,
+              "queue": 19202667,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 41,
+              "captureTx": 0
+            },
+            {
+              "latency": 67317375,
+              "queue": 958,
+              "capture": 43037667,
+              "backup": 0,
+              "reader": 2513125,
+              "uncovered": 21875,
+              "captureTx": 41636458
+            },
+            {
+              "latency": 66510250,
+              "queue": 19382958,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 41,
+              "captureTx": 0
+            },
+            {
+              "latency": 66306958,
+              "queue": 60940959,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 0,
+              "captureTx": 0
+            }
+          ]
+        }
+      }
+    },
+    "burst/852089": {
+      "none": {
+        "writes": 600,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 2493959,
+          "prepare": 15875,
+          "flush": 291000,
+          "stepOther": 782291,
+          "statementOther": 31500,
+          "finalize": 583,
+          "driverOther": 335,
+          "outsideDriver": 1670542
+        },
+        "slowestExec": [
+          {
+            "total": 4266833,
+            "prepare": 16375,
+            "flush": 309666,
+            "stepOther": 700043,
+            "statementOther": 51833,
+            "finalize": 792,
+            "driverOther": 333,
+            "outsideDriver": 3187791
+          },
+          {
+            "total": 3609041,
+            "prepare": 30084,
+            "flush": 500875,
+            "stepOther": 1037208,
+            "statementOther": 43209,
+            "finalize": 958,
+            "driverOther": 208,
+            "outsideDriver": 1996499
+          },
+          {
+            "total": 3557542,
+            "prepare": 9125,
+            "flush": 186750,
+            "stepOther": 648042,
+            "statementOther": 18916,
+            "finalize": 375,
+            "driverOther": 251,
+            "outsideDriver": 2694083
+          },
+          {
+            "total": 3508834,
+            "prepare": 9000,
+            "flush": 220542,
+            "stepOther": 483583,
+            "statementOther": 18750,
+            "finalize": 250,
+            "driverOther": 250,
+            "outsideDriver": 2776459
+          },
+          {
+            "total": 3486917,
+            "prepare": 8709,
+            "flush": 237625,
+            "stepOther": 521750,
+            "statementOther": 18750,
+            "finalize": 375,
+            "driverOther": 250,
+            "outsideDriver": 2699458
+          },
+          {
+            "total": 3485667,
+            "prepare": 13375,
+            "flush": 261917,
+            "stepOther": 534875,
+            "statementOther": 24375,
+            "finalize": 375,
+            "driverOther": 333,
+            "outsideDriver": 2650417
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 0,
+            "reader": 636
+          },
+          "all": {
+            "capture": 1785011557,
+            "backup": 0,
+            "reader": 112662061,
+            "uncovered": 10140852,
+            "captureTx": 1708230590
+          },
+          "slow": {
+            "capture": 9740792,
+            "backup": 0,
+            "reader": 2435959,
+            "uncovered": 696582,
+            "captureTx": 7203750
+          },
+          "slowRows": [
+            {
+              "latency": 50480500,
+              "queue": 791,
+              "capture": 9740792,
+              "backup": 0,
+              "reader": 2435750,
+              "uncovered": 696541,
+              "captureTx": 7203750
+            },
+            {
+              "latency": 49703375,
+              "queue": 35145208,
+              "capture": 0,
+              "backup": 0,
+              "reader": 83,
+              "uncovered": 0,
+              "captureTx": 0
+            },
+            {
+              "latency": 48928458,
+              "queue": 34191417,
+              "capture": 0,
+              "backup": 0,
+              "reader": 42,
+              "uncovered": 0,
+              "captureTx": 0
+            },
+            {
+              "latency": 47698583,
+              "queue": 42606667,
+              "capture": 0,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 41,
+              "captureTx": 0
+            },
+            {
+              "latency": 46388792,
+              "queue": 33345458,
+              "capture": 0,
+              "backup": 0,
+              "reader": 42,
+              "uncovered": 0,
+              "captureTx": 0
+            },
+            {
+              "latency": 46354167,
+              "queue": 41913208,
+              "capture": 0,
+              "backup": 0,
+              "reader": 42,
+              "uncovered": 0,
+              "captureTx": 0
+            }
+          ]
+        }
+      },
+      "gen-initial": {
+        "writes": 600,
+        "over10ms": 1,
+        "p95NS": {
+          "total": 1241125,
+          "prepare": 25708,
+          "flush": 323209,
+          "stepOther": 861541,
+          "statementOther": 29166,
+          "finalize": 1042,
+          "driverOther": 375,
+          "outsideDriver": 6958
+        },
+        "slowestExec": [
+          {
+            "total": 10776208,
+            "prepare": 20792,
+            "flush": 274832,
+            "stepOther": 10460418,
+            "statementOther": 15375,
+            "finalize": 458,
+            "driverOther": 292,
+            "outsideDriver": 4041
+          },
+          {
+            "total": 2622084,
+            "prepare": 81667,
+            "flush": 486833,
+            "stepOther": 1961458,
+            "statementOther": 74875,
+            "finalize": 1458,
+            "driverOther": 418,
+            "outsideDriver": 15375
+          },
+          {
+            "total": 2436708,
+            "prepare": 71542,
+            "flush": 536750,
+            "stepOther": 1737375,
+            "statementOther": 67792,
+            "finalize": 2333,
+            "driverOther": 375,
+            "outsideDriver": 20541
+          },
+          {
+            "total": 2103209,
+            "prepare": 874292,
+            "flush": 284749,
+            "stepOther": 916293,
+            "statementOther": 20874,
+            "finalize": 750,
+            "driverOther": 542,
+            "outsideDriver": 5709
+          },
+          {
+            "total": 1934875,
+            "prepare": 30250,
+            "flush": 492751,
+            "stepOther": 1361416,
+            "statementOther": 40458,
+            "finalize": 2292,
+            "driverOther": 417,
+            "outsideDriver": 7291
+          },
+          {
+            "total": 1894666,
+            "prepare": 11667,
+            "flush": 255874,
+            "stepOther": 1608501,
+            "statementOther": 14541,
+            "finalize": 584,
+            "driverOther": 167,
+            "outsideDriver": 3332
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 6,
+            "reader": 636
+          },
+          "all": {
+            "capture": 1741178830,
+            "backup": 0,
+            "reader": 116878746,
+            "uncovered": 12024380,
+            "captureTx": 1664025124
+          },
+          "slow": {
+            "capture": 39079042,
+            "backup": 0,
+            "reader": 22848543,
+            "uncovered": 111997,
+            "captureTx": 34029249
+          },
+          "slowRows": [
+            {
+              "latency": 51431291,
+              "queue": 1541,
+              "capture": 8658750,
+              "backup": 0,
+              "reader": 727042,
+              "uncovered": 18666,
+              "captureTx": 6962375
+            },
+            {
+              "latency": 50968500,
+              "queue": 1042,
+              "capture": 7638375,
+              "backup": 0,
+              "reader": 10649667,
+              "uncovered": 26416,
+              "captureTx": 6810416
+            },
+            {
+              "latency": 48497583,
+              "queue": 2125,
+              "capture": 6484792,
+              "backup": 0,
+              "reader": 4250,
+              "uncovered": 21833,
+              "captureTx": 6483667
+            },
+            {
+              "latency": 48376916,
+              "queue": 1250,
+              "capture": 7638375,
+              "backup": 0,
+              "reader": 10762792,
+              "uncovered": 26416,
+              "captureTx": 6810416
+            },
+            {
+              "latency": 46001125,
+              "queue": 2209,
+              "capture": 8658750,
+              "backup": 0,
+              "reader": 704751,
+              "uncovered": 18666,
+              "captureTx": 6962375
+            },
+            {
+              "latency": 45567916,
+              "queue": 35237583,
+              "capture": 0,
+              "backup": 0,
+              "reader": 41,
+              "uncovered": 0,
+              "captureTx": 0
+            }
+          ]
+        }
+      },
+      "gen-only": {
+        "writes": 600,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 1117209,
+          "prepare": 24333,
+          "flush": 277750,
+          "stepOther": 788625,
+          "statementOther": 26792,
+          "finalize": 916,
+          "driverOther": 375,
+          "outsideDriver": 6584
+        },
+        "slowestExec": [
+          {
+            "total": 4225416,
+            "prepare": 9834,
+            "flush": 200959,
+            "stepOther": 3996791,
+            "statementOther": 13375,
+            "finalize": 584,
+            "driverOther": 207,
+            "outsideDriver": 3666
+          },
+          {
+            "total": 3896459,
+            "prepare": 18875,
+            "flush": 169708,
+            "stepOther": 3692875,
+            "statementOther": 11125,
+            "finalize": 708,
+            "driverOther": 84,
+            "outsideDriver": 3084
+          },
+          {
+            "total": 2000417,
+            "prepare": 8625,
+            "flush": 453125,
+            "stepOther": 1523583,
+            "statementOther": 12209,
+            "finalize": 250,
+            "driverOther": 249,
+            "outsideDriver": 2376
+          },
+          {
+            "total": 1850167,
+            "prepare": 6583,
+            "flush": 1141333,
+            "stepOther": 687042,
+            "statementOther": 12292,
+            "finalize": 375,
+            "driverOther": 250,
+            "outsideDriver": 2292
+          },
+          {
+            "total": 1710917,
+            "prepare": 8875,
+            "flush": 189791,
+            "stepOther": 1496001,
+            "statementOther": 13125,
+            "finalize": 458,
+            "driverOther": 250,
+            "outsideDriver": 2417
+          },
+          {
+            "total": 1660417,
+            "prepare": 11459,
+            "flush": 254167,
+            "stepOther": 1378250,
+            "statementOther": 12916,
+            "finalize": 459,
+            "driverOther": 208,
+            "outsideDriver": 2958
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 0,
+            "reader": 636
+          },
+          "all": {
+            "capture": 1753116406,
+            "backup": 0,
+            "reader": 93084821,
+            "uncovered": 14489121,
+            "captureTx": 1672493487
+          },
+          "slow": {
+            "capture": 46170792,
+            "backup": 0,
+            "reader": 8698375,
+            "uncovered": 142123,
+            "captureTx": 39087292
+          },
+          "slowRows": [
+            {
+              "latency": 52583958,
+              "queue": 1209,
+              "capture": 0,
+              "backup": 0,
+              "reader": 125,
+              "uncovered": 0,
+              "captureTx": 0
+            },
+            {
+              "latency": 48588708,
+              "queue": 1542,
+              "capture": 8437250,
+              "backup": 0,
+              "reader": 4012833,
+              "uncovered": 25625,
+              "captureTx": 6849625
+            },
+            {
+              "latency": 46370416,
+              "queue": 1333,
+              "capture": 8407875,
+              "backup": 0,
+              "reader": 630750,
+              "uncovered": 28708,
+              "captureTx": 7662333
+            },
+            {
+              "latency": 45695625,
+              "queue": 959,
+              "capture": 8407875,
+              "backup": 0,
+              "reader": 570167,
+              "uncovered": 28708,
+              "captureTx": 7662333
+            },
+            {
+              "latency": 45309833,
+              "queue": 1000,
+              "capture": 10579375,
+              "backup": 0,
+              "reader": 1807375,
+              "uncovered": 37916,
+              "captureTx": 8572292
+            },
+            {
+              "latency": 45021375,
+              "queue": 1417,
+              "capture": 10338417,
+              "backup": 0,
+              "reader": 1677125,
+              "uncovered": 21166,
+              "captureTx": 8340709
+            }
+          ]
+        }
+      },
+      "timer": {
+        "writes": 600,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 2250209,
+          "prepare": 14291,
+          "flush": 333168,
+          "stepOther": 753875,
+          "statementOther": 29959,
+          "finalize": 583,
+          "driverOther": 376,
+          "outsideDriver": 1433917
+        },
+        "slowestExec": [
+          {
+            "total": 5452208,
+            "prepare": 25625,
+            "flush": 237791,
+            "stepOther": 576625,
+            "statementOther": 47542,
+            "finalize": 750,
+            "driverOther": 292,
+            "outsideDriver": 4563583
+          },
+          {
+            "total": 4870458,
+            "prepare": 18875,
+            "flush": 333168,
+            "stepOther": 767957,
+            "statementOther": 21375,
+            "finalize": 875,
+            "driverOther": 542,
+            "outsideDriver": 3727666
+          },
+          {
+            "total": 4807750,
+            "prepare": 22458,
+            "flush": 311375,
+            "stepOther": 1020083,
+            "statementOther": 53626,
+            "finalize": 916,
+            "driverOther": 208,
+            "outsideDriver": 3399084
+          },
+          {
+            "total": 3711917,
+            "prepare": 12458,
+            "flush": 199916,
+            "stepOther": 566168,
+            "statementOther": 16541,
+            "finalize": 417,
+            "driverOther": 208,
+            "outsideDriver": 2916209
+          },
+          {
+            "total": 3579125,
+            "prepare": 22917,
+            "flush": 351251,
+            "stepOther": 1084540,
+            "statementOther": 37209,
+            "finalize": 833,
+            "driverOther": 292,
+            "outsideDriver": 2082083
+          },
+          {
+            "total": 3345458,
+            "prepare": 5042,
+            "flush": 226833,
+            "stepOther": 508208,
+            "statementOther": 15376,
+            "finalize": 250,
+            "driverOther": 208,
+            "outsideDriver": 2589541
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 240,
+            "backup": 0,
+            "reader": 635
+          },
+          "all": {
+            "capture": 1743018070,
+            "backup": 0,
+            "reader": 117870044,
+            "uncovered": 8364793,
+            "captureTx": 1673589345
+          },
+          "slow": {
+            "capture": 59249709,
+            "backup": 0,
+            "reader": 8163416,
+            "uncovered": 91458,
+            "captureTx": 50037750
+          },
+          "slowRows": [
+            {
+              "latency": 45659917,
+              "queue": 2250,
+              "capture": 9341583,
+              "backup": 0,
+              "reader": 13958,
+              "uncovered": 7959,
+              "captureTx": 7607083
+            },
+            {
+              "latency": 45589334,
+              "queue": 917,
+              "capture": 10252209,
+              "backup": 0,
+              "reader": 2475333,
+              "uncovered": 15375,
+              "captureTx": 8363833
+            },
+            {
+              "latency": 45000667,
+              "queue": 1000,
+              "capture": 10104083,
+              "backup": 0,
+              "reader": 1667959,
+              "uncovered": 18708,
+              "captureTx": 8322250
+            },
+            {
+              "latency": 44402792,
+              "queue": 834,
+              "capture": 10786292,
+              "backup": 0,
+              "reader": 1916292,
+              "uncovered": 16249,
+              "captureTx": 8907791
+            },
+            {
+              "latency": 44257459,
+              "queue": 1166,
+              "capture": 10440167,
+              "backup": 0,
+              "reader": 2046416,
+              "uncovered": 14333,
+              "captureTx": 8513334
+            },
+            {
+              "latency": 42754500,
+              "queue": 3083,
+              "capture": 8325375,
+              "backup": 0,
+              "reader": 43458,
+              "uncovered": 18834,
+              "captureTx": 8323459
+            }
+          ]
+        }
+      }
+    }
+  },
+  "race": {
+    "burst/256019": {
+      "timer": {
+        "writes": 333,
+        "over10ms": 2,
+        "p95NS": {
+          "total": 3485291,
+          "prepare": 82667,
+          "flush": 257333,
+          "stepOther": 1071001,
+          "statementOther": 34250,
+          "finalize": 4166,
+          "driverOther": 667,
+          "outsideDriver": 2215958
+        },
+        "slowestExec": [
+          {
+            "total": 11879000,
+            "prepare": 71917,
+            "flush": 191416,
+            "stepOther": 668584,
+            "statementOther": 32125,
+            "finalize": 3333,
+            "driverOther": 500,
+            "outsideDriver": 10911125
+          },
+          {
+            "total": 11549541,
+            "prepare": 75167,
+            "flush": 156250,
+            "stepOther": 4199292,
+            "statementOther": 30667,
+            "finalize": 3375,
+            "driverOther": 583,
+            "outsideDriver": 7084207
+          },
+          {
+            "total": 9926792,
+            "prepare": 100250,
+            "flush": 179832,
+            "stepOther": 818460,
+            "statementOther": 33000,
+            "finalize": 3750,
+            "driverOther": 583,
+            "outsideDriver": 8790917
+          },
+          {
+            "total": 7379500,
+            "prepare": 76083,
+            "flush": 3611666,
+            "stepOther": 3644126,
+            "statementOther": 31500,
+            "finalize": 4291,
+            "driverOther": 500,
+            "outsideDriver": 11334
+          },
+          {
+            "total": 7174084,
+            "prepare": 69084,
+            "flush": 238292,
+            "stepOther": 6820249,
+            "statementOther": 29959,
+            "finalize": 3916,
+            "driverOther": 500,
+            "outsideDriver": 12084
+          },
+          {
+            "total": 6750792,
+            "prepare": 72125,
+            "flush": 3675958,
+            "stepOther": 2631500,
+            "statementOther": 31917,
+            "finalize": 3417,
+            "driverOther": 416,
+            "outsideDriver": 335459
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 216,
+            "backup": 0,
+            "reader": 376
+          },
+          "all": {
+            "capture": 5630994441,
+            "backup": 0,
+            "reader": 24481211,
+            "uncovered": 28333145,
+            "captureTx": 4092038501
+          },
+          "slow": {
+            "capture": 270233793,
+            "backup": 0,
+            "reader": 941709,
+            "uncovered": 119372,
+            "captureTx": 185320748
+          },
+          "slowRows": [
+            {
+              "latency": 1428389791,
+              "queue": 1192987500,
+              "capture": 30592542,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 10583,
+              "captureTx": 30591250
+            },
+            {
+              "latency": 1413253041,
+              "queue": 1243220250,
+              "capture": 27343000,
+              "backup": 0,
+              "reader": 8334,
+              "uncovered": 10583,
+              "captureTx": 27341708
+            },
+            {
+              "latency": 1378700375,
+              "queue": 1180303458,
+              "capture": 60896584,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 48708,
+              "captureTx": 34040250
+            },
+            {
+              "latency": 1352062125,
+              "queue": 1143270000,
+              "capture": 60983625,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 7916,
+              "captureTx": 33461208
+            },
+            {
+              "latency": 1342021166,
+              "queue": 1163854000,
+              "capture": 25953959,
+              "backup": 0,
+              "reader": 933375,
+              "uncovered": 33749,
+              "captureTx": 25822541
+            },
+            {
+              "latency": 1327795458,
+              "queue": 1165607583,
+              "capture": 64464083,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 7833,
+              "captureTx": 34063791
+            }
+          ]
+        }
+      },
+      "gen-only": {
+        "writes": 353,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 1182542,
+          "prepare": 91334,
+          "flush": 174709,
+          "stepOther": 877457,
+          "statementOther": 33500,
+          "finalize": 4500,
+          "driverOther": 582,
+          "outsideDriver": 15417
+        },
+        "slowestExec": [
+          {
+            "total": 3312917,
+            "prepare": 86041,
+            "flush": 148916,
+            "stepOther": 3033709,
+            "statementOther": 28875,
+            "finalize": 4000,
+            "driverOther": 459,
+            "outsideDriver": 10917
+          },
+          {
+            "total": 2156208,
+            "prepare": 73000,
+            "flush": 142376,
+            "stepOther": 1895790,
+            "statementOther": 30042,
+            "finalize": 4334,
+            "driverOther": 374,
+            "outsideDriver": 10292
+          },
+          {
+            "total": 1635417,
+            "prepare": 68375,
+            "flush": 672833,
+            "stepOther": 850208,
+            "statementOther": 30042,
+            "finalize": 4000,
+            "driverOther": 500,
+            "outsideDriver": 9459
+          },
+          {
+            "total": 1362875,
+            "prepare": 92708,
+            "flush": 145125,
+            "stepOther": 1072792,
+            "statementOther": 31749,
+            "finalize": 4625,
+            "driverOther": 418,
+            "outsideDriver": 15458
+          },
+          {
+            "total": 1347292,
+            "prepare": 74083,
+            "flush": 130624,
+            "stepOther": 1099417,
+            "statementOther": 27376,
+            "finalize": 3625,
+            "driverOther": 500,
+            "outsideDriver": 11667
+          },
+          {
+            "total": 1341166,
+            "prepare": 152875,
+            "flush": 167791,
+            "stepOther": 949001,
+            "statementOther": 52833,
+            "finalize": 4333,
+            "driverOther": 500,
+            "outsideDriver": 13833
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 219,
+            "backup": 0,
+            "reader": 388
+          },
+          "all": {
+            "capture": 5884326912,
+            "backup": 0,
+            "reader": 20036327,
+            "uncovered": 29702763,
+            "captureTx": 4175013039
+          },
+          "slow": {
+            "capture": 295665583,
+            "backup": 0,
+            "reader": 6208,
+            "uncovered": 75125,
+            "captureTx": 160055917
+          },
+          "slowRows": [
+            {
+              "latency": 1482775208,
+              "queue": 1250855125,
+              "capture": 54477708,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 12667,
+              "captureTx": 27209416
+            },
+            {
+              "latency": 1426571375,
+              "queue": 1283295583,
+              "capture": 25430209,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 16416,
+              "captureTx": 25429334
+            },
+            {
+              "latency": 1411543958,
+              "queue": 1240009292,
+              "capture": 53265833,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 7792,
+              "captureTx": 26676458
+            },
+            {
+              "latency": 1398638458,
+              "queue": 1226482291,
+              "capture": 52458125,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 8791,
+              "captureTx": 27051709
+            },
+            {
+              "latency": 1367687875,
+              "queue": 1194769000,
+              "capture": 55550458,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 20417,
+              "captureTx": 26681875
+            },
+            {
+              "latency": 1348769875,
+              "queue": 1110698417,
+              "capture": 54483250,
+              "backup": 0,
+              "reader": 6208,
+              "uncovered": 9042,
+              "captureTx": 27007125
+            }
+          ]
+        }
+      },
+      "gen-initial": {
+        "writes": 354,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 1248375,
+          "prepare": 93750,
+          "flush": 203375,
+          "stepOther": 918083,
+          "statementOther": 33583,
+          "finalize": 4750,
+          "driverOther": 582,
+          "outsideDriver": 15792
+        },
+        "slowestExec": [
+          {
+            "total": 7759042,
+            "prepare": 88791,
+            "flush": 298501,
+            "stepOther": 7318333,
+            "statementOther": 32957,
+            "finalize": 4833,
+            "driverOther": 543,
+            "outsideDriver": 15084
+          },
+          {
+            "total": 3409458,
+            "prepare": 60750,
+            "flush": 127460,
+            "stepOther": 3183915,
+            "statementOther": 25250,
+            "finalize": 3542,
+            "driverOther": 500,
+            "outsideDriver": 8041
+          },
+          {
+            "total": 2442291,
+            "prepare": 87375,
+            "flush": 180875,
+            "stepOther": 2118625,
+            "statementOther": 36125,
+            "finalize": 5083,
+            "driverOther": 417,
+            "outsideDriver": 13791
+          },
+          {
+            "total": 2090458,
+            "prepare": 94125,
+            "flush": 190959,
+            "stepOther": 1753666,
+            "statementOther": 32250,
+            "finalize": 4541,
+            "driverOther": 417,
+            "outsideDriver": 14500
+          },
+          {
+            "total": 2044500,
+            "prepare": 68416,
+            "flush": 144041,
+            "stepOther": 1792543,
+            "statementOther": 26624,
+            "finalize": 3500,
+            "driverOther": 501,
+            "outsideDriver": 8875
+          },
+          {
+            "total": 1978083,
+            "prepare": 1030542,
+            "flush": 176167,
+            "stepOther": 728292,
+            "statementOther": 30166,
+            "finalize": 3666,
+            "driverOther": 501,
+            "outsideDriver": 8749
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 221,
+            "backup": 6,
+            "reader": 402
+          },
+          "all": {
+            "capture": 6117442207,
+            "backup": 1318582,
+            "reader": 19750210,
+            "uncovered": 18848119,
+            "captureTx": 4588332970
+          },
+          "slow": {
+            "capture": 203794584,
+            "backup": 0,
+            "reader": 1030459,
+            "uncovered": 69955,
+            "captureTx": 151895001
+          },
+          "slowRows": [
+            {
+              "latency": 1614167333,
+              "queue": 1379172375,
+              "capture": 54308083,
+              "backup": 0,
+              "reader": 12750,
+              "uncovered": 9583,
+              "captureTx": 27874083
+            },
+            {
+              "latency": 1564096875,
+              "queue": 1356472292,
+              "capture": 27225834,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 16999,
+              "captureTx": 27094209
+            },
+            {
+              "latency": 1556979125,
+              "queue": 1432127958,
+              "capture": 23143625,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 9541,
+              "captureTx": 23142750
+            },
+            {
+              "latency": 1556688250,
+              "queue": 1430557542,
+              "capture": 23071750,
+              "backup": 0,
+              "reader": 14792,
+              "uncovered": 9541,
+              "captureTx": 23070875
+            },
+            {
+              "latency": 1553950417,
+              "queue": 1460867209,
+              "capture": 22675417,
+              "backup": 0,
+              "reader": 6667,
+              "uncovered": 9541,
+              "captureTx": 22674542
+            },
+            {
+              "latency": 1553158083,
+              "queue": 1317634791,
+              "capture": 53369875,
+              "backup": 0,
+              "reader": 996250,
+              "uncovered": 14750,
+              "captureTx": 28038542
+            }
+          ]
+        }
+      },
+      "none": {
+        "writes": 347,
+        "over10ms": 0,
+        "p95NS": {
+          "total": 2859083,
+          "prepare": 85166,
+          "flush": 196417,
+          "stepOther": 966876,
+          "statementOther": 35625,
+          "finalize": 4208,
+          "driverOther": 626,
+          "outsideDriver": 1796709
+        },
+        "slowestExec": [
+          {
+            "total": 3844833,
+            "prepare": 68834,
+            "flush": 179459,
+            "stepOther": 815249,
+            "statementOther": 28959,
+            "finalize": 3542,
+            "driverOther": 499,
+            "outsideDriver": 2748291
+          },
+          {
+            "total": 3804542,
+            "prepare": 69333,
+            "flush": 200459,
+            "stepOther": 790333,
+            "statementOther": 27666,
+            "finalize": 3292,
+            "driverOther": 625,
+            "outsideDriver": 2712834
+          },
+          {
+            "total": 3741959,
+            "prepare": 71750,
+            "flush": 141291,
+            "stepOther": 683209,
+            "statementOther": 58708,
+            "finalize": 3666,
+            "driverOther": 459,
+            "outsideDriver": 2782876
+          },
+          {
+            "total": 3644708,
+            "prepare": 71333,
+            "flush": 164417,
+            "stepOther": 703708,
+            "statementOther": 346084,
+            "finalize": 3500,
+            "driverOther": 541,
+            "outsideDriver": 2355125
+          },
+          {
+            "total": 3562708,
+            "prepare": 73458,
+            "flush": 128041,
+            "stepOther": 674875,
+            "statementOther": 31709,
+            "finalize": 3500,
+            "driverOther": 542,
+            "outsideDriver": 2650583
+          },
+          {
+            "total": 3499875,
+            "prepare": 68000,
+            "flush": 145041,
+            "stepOther": 651334,
+            "statementOther": 28500,
+            "finalize": 3667,
+            "driverOther": 625,
+            "outsideDriver": 2602708
+          }
+        ],
+        "fence": {
+          "held": {
+            "capture": 220,
+            "backup": 0,
+            "reader": 382
+          },
+          "all": {
+            "capture": 5469054840,
+            "backup": 0,
+            "reader": 23333422,
+            "uncovered": 21511209,
+            "captureTx": 4121268168
+          },
+          "slow": {
+            "capture": 149423874,
+            "backup": 0,
+            "reader": 11751,
+            "uncovered": 1302915,
+            "captureTx": 124509457
+          },
+          "slowRows": [
+            {
+              "latency": 1402880209,
+              "queue": 1242720375,
+              "capture": 22080500,
+              "backup": 0,
+              "reader": 6167,
+              "uncovered": 6083,
+              "captureTx": 22078541
+            },
+            {
+              "latency": 1387684875,
+              "queue": 1237657459,
+              "capture": 19600791,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 14375,
+              "captureTx": 19598666
+            },
+            {
+              "latency": 1359161667,
+              "queue": 1209771000,
+              "capture": 19726417,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 337916,
+              "captureTx": 19601333
+            },
+            {
+              "latency": 1345176459,
+              "queue": 1169993458,
+              "capture": 47433958,
+              "backup": 0,
+              "reader": 5584,
+              "uncovered": 16708,
+              "captureTx": 22784750
+            },
+            {
+              "latency": 1316339375,
+              "queue": 1193131792,
+              "capture": 22511625,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 918916,
+              "captureTx": 22376625
+            },
+            {
+              "latency": 1312725084,
+              "queue": 1206285375,
+              "capture": 18070583,
+              "backup": 0,
+              "reader": 0,
+              "uncovered": 8917,
+              "captureTx": 18069542
+            }
+          ]
+        }
+      }
+    }
+  }
+}
