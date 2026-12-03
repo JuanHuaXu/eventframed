@@ -1,0 +1,38 @@
+package service
+
+import (
+ "context"
+ "testing"
+)
+
+func TestResearchAuditWakeBudget(t *testing.T){
+ old:=researchAuditWake
+ researchAuditWake=true
+ t.Cleanup(func(){researchAuditWake=old})
+ ctx,cancel:=context.WithCancel(context.Background())
+ defer cancel()
+ s:=&Service{}
+ q:=&backgroundFuzzQueue{ctx:ctx,service:s,labIdle:make(chan struct{},1),jobs:make(chan backgroundFuzzJob,2)}
+ s.backgroundFuzz=q
+ credit:=true
+ if _,ok:=q.researchAuditStart(&credit);ok||!credit{t.Fatal("empty queue spent credit")}
+ q.jobs<-backgroundFuzzJob{id:"first"}
+ q.jobs<-backgroundFuzzJob{id:"second"}
+ s.activeRecalls.Store(2)
+ s.researchAuditRecallExited()
+ if len(q.labIdle)!=0{t.Fatal("non-final Recall signaled idle")}
+ if _,ok:=q.researchAuditStart(&credit);ok||!credit||len(q.jobs)!=2{t.Fatal("busy worker took work")}
+ s.researchAuditRecallExited()
+ s.activeRecalls.Add(1)
+ s.researchAuditRecallExited()
+ if len(q.labIdle)!=1{t.Fatal("idle transitions did not coalesce")}
+ <-q.labIdle
+ s.activeRecalls.Add(1)
+ if _,ok:=q.researchAuditStart(&credit);ok||!credit{t.Fatal("stale idle notification authorized work")}
+ s.researchAuditRecallExited()
+ if job,ok:=q.researchAuditStart(&credit);!ok||credit||job.id!="first"{t.Fatal("idle did not spend one FIFO credit")}
+ if _,ok:=q.researchAuditStart(&credit);ok||len(q.jobs)!=1{t.Fatal("extra start without tick")}
+ credit=true
+ cancel()
+ if _,ok:=q.researchAuditStart(&credit);ok||len(q.jobs)!=1{t.Fatal("cancelled worker took queued job")}
+}

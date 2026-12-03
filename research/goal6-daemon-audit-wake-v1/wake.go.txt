@@ -1,0 +1,53 @@
+package service
+
+import (
+ "os"
+ "time"
+)
+
+var researchAuditWake = os.Getenv("EF_LAB_AUDIT_WAKE") == "1"
+
+func (s *Service) researchAuditRecallExited() {
+ if s.activeRecalls.Add(-1)!=0 || !researchAuditWake || s.backgroundFuzz==nil{return}
+ // Coalesce signals; a delayed notification is a hint, never admission proof.
+ select{case s.backgroundFuzz.labIdle<-struct{}{}:default:}
+}
+
+func (queue *backgroundFuzzQueue) researchAuditStart(credit *bool)(backgroundFuzzJob,bool){
+ if !*credit || queue.ctx.Err()!=nil || queue.service.activeRecalls.Load()!=0{
+  return backgroundFuzzJob{},false
+ }
+ select{
+ case job:=<-queue.jobs:
+  *credit=false
+  return job,true
+ default:
+  return backgroundFuzzJob{},false
+ }
+}
+
+func (queue *backgroundFuzzQueue) runResearchAuditWake(){
+ ticker:=time.NewTicker(queue.policy.WorkerInterval)
+ defer ticker.Stop()
+ credit:=false
+ for{
+  wake:=false
+  select{
+  case <-queue.ctx.Done():
+   return
+  case <-ticker.C:
+   // No startup credit, accumulation, burst refill, or second consumer.
+   credit=true
+   queue.mu.Lock()
+   queue.labTicks++
+   if queue.service.activeRecalls.Load()!=0{queue.labBusyTicks++}
+   queue.mu.Unlock()
+  case <-queue.labIdle:
+   wake=true
+  }
+  if job,ok:=queue.researchAuditStart(&credit);ok{
+   job.labFromWake=wake
+   queue.execute(job)
+  }
+ }
+}
