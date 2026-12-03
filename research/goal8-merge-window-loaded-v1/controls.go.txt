@@ -1,0 +1,127 @@
+package journalgen
+
+import (
+ "bufio"
+ "bytes"
+ "context"
+ "fmt"
+ "maps"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "testing"
+ "time"
+)
+
+func windowFixture(t *testing.T,root string)(*Journal,map[string][]byte){
+ t.Helper()
+ j,e:=Open(root,true)
+ if e!=nil{t.Fatal(e)}
+ t.Cleanup(func(){_ =j.Close()})
+ j.ResearchEnableDirectSeal()
+ j.ResearchLocalArchivedParts()
+ expected:=map[string][]byte{}
+ for i:=0;i<8;i++{
+  n:=1
+  if i>=4{n=12}
+  for row:=0;row<n;row++{
+   id:=fmt.Sprintf("window-%d-%d",i,row)
+   value:=bytes.Repeat([]byte(id),300)
+   if e=j.Put(id,value);e!=nil{t.Fatal(e)}
+   expected[id]=value
+  }
+  compactRotate(t,j)
+ }
+ return j,expected
+}
+
+func TestResearchMergeWindow(t *testing.T){
+ for _,small:=range []bool{false,true}{
+  t.Run(fmt.Sprint(small),func(t *testing.T){
+   root:=filepath.Join(t.TempDir(),"journal")
+   j,want:=windowFixture(t,root)
+   if small{j.ResearchEnableSmallWindow()}
+   ctx:=context.Background()
+   if _,_,e:=j.ArchiveAfterProof(ctx,"backup-prior",directTestPeer,nil,nil);e!=nil{t.Fatal(e)}
+   work,e:=j.ResearchCompactFrozen(ctx,4)
+   if e!=nil{t.Fatal(e)}
+   start,rows:=4,48
+   if small{start,rows=0,4}
+   if work.Start!=start||work.Rows!=rows||work.Inputs!=4||len(j.cat.Frozen)!=5||work.Small!=small{
+    t.Fatalf("unexpected selection: %+v",work)
+   }
+   check:=func(got *Journal){
+    t.Helper()
+    entries,e:=got.Entries()
+    if e!=nil||!maps.EqualFunc(entries,want,bytes.Equal){t.Fatalf("receipt mismatch: %v",e)}
+   }
+   check(j)
+   if _,e=j.ResearchReclaimCompacted();e!=nil{t.Fatal(e)}
+   stage:=t.TempDir()
+   owner,_,e:=InstallDirectPair(ctx,root,"backup-prior",stage)
+   if e!=nil{t.Fatal(e)}
+   backup,e:=OpenBound(filepath.Join(stage,PeerName)+".generations",owner,false)
+   if e!=nil{t.Fatal(e)}
+   check(backup)
+   if e=backup.Close();e!=nil{t.Fatal(e)}
+   if e=j.Close();e!=nil{t.Fatal(e)}
+   reopened,e:=Open(root,false)
+   if e!=nil{t.Fatal(e)}
+   defer reopened.Close()
+   check(reopened)
+  })
+ }
+}
+
+func TestResearchMergeWindowCutChild(t *testing.T){
+ root:=os.Getenv("EF_SMALL_WINDOW_ROOT")
+ if root==""{return}
+ j,_:=windowFixture(t,root)
+ j.ResearchEnableSmallWindow()
+ j.SetResearchHook(func(point string){
+  if point!=os.Getenv("EF_SMALL_WINDOW_POINT"){return}
+  fmt.Println("WINDOW_CUT",point)
+  time.Sleep(40*time.Second)
+  panic("process was not stopped")
+ })
+ if _,e:=j.ResearchCompactFrozen(context.Background(),4);e!=nil{t.Fatal(e)}
+ t.Fatal("missed publication boundary")
+}
+
+func TestResearchMergeWindowCuts(t *testing.T){
+ for _,point:=range []string{"compact-before-authority","compact-after-authority"}{
+  t.Run(point,func(t *testing.T){
+   root:=filepath.Join(t.TempDir(),"journal")
+   ctx,cancel:=context.WithTimeout(context.Background(),25*time.Second)
+   defer cancel()
+   cmd:=exec.CommandContext(ctx,os.Args[0],"-test.run=^TestResearchMergeWindowCutChild$","-test.v")
+   cmd.Env=append(os.Environ(),"EF_SMALL_WINDOW_ROOT="+root,"EF_SMALL_WINDOW_POINT="+point)
+   pipe,e:=cmd.StdoutPipe()
+   if e!=nil{t.Fatal(e)}
+   cmd.Stderr=cmd.Stdout
+   if e=cmd.Start();e!=nil{t.Fatal(e)}
+   found:=false
+   lines:=bufio.NewScanner(pipe)
+   var log []string
+   for lines.Scan(){
+    line:=lines.Text()
+    if line=="WINDOW_CUT "+point{found=true;break}
+    log=append(log,line)
+   }
+   kill,wait:=cmd.Process.Kill(),cmd.Wait()
+   if !found||kill!=nil||wait==nil{t.Fatalf("unverified process cut: %q %v %v",log,kill,wait)}
+   j,e:=Open(root,false)
+   if e!=nil{t.Fatal(e)}
+   defer j.Close()
+   parts:=8
+   if point=="compact-after-authority"{parts=5}
+   entries,e:=j.Entries()
+   if e!=nil||len(j.cat.Frozen)!=parts||len(entries)!=52{
+    t.Fatalf("wrong recovered shape: %d parts, %d entries, %v",len(j.cat.Frozen),len(entries),e)
+   }
+   for id,value:=range entries{
+    if !bytes.Equal(value,bytes.Repeat([]byte(id),300)){t.Fatalf("receipt changed: %s",id)}
+   }
+  })
+ }
+}
