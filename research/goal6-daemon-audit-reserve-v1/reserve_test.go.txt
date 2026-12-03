@@ -1,0 +1,40 @@
+package service
+
+import (
+ "context"
+ "fmt"
+ "testing"
+ "time"
+)
+
+func testResearchAuditReserve(t *testing.T){
+ ctx,cancel:=context.WithCancel(context.Background())
+ defer cancel()
+ s:=&Service{}
+ q:=&backgroundFuzzQueue{ctx:ctx,service:s,jobs:make(chan backgroundFuzzJob,7),
+  labReserved:make(chan backgroundFuzzJob,1),dedup:make(map[string]time.Time)}
+ now:=time.Unix(200,0)
+ enqueue:=func(id,tenant string,at time.Time)bool{
+  return q.Enqueue(backgroundFuzzJob{id:id,dedupKey:id,tenantID:tenant,asOf:at})
+ }
+ for i:=range 7 {
+  if !enqueue(fmt.Sprint(i),researchEarlierTenant,now){t.Fatal("ordinary slot lost")}
+ }
+ if enqueue("ordinary-overflow",researchEarlierTenant,now){t.Fatal("ordinary used the reserve")}
+ if enqueue("outside-tenant","other",now.Add(time.Hour)){t.Fatal("other tenant used reserve")}
+ if !enqueue("history",researchEarlierTenant,now.Add(-time.Nanosecond)){t.Fatal("earlier work was not admitted")}
+ if enqueue("history","captures",now.Add(-time.Second)){t.Fatal("dedup failed")}
+ if enqueue("extra-history","captures",now.Add(-time.Second)){t.Fatal("reserve exceeded its capacity")}
+ if len(q.jobs)+len(q.labReserved)!=8||!q.labMaxCut.Equal(now){t.Fatal("bound or tenant isolation failed")}
+ credit:=true
+ s.activeRecalls.Store(1)
+ if _,ok:=q.researchAuditStart(&credit);ok||!credit{t.Fatal("busy admitted a job")}
+ s.activeRecalls.Store(0)
+ for _,expected:=range []string{"0","1","2","history","3","4","5","6"}{
+  job,ok:=q.researchAuditStart(&credit)
+  if !ok||job.id!=expected||credit{t.Fatalf("next=%q, expected %q, credit=%v",job.id,expected,credit)}
+  if _,ok:=q.researchAuditStart(&credit);ok{t.Fatal("second start used same credit")}
+  credit=true
+ }
+ if _,ok:=q.researchAuditStart(&credit);ok||!credit{t.Fatal("empty queue spent credit")}
+}

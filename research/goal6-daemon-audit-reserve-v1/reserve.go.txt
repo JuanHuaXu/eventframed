@@ -1,0 +1,58 @@
+package service
+
+import (
+ "os"
+ "time"
+)
+
+var researchAuditReserve=os.Getenv("EF_LAB_AUDIT_RESERVE")=="1"
+const researchEarlierTenant="captures"
+const researchOrdinaryFloor=3
+
+type researchAuditCohort struct {
+ Nominated,Accepted,Completed,Timely,Stale,Failed,Dropped,Dedup uint64
+}
+
+// Under queue.mu, use only the most advanced earlier nomination in this
+// enrolled tenant. This is a scheduling hint, never a snapshot certificate.
+func (q *backgroundFuzzQueue) researchAuditLane(job backgroundFuzzJob) int {
+ if job.tenantID!=researchEarlierTenant||job.asOf.IsZero(){return 0}
+ if job.asOf.Before(q.labMaxCut){return 1}
+ q.labMaxCut=job.asOf
+ return 0
+}
+
+func (q *backgroundFuzzQueue) researchAuditPick()(backgroundFuzzJob,bool){
+ if q.labReserved==nil{
+  select{case job:=<-q.jobs:return job,true;default:return backgroundFuzzJob{},false}
+ }
+ if len(q.jobs)==0||q.labOrdinarySince>=researchOrdinaryFloor{
+  select{
+  case job:=<-q.labReserved:q.labOrdinarySince=0;return job,true
+  default:
+  }
+ }
+ select{
+ case job:=<-q.jobs:
+  if q.labOrdinarySince<researchOrdinaryFloor{q.labOrdinarySince++}
+  return job,true
+ default:
+  // An ordinary enqueue can race the first check, but the single consumer
+  // cannot lose work or spend a second credit by trying the other lane.
+  select{
+  case job:=<-q.labReserved:q.labOrdinarySince=0;return job,true
+  default:return backgroundFuzzJob{},false
+  }
+ }
+}
+
+func (q *backgroundFuzzQueue) researchAuditResult(job backgroundFuzzJob, status string, age time.Duration){
+ c:=&q.labCohorts[job.labLane]
+ switch status{
+ case "completed":
+  c.Completed++
+  if age<=time.Second{c.Timely++}
+ case "stale":c.Stale++
+ default:c.Failed++
+ }
+}
