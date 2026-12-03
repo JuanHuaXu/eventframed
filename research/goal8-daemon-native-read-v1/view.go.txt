@@ -1,0 +1,189 @@
+package libravdbstore
+
+import (
+ "bytes"
+ "context"
+ "encoding/json"
+ "fmt"
+ "os"
+ "sync"
+ "sync/atomic"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/model"
+ "github.com/JuanHuaXu/eventframed/internal/store"
+ libra "github.com/xDarkicex/libravdb/libravdb"
+)
+
+var fixedReadEnabled=os.Getenv("EF_LAB_FIXED_READ")=="1"
+const pinnedNativeBytes=32<<20
+const pinnedPayloadBytes=4<<20
+const pinnedRowLimit=4096
+
+type pinnedPayload struct{id string;version uint64;encoded []byte}
+type pinnedCut struct{
+ root *libra.ResearchFlatView
+ cut time.Time
+ rows map[uint64]pinnedPayload
+ nativeBytes,payloadBytes int64
+ refs int
+ retired bool
+}
+func(v *pinnedCut) Test(ordinal uint64)bool{_,eligible:=v.rows[ordinal];return eligible}
+type fixedReadState struct{
+ mu sync.Mutex
+ view *pinnedCut
+ latest atomic.Pointer[time.Time]
+ rejection atomic.Pointer[string]
+ hits,searches,builds,rejected,invalidated,buildNS atomic.Uint64
+}
+func(f *fixedReadState) reject(reason string){f.rejection.Store(&reason);f.rejected.Add(1)}
+func(f *fixedReadState) failure()string{if why:=f.rejection.Load();why!=nil{return *why};return "no rejection recorded"}
+type fixedReadReport struct{
+ Hits,Searches,Stores,Capacity,Invalidated,BuildNS uint64
+ Entries int
+ Bytes,NativeBytes int64
+}
+func(f *fixedReadState) report()fixedReadReport{
+ f.mu.Lock();defer f.mu.Unlock()
+ r:=fixedReadReport{Hits:f.hits.Load(),Searches:f.searches.Load(),Stores:f.builds.Load(),Capacity:f.rejected.Load(),Invalidated:f.invalidated.Load(),BuildNS:f.buildNS.Load()}
+ if v:=f.view;v!=nil{r.Entries=len(v.rows);r.Bytes=v.payloadBytes;r.NativeBytes=v.nativeBytes}
+ return r
+}
+func(f *fixedReadState) collectLocked(){
+ if v:=f.view;v!=nil&&v.retired&&v.refs==0{v.root.Close();f.view=nil}
+}
+func(f *fixedReadState) clear(){
+ f.mu.Lock();defer f.mu.Unlock()
+ if v:=f.view;v!=nil&&!v.retired{v.retired=true;f.invalidated.Add(1)}
+ f.collectLocked()
+}
+func(f *fixedReadState) inserted(tenant string,at time.Time){
+ if tenant!="captures"{return}
+ if last:=f.latest.Load();last==nil||last.Before(at){f.latest.Store(&at)}
+ f.mu.Lock();defer f.mu.Unlock()
+ if v:=f.view;v!=nil&&!v.retired&&!at.After(v.cut){v.retired=true;f.invalidated.Add(1)}
+ f.collectLocked()
+}
+func(f *fixedReadState) acquire(cut time.Time)(*pinnedCut,bool){
+ f.mu.Lock();defer f.mu.Unlock()
+ if f.view==nil{return nil,true}
+ if f.view.retired||!f.view.cut.Equal(cut){return nil,false}
+ f.view.refs++
+ return f.view,false
+}
+func(f *fixedReadState) release(v *pinnedCut){
+ f.mu.Lock();defer f.mu.Unlock()
+ v.refs--
+ f.collectLocked()
+}
+func(s *Store) buildPinnedCut(ctx context.Context,tenant string,cut time.Time)*pinnedCut{
+ s.writeMu.RLock();defer s.writeMu.RUnlock()
+ s.eventMu.RLock();defer s.eventMu.RUnlock()
+ f:=&s.fixedRead
+ f.mu.Lock();defer f.mu.Unlock()
+ if v:=f.view;v!=nil{
+  if v.retired||!v.cut.Equal(cut){return nil}
+  v.refs++;return v
+ }
+ started:=time.Now()
+ defer func(){f.buildNS.Add(uint64(time.Since(started).Nanoseconds()))}()
+ coll,err:=s.collection(ctx,tenant)
+ if err!=nil{return nil}
+ live:=coll.Stats(ctx).LiveRecordCount
+ if live>pinnedRowLimit{f.reject("inventory cap");return nil}
+ root,n:=coll.ResearchPinFlat(pinnedNativeBytes)
+ if root==nil{f.reject(fmt.Sprintf("no native pin (charged %d)",n));return nil}
+ v:=&pinnedCut{root:root,cut:cut,rows:make(map[uint64]pinnedPayload),nativeBytes:n,refs:1}
+ visited:=0
+ err=coll.Iterate(ctx,func(r libra.Record)error{
+  if err:=ctx.Err();err!=nil{return err}
+  visited++
+  if visited>live{return fmt.Errorf("unexpected inventory growth")}
+  e,err:=decodeStoredEvent(r.Metadata,true)
+  if err!=nil||e.ID!=r.ID||e.TenantID!=tenant||e.AvailableAt.IsZero(){return fmt.Errorf("unverified payload")}
+  if e.AvailableAt.After(cut){return nil}
+  if !root.VerifyStorageRow(r){return fmt.Errorf("pinned native vector cannot be bound to storage row")}
+  e.Embedding=nil
+  encoded,err:=json.Marshal(e)
+  if err!=nil{return err}
+  ord:=uint64(r.Ordinal)
+  if _,exists:=v.rows[ord];exists{return fmt.Errorf("duplicate ordinal")}
+  v.payloadBytes+=int64(len(encoded)+len(r.ID))
+  if v.payloadBytes>pinnedPayloadBytes{return fmt.Errorf("payload quota")}
+  v.rows[ord]=pinnedPayload{r.ID,r.Version,encoded}
+  return nil
+ })
+ if err!=nil||visited!=live{root.Close();f.reject(fmt.Sprintf("inventory: %d/%d: %v",visited,live,err));return nil}
+ f.view=v
+ f.builds.Add(1)
+ return v
+}
+func(s *Store) ResearchFixedRead(ctx context.Context,tenant string,q []float32,cut time.Time,limit int)([]store.SearchResult,model.PredictiveGraph,model.Snapshot,bool,error){
+ var graph model.PredictiveGraph
+ var snap model.Snapshot
+ f:=&s.fixedRead
+ latest:=f.latest.Load()
+ if !fixedReadEnabled||tenant!="captures"||latest==nil||!cut.Before(*latest)||len(q)!=s.config.Dimension||limit<=0||limit>128{
+  return nil,graph,snap,false,nil
+ }
+ if err:=ctx.Err();err!=nil{return nil,graph,snap,true,err}
+ v,build:=f.acquire(cut)
+ if build{v=s.buildPinnedCut(ctx,tenant,cut)}
+ fallback:=func()([]store.SearchResult,model.PredictiveGraph,model.Snapshot,bool,error){
+  f.searches.Add(1);return nil,graph,snap,false,nil
+ }
+ if v==nil{return fallback()}
+ defer f.release(v)
+ var result []store.SearchResult
+ if want:=min(limit,len(v.rows));want>0{
+  raw,err:=v.root.Search(ctx,q,want,v)
+  if err!=nil||len(raw)!=want{f.reject(fmt.Sprintf("native scan count %d/%d: %v",len(raw),want,err));return fallback()}
+  result=make([]store.SearchResult,len(raw))
+  for i,r:=range raw{
+   p,ok:=v.rows[uint64(r.Ordinal)]
+   if !ok||p.id!=r.ID||r.Version!=0&&p.version!=r.Version{f.reject(fmt.Sprintf("native ordinal/version %d: %s@%d != %s@%d",r.Ordinal,p.id,p.version,r.ID,r.Version));return fallback()}
+   if err:=json.Unmarshal(p.encoded,&result[i].Event);err!=nil{f.reject("payload decode");return fallback()}
+   result[i].Similarity=float64(r.Score)
+  }
+ }
+ // The lease protects memory, not logical validity. Recheck the published
+ // identity under the same store fence that orders durable event mutation.
+ s.writeMu.RLock()
+ f.mu.Lock();valid:=f.view==v&&!v.retired;f.mu.Unlock()
+ if !valid{s.writeMu.RUnlock();return fallback()}
+ snap=s.snapshot
+ g:=s.researchGraphState.view.Load()
+ if g==nil||g.tenant!=tenant||g.snapshot!=snap{
+  var err error
+  graph,err=s.getPredictiveGraphLocked(ctx,tenant)
+  s.writeMu.RUnlock()
+  if err!=nil{return nil,graph,snap,true,err}
+ }else{
+  s.writeMu.RUnlock()
+  s.researchGraphState.hits.Add(1)
+  graph=researchCloneDaemonGraph(g.graph)
+ }
+ f.hits.Add(1)
+ return result,graph,snap,true,nil
+}
+
+func(s *Store) researchCheckFreshReadEpoch(ctx context.Context,tenant string,e model.Event)error{
+ cut:=time.Unix(1700000060,0).UTC()
+ original,_,before,used,err:=s.ResearchFixedRead(ctx,tenant,e.Embedding,cut,20)
+ if err!=nil||!used||len(original)!=20{return fmt.Errorf("pinned epoch setup: %v",err)}
+ future:=e
+ future.ID="postflight-epoch-future"
+ future.AvailableAt=cut.Add(200*time.Second)
+ future.ObservedAt=future.AvailableAt.Add(-time.Second)
+ future.OccurredAt=future.AvailableAt.Add(-2*time.Second)
+ committed,err:=s.Put(ctx,future,e.Embedding,"future-only-epoch-proof")
+ if err!=nil||committed.Duplicate||committed.Snapshot.EvidenceEpoch<=before.EvidenceEpoch{return fmt.Errorf("future-only Capture: %v",err)}
+ hits:=s.fixedRead.hits.Load()
+ cached,_,after,used,err:=s.ResearchFixedRead(ctx,tenant,e.Embedding,cut,20)
+ if err!=nil||!used||after!=committed.Snapshot||s.fixedRead.hits.Load()!=hits+1{return fmt.Errorf("pinned fresh decision epoch: %v",err)}
+ a,aErr:=json.Marshal(original)
+ b,bErr:=json.Marshal(cached)
+ if aErr!=nil||bErr!=nil||!bytes.Equal(a,b){return fmt.Errorf("future-only Capture changed pinned results")}
+ return nil
+}

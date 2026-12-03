@@ -1,0 +1,64 @@
+package libravdbstore
+
+import (
+ "context"
+ "slices"
+ "path/filepath"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/testutil"
+)
+
+func TestResearchPinnedCutRetirement(t *testing.T){
+ ctx:=context.Background()
+ savedFlat,savedView:=researchFlatCaptures,fixedReadEnabled
+ researchFlatCaptures,fixedReadEnabled=true,true
+ defer func(){researchFlatCaptures,fixedReadEnabled=savedFlat,savedView}()
+ s,err:=Open(Config{Path:filepath.Join(t.TempDir(),"test.libra"),Dimension:4,Quantization:"none",EmbeddingModel:"pinned-cut-test"})
+ if err!=nil{t.Fatal(err)}
+ defer s.Close()
+ cut:=time.Unix(1700000060,0).UTC()
+ const tenant="captures"
+ q:=[]float32{1,0,0,0}
+ put:=func(id string,at time.Time)error{
+  e:=testutil.Event(id,"public lease fixture "+id,at)
+  e.TenantID=tenant
+  _,err:=s.Put(ctx,e,q,id)
+  return err
+ }
+ if err:=put("visible-before",cut);err!=nil{t.Fatal(err)}
+ if err:=put("outside-cut",cut.Add(time.Second));err!=nil{t.Fatal(err)}
+ first,_,_,used,err:=s.ResearchFixedRead(ctx,tenant,q,cut,5)
+ if err!=nil||!used||len(first)!=1||first[0].Event.ID!="visible-before"{t.Fatalf("initial view: %v, %v (%s)",first,err,s.fixedRead.failure())}
+ old,_:=s.fixedRead.acquire(cut)
+ if old==nil{t.Fatal("the initial view was not retained")}
+ freed:=false
+ defer func(){if !freed{s.fixedRead.release(old)}}()
+ coll,err:=s.collection(ctx,tenant)
+ if err!=nil{t.Fatal(err)}
+ stored,err:=coll.Get(ctx,"visible-before")
+ if err!=nil||!old.root.VerifyStorageRow(stored){t.Fatalf("stored vector did not attest: %v",err)}
+ wrong:=stored
+ wrong.Vector=slices.Clone(stored.Vector)
+ wrong.Vector[0]=-wrong.Vector[0]
+ if old.root.VerifyStorageRow(wrong){t.Fatal("ID and ordinal cannot attest a different vector")}
+ wrong=stored
+ wrong.ID="outside-cut"
+ if old.root.VerifyStorageRow(wrong){t.Fatal("vector and ordinal cannot attest a different ID")}
+ done:=make(chan error,1)
+ go func(){done<-put("visible-after",cut)}()
+ select{
+ case err:=<-done:if err!=nil{t.Fatal(err)}
+ case <-time.After(3*time.Second):t.Fatal("backfill blocked on retired reader")
+ }
+ raw,err:=old.root.Search(ctx,q,2,old)
+ if err!=nil||len(raw)!=1||raw[0].ID!="visible-before"{t.Fatalf("old lease lost its original data: %v, %v",raw,err)}
+ if _,_,_,used,err:=s.ResearchFixedRead(ctx,tenant,q,cut,5);used||err!=nil{t.Fatal("a retired view served or was replaced while its bytes were pinned")}
+ if r:=s.fixedRead.report();r.NativeBytes<=0||r.Entries!=1{t.Fatal("retirement hid retained bytes before release")}
+ s.fixedRead.release(old)
+ freed=true
+ if r:=s.fixedRead.report();r.NativeBytes!=0||r.Entries!=0{t.Fatal("retired lease was not released")}
+ fresh,_,_,used,err:=s.ResearchFixedRead(ctx,tenant,q,cut,5)
+ if err!=nil||!used||len(fresh)!=2{t.Fatalf("rebuilt view did not include the backfill: %v, %v",fresh,err)}
+}
