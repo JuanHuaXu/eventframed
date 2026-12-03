@@ -1,0 +1,26 @@
+=== RUN   TestResearchCompactPressure
+=== RUN   TestResearchCompactPressure/control
+COMPACT_TRIAL {"live_frozen":40,"max_frozen_before_merge":40,"merges":null,"mode":"control","offers":[{"rotation":8,"acks":94,"status":"sealed"},{"rotation":16,"acks":206,"status":"sealed"},{"rotation":24,"acks":324,"status":"sealed"},{"rotation":32,"acks":448,"status":"budget"},{"rotation":40,"acks":553,"status":"budget"}],"reclaimed":0,"restored":3,"retained_link_names":48,"root_parts":41,"writer_count":566,"writer_p99_ns":8394583}
+=== RUN   TestResearchCompactPressure/compact
+COMPACT_TRIAL {"live_frozen":10,"max_frozen_before_merge":13,"merges":[{"Inputs":4,"Rows":39,"Build":35185708,"Publish":7102375},{"Inputs":4,"Rows":70,"Build":41222167,"Publish":8380875},{"Inputs":4,"Rows":83,"Build":41132291,"Publish":7001625},{"Inputs":4,"Rows":71,"Build":39562791,"Publish":7662458},{"Inputs":4,"Rows":82,"Build":41956125,"Publish":8404584},{"Inputs":4,"Rows":71,"Build":41015458,"Publish":7580291},{"Inputs":4,"Rows":93,"Build":42578042,"Publish":6181292},{"Inputs":4,"Rows":72,"Build":39356750,"Publish":7358750},{"Inputs":4,"Rows":92,"Build":37845375,"Publish":8281709},{"Inputs":4,"Rows":65,"Build":36356541,"Publish":7915292}],"mode":"compact","offers":[{"rotation":8,"acks":131,"status":"sealed"},{"rotation":16,"acks":273,"status":"sealed"},{"rotation":24,"acks":421,"status":"sealed"},{"rotation":32,"acks":578,"status":"sealed"},{"rotation":40,"acks":723,"status":"sealed"}],"reclaimed":40,"restored":5,"retained_link_names":30,"root_parts":11,"writer_count":748,"writer_p99_ns":8121125}
+--- PASS: TestResearchCompactPressure (8.95s)
+    --- PASS: TestResearchCompactPressure/control (3.40s)
+    --- PASS: TestResearchCompactPressure/compact (5.55s)
+=== RUN   TestResearchCompactArchiveLease
+--- PASS: TestResearchCompactArchiveLease (0.31s)
+=== RUN   TestResearchCompactWriterProgress
+--- PASS: TestResearchCompactWriterProgress (0.16s)
+=== RUN   TestResearchCompactCutChild
+--- PASS: TestResearchCompactCutChild (0.00s)
+=== RUN   TestResearchCompactProcessCuts
+=== RUN   TestResearchCompactProcessCuts/compact-before-authority
+=== RUN   TestResearchCompactProcessCuts/compact-after-authority
+--- PASS: TestResearchCompactProcessCuts (0.55s)
+    --- PASS: TestResearchCompactProcessCuts/compact-before-authority (0.28s)
+    --- PASS: TestResearchCompactProcessCuts/compact-after-authority (0.27s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/journalgen	11.170s
+=== RUN   TestResearchLocalCompactedPair
+--- PASS: TestResearchLocalCompactedPair (0.46s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/store/libravdbstore	1.742s

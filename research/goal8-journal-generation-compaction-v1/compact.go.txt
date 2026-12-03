@@ -1,0 +1,221 @@
+package journalgen
+
+import (
+ "context"
+ "database/sql"
+ "encoding/json"
+ "errors"
+ "fmt"
+ "os"
+ "path/filepath"
+ "slices"
+ "strings"
+ "time"
+
+ "golang.org/x/sys/unix"
+)
+
+type ResearchCompactStats struct {
+ Inputs int
+ Rows int
+ Build time.Duration
+ Publish time.Duration
+}
+
+// Set once before starting a disposable research fixture.
+func (j *Journal) ResearchLocalArchivedParts(){j.localFrozen=true}
+
+func cloneFrozen(ctx context.Context,root,bundle string,parts []Part)error{
+ dest,e:=os.Open(bundle)
+ if e!=nil{return e}
+ defer dest.Close()
+ for _,p:=range parts{
+  if e:=ctx.Err();e!=nil{return e}
+  if !validName(p.Name){return errors.New("invalid frozen clone name")}
+  from:=filepath.Join(root,p.Name)
+  in,e:=os.OpenFile(from,os.O_RDONLY|unix.O_NOFOLLOW|unix.O_NONBLOCK,0)
+  if e!=nil{return e}
+  e=func()error{
+   defer in.Close()
+   info,e:=in.Stat()
+   if e!=nil{return e}
+   if !info.Mode().IsRegular()||info.Size()!=p.Bytes{return errors.New("frozen clone source changed")}
+   return unix.Fclonefileat(int(in.Fd()),int(dest.Fd()),p.Name,unix.CLONE_NOFOLLOW)
+  }()
+  if e!=nil{return e}
+  if e=syncFile(filepath.Join(bundle,p.Name));e!=nil{return e}
+ }
+ if e:=ctx.Err();e!=nil{return e}
+ return syncFile(bundle)
+}
+
+func copyCompactPart(ctx context.Context,root,owner string,p Part,ins *sql.Stmt,
+ ids *[]string, want *witness)error{
+ path:=filepath.Join(root,p.Name)
+ got,e:=component(path)
+ if e!=nil{return e}
+ if got!=p{return errors.New("compact source digest mismatch")}
+ if _,e=directPartStats(ctx,path,owner);e!=nil{return e}
+ db,e:=dbOpen(path,true)
+ if e!=nil{return e}
+ defer db.Close()
+ rows,e:=db.QueryContext(ctx,"SELECT id,payload FROM receipts")
+ if e!=nil{return e}
+ defer rows.Close()
+ for rows.Next(){
+  var id string
+  var payload []byte
+  if e=rows.Scan(&id,&payload);e!=nil{return e}
+  if len(*ids)>=directRows||len(id)>directID||len(payload)>directPayload{return ErrDirectBudget}
+  if _,e=ins.ExecContext(ctx,id,payload);e!=nil{return e}
+  *ids=append(*ids,id)
+  want.add(id,payload)
+ }
+ return rows.Err()
+}
+
+func buildCompact(ctx context.Context,root,name,owner string,parts []Part)([]string,Part,error){
+ path:=filepath.Join(root,name)
+ db,e:=openActive(path,owner)
+ if e!=nil{return nil,Part{},e}
+ var ids []string
+ var want witness
+ e=func()error{
+  tx,e:=db.BeginTx(ctx,nil)
+  if e!=nil{return e}
+  defer tx.Rollback()
+  ins,e:=tx.PrepareContext(ctx,"INSERT INTO receipts VALUES (?,?)")
+  if e!=nil{return e}
+  defer ins.Close()
+  for _,p:=range parts{
+   if e=copyCompactPart(ctx,root,owner,p,ins,&ids,&want);e!=nil{return e}
+  }
+  if e=ins.Close();e!=nil{return e}
+  return tx.Commit()
+ }()
+ if e=errors.Join(e,db.Close());e!=nil{return nil,Part{},e}
+ if e=syncFile(path);e!=nil{return nil,Part{},e}
+ part,e:=checkedPart(root,owner,pendingPart{Name:name,Witness:want})
+ return ids,part,e
+}
+
+// Return whether rename made the authority visible even if directory sync
+// subsequently fails. In that case preserve both sets of files.
+func publishCompact(root string,next catalog)(bool,error){
+ f,e:=os.CreateTemp(root,".compact-authority-")
+ if e!=nil{return false,e}
+ defer os.Remove(f.Name())
+ if e=errors.Join(json.NewEncoder(f).Encode(next),f.Sync(),f.Close());e!=nil{return false,e}
+ if e=os.Rename(f.Name(),filepath.Join(root,authority));e!=nil{return false,e}
+ return true,syncFile(root)
+}
+
+func (j *Journal) ResearchCompactFrozen(ctx context.Context,n int)(s ResearchCompactStats,e error){
+ if n<2||n>4{return s,ErrDirectBudget}
+ j.compacting.Lock()
+ defer j.compacting.Unlock()
+ j.mu.Lock()
+ if j.db==nil||j.cat.Pending!=nil||len(j.cat.Frozen)<n{
+  j.mu.Unlock()
+  return s,ErrPending
+ }
+ start:=len(j.cat.Frozen)-n
+ parts:=append([]Part{},j.cat.Frozen[start:]...)
+ owner:=j.cat.Owner
+ j.mu.Unlock()
+ var bytes int64
+ for _,p:=range parts{
+  if p.Bytes<=0||p.Bytes>128<<20-bytes{return s,ErrDirectBudget}
+  bytes+=p.Bytes
+ }
+ if e=ctx.Err();e!=nil{return s,e}
+ began:=time.Now()
+ name,e:=makePart(j.root,owner)
+ if e!=nil{return s,e}
+ visible:=false
+ defer func(){if !visible{_ =os.Remove(filepath.Join(j.root,name))}}()
+ ids,merged,e:=buildCompact(ctx,j.root,name,owner,parts)
+ if e!=nil{return s,e}
+ s.Inputs,s.Rows,s.Build=n,len(ids),time.Since(began)
+ if !j.rotating.TryLock(){return s,ErrPending}
+ defer j.rotating.Unlock()
+ j.mu.Lock()
+ if j.db==nil||j.cat.Pending!=nil||j.cat.Owner!=owner||len(j.cat.Frozen)<start+n||
+  !slices.Equal(j.cat.Frozen[start:start+n],parts){
+  j.mu.Unlock()
+  return s,ErrPending
+ }
+ old:=make(map[string]bool,n)
+ for _,p:=range parts{old[p.Name]=true}
+ for _,id:=range ids{
+  if !old[j.ids[id]]{j.mu.Unlock();return s,errors.New("compact ID authority changed")}
+ }
+ next:=j.cat
+ next.Frozen=append(append(append([]Part{},j.cat.Frozen[:start]...),merged),j.cat.Frozen[start+n:]...)
+ j.mu.Unlock()
+ if e=ctx.Err();e!=nil{return s,e}
+ j.checkpoint("compact-before-authority")
+ began=time.Now()
+ visible,e=publishCompact(j.root,next)
+ s.Publish=time.Since(began)
+ if !visible{return s,e}
+ if e==nil{j.checkpoint("compact-after-authority")}
+ j.mu.Lock()
+ j.cat=next
+ for _,id:=range ids{j.ids[id]=merged.Name}
+ if e==nil{j.retired=append(j.retired,parts...)}
+ j.mu.Unlock()
+ return s,e
+}
+
+func legacyArchivePins(root string)(map[string]bool,error){
+ dirs,e:=os.ReadDir(root)
+ if e!=nil{return nil,e}
+ pins:=make(map[string]bool)
+ for _,d:=range dirs{
+  if !strings.HasPrefix(d.Name(),"backup-"){continue}
+  if !d.IsDir(){return nil,errors.New("unexpected archive directory")}
+  path:=filepath.Join(root,d.Name(),archiveSeal)
+  info,e:=os.Lstat(path)
+  if errors.Is(e,os.ErrNotExist){continue}
+  if e!=nil{return nil,e}
+  if !info.Mode().IsRegular()||info.Size()>directManifest{return nil,errors.New("invalid archive during reclaim")}
+  var m manifest
+  if e=load(path,&m);e!=nil{return nil,e}
+  if m.LocalFrozen{continue}
+  for _,p:=range m.Frozen{
+   if !validName(p.Name){return nil,fmt.Errorf("invalid legacy reference: %q",p.Name)}
+   pins[p.Name]=true
+  }
+ }
+ return pins,nil
+}
+
+func (j *Journal) ResearchReclaimCompacted()(int,error){
+ j.compacting.Lock()
+ defer j.compacting.Unlock()
+ j.mu.Lock()
+ epoch:=j.archiveEpoch
+ if j.db==nil||j.archiveLeases!=0||len(j.retired)==0{j.mu.Unlock();return 0,nil}
+ j.mu.Unlock()
+ pins,e:=legacyArchivePins(j.root)
+ if e!=nil{return 0,e}
+ j.mu.Lock()
+ defer j.mu.Unlock()
+ if epoch!=j.archiveEpoch||j.archiveLeases!=0{return 0,nil}
+ n,attempts:=0,0
+ remain:=j.retired[:0]
+ var removeErr error
+ for _,p:=range j.retired{
+  if pins[p.Name]||attempts==4{remain=append(remain,p);continue}
+  attempts++
+  if e=os.Remove(filepath.Join(j.root,p.Name));e!=nil&&!errors.Is(e,os.ErrNotExist){
+   removeErr=errors.Join(removeErr,e)
+   remain=append(remain,p)
+   continue
+  }
+  n++
+ }
+ j.retired=remain
+ return n,removeErr
+}

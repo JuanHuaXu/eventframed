@@ -1,0 +1,32 @@
+=== RUN   TestResearchCompactPressure
+=== RUN   TestResearchCompactPressure/control
+COMPACT_TRIAL {"live_frozen":40,"max_frozen_before_merge":40,"merges":null,"mode":"control","offers":[{"rotation":8,"acks":97,"status":"sealed"},{"rotation":16,"acks":214,"status":"sealed"},{"rotation":24,"acks":357,"status":"sealed"},{"rotation":32,"acks":510,"status":"budget"},{"rotation":40,"acks":644,"status":"budget"}],"reclaimed":0,"restored":3,"retained_part_names":48,"root_parts":41,"writer_count":686,"writer_p99_ns":8279292}
+=== RUN   TestResearchCompactPressure/compact
+COMPACT_TRIAL {"live_frozen":10,"max_frozen_before_merge":13,"merges":[{"Inputs":4,"Rows":37,"Build":35273292,"Publish":6969167},{"Inputs":4,"Rows":68,"Build":41111916,"Publish":8508041},{"Inputs":4,"Rows":88,"Build":39494875,"Publish":7365750},{"Inputs":4,"Rows":72,"Build":36645209,"Publish":8353875},{"Inputs":4,"Rows":90,"Build":42761417,"Publish":8382708},{"Inputs":4,"Rows":70,"Build":38072917,"Publish":8313000},{"Inputs":4,"Rows":100,"Build":43536584,"Publish":7038459},{"Inputs":4,"Rows":73,"Build":39660875,"Publish":7586916},{"Inputs":4,"Rows":103,"Build":42395083,"Publish":8273875},{"Inputs":4,"Rows":72,"Build":36007625,"Publish":7581708}],"mode":"compact","offers":[{"rotation":8,"acks":126,"status":"sealed"},{"rotation":16,"acks":277,"status":"sealed"},{"rotation":24,"acks":428,"status":"sealed"},{"rotation":32,"acks":593,"status":"sealed"},{"rotation":40,"acks":758,"status":"sealed"}],"reclaimed":40,"restored":5,"retained_part_names":30,"root_parts":11,"writer_count":796,"writer_p99_ns":7970042}
+--- PASS: TestResearchCompactPressure (9.74s)
+    --- PASS: TestResearchCompactPressure/control (3.98s)
+    --- PASS: TestResearchCompactPressure/compact (5.76s)
+=== RUN   TestResearchCompactArchiveLease
+--- PASS: TestResearchCompactArchiveLease (0.31s)
+=== RUN   TestResearchCompactWriterProgress
+--- PASS: TestResearchCompactWriterProgress (0.17s)
+=== RUN   TestResearchCompactArchiveIsolation
+=== RUN   TestResearchCompactArchiveIsolation/hard-links-share-mutations
+=== RUN   TestResearchCompactArchiveIsolation/cloned-archive-isolated
+--- PASS: TestResearchCompactArchiveIsolation (0.08s)
+    --- PASS: TestResearchCompactArchiveIsolation/hard-links-share-mutations (0.00s)
+    --- PASS: TestResearchCompactArchiveIsolation/cloned-archive-isolated (0.08s)
+=== RUN   TestResearchCompactCutChild
+--- PASS: TestResearchCompactCutChild (0.00s)
+=== RUN   TestResearchCompactProcessCuts
+=== RUN   TestResearchCompactProcessCuts/compact-before-authority
+=== RUN   TestResearchCompactProcessCuts/compact-after-authority
+--- PASS: TestResearchCompactProcessCuts (0.58s)
+    --- PASS: TestResearchCompactProcessCuts/compact-before-authority (0.29s)
+    --- PASS: TestResearchCompactProcessCuts/compact-after-authority (0.29s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/journalgen	12.072s
+=== RUN   TestResearchLocalCompactedPair
+--- PASS: TestResearchLocalCompactedPair (0.46s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/store/libravdbstore	1.753s

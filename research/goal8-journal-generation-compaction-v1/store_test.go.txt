@@ -1,0 +1,42 @@
+package libravdbstore
+
+import (
+ "context"
+ "errors"
+ "fmt"
+ "path/filepath"
+ "testing"
+
+ "github.com/JuanHuaXu/eventframed/internal/model"
+ "github.com/JuanHuaXu/eventframed/internal/store"
+)
+
+func TestResearchLocalCompactedPair(t *testing.T){
+ ctx:=context.Background()
+ root:=t.TempDir()
+ s:=openTest(t,filepath.Join(root,"source.libra"),"generation-create")
+ defer s.Close()
+ s.ResearchEnableDirectSeal()
+ s.gen.ResearchLocalArchivedParts()
+ var cutoff []model.BayesianJournalEntry
+ for i:=0;i<4;i++{
+  cutoff=append(cutoff,pairPut(t,s,fmt.Sprintf("before-%d",i)))
+  if _,e:=s.ResearchRotateAuthority(true,true);e!=nil{t.Fatal(e)}
+ }
+ if _,_,e:=s.ResearchGenerationPairAfterProof(ctx,"backup-precompact",nil);e!=nil{t.Fatal(e)}
+ if _,e:=s.gen.ResearchCompactFrozen(ctx,4);e!=nil{t.Fatal(e)}
+ if n,e:=s.gen.ResearchReclaimCompacted();e!=nil||n!=4{t.Fatalf("reclaim %d: %v",n,e)}
+ late:=pairPut(t,s,"after-seal")
+ dest:=filepath.Join(root,"restored")
+ x,e:=s.ResearchRestoreDirect(ctx,"backup-precompact",dest,recoveryConfig("",""))
+ if e!=nil{t.Fatal(e)}
+ for _,r:=range cutoff{matchPair(t,x,r)}
+ if _,e=x.GetBayesianJournal(ctx,late.TenantID,late.ID);!errors.Is(e,store.ErrJournalNotFound){
+  t.Fatalf("restored a post-seal receipt: %v",e)
+ }
+ fresh:=pairPut(t,x,"new-restored-write")
+ if e=x.Close();e!=nil{t.Fatal(e)}
+ x=openTest(t,filepath.Join(dest,"corpus.libra"),"generation-open")
+ defer x.Close()
+ matchPair(t,x,fresh)
+}

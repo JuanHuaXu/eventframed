@@ -1,0 +1,328 @@
+package journalgen
+
+import (
+ "bufio"
+ "bytes"
+ "context"
+ "encoding/json"
+ "errors"
+ "fmt"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "slices"
+ "strings"
+ "sync/atomic"
+ "testing"
+ "time"
+)
+
+func compactPayload(id string)[]byte{return []byte(strings.Repeat(id+"-",18))}
+func compactPut(t *testing.T,j *Journal,id string){
+ t.Helper()
+ if e:=j.Put(id,compactPayload(id));e!=nil{t.Fatal(e)}
+}
+func compactRotate(t *testing.T,j *Journal){
+ t.Helper()
+ if _,e:=j.RotateBothAuthorities(true,true);e!=nil{t.Fatal(e)}
+}
+func compactExpect(t *testing.T,j *Journal,id string){
+ t.Helper()
+ value,e:=j.Lookup(id)
+ if e!=nil||!bytes.Equal(value,compactPayload(id)){t.Fatalf("receipt %s: %v",id,e)}
+}
+func verifyCompactPair(t *testing.T,root,bundle string,rotations,acks int){
+ t.Helper()
+ stage:=t.TempDir()
+ owner,_,e:=InstallDirectPair(context.Background(),root,bundle,stage)
+ if e!=nil{t.Fatal(e)}
+ p,e:=OpenBound(filepath.Join(stage,PeerName)+".generations",owner,false)
+ if e!=nil{t.Fatal(e)}
+ defer p.Close()
+ for i:=1;i<=rotations;i++{compactExpect(t,p,fmt.Sprintf("rotate-%02d",i))}
+ for i:=1;i<=acks;i++{compactExpect(t,p,fmt.Sprintf("append-%05d",i))}
+ if _,e=p.Lookup(fmt.Sprintf("rotate-%02d",rotations+1));e==nil{t.Fatal("restore included a later rotation")}
+}
+
+func TestResearchCompactPressure(t *testing.T){
+ for _,on:=range []bool{false,true}{
+  name:="control"
+  if on{name="compact"}
+  t.Run(name,func(t *testing.T){
+   ctx,cancel:=context.WithTimeout(context.Background(),45*time.Second)
+   defer cancel()
+   root:=filepath.Join(t.TempDir(),"journal")
+   j,e:=Open(root,true)
+   if e!=nil{t.Fatal(e)}
+   defer j.Close()
+   j.ResearchEnableDirectSeal()
+   j.ResearchLocalArchivedParts()
+   var ack atomic.Int64
+   stop:=make(chan struct{})
+   type writer struct{ns []int64; err error}
+   done:=make(chan writer,1)
+   go func(){
+    tick:=time.NewTicker(2*time.Millisecond)
+    defer tick.Stop()
+    var w writer
+    defer func(){done<-w}()
+    for {
+     select{
+     case <-stop:return
+     case <-ctx.Done():w.err=ctx.Err();return
+     case <-tick.C:
+     }
+     id:=fmt.Sprintf("append-%05d",ack.Load()+1)
+     begin:=time.Now()
+     for {
+      w.err=j.Put(id,compactPayload(id))
+      if !errors.Is(w.err,ErrInitialWritePaused){break}
+      if w.err=j.WaitInitialWrite(ctx);w.err!=nil{return}
+     }
+     if w.err!=nil{return}
+     ack.Add(1)
+     w.ns=append(w.ns,time.Since(begin).Nanoseconds())
+    }
+   }()
+   joined:=false
+   defer func(){if !joined{close(stop);<-done}}()
+   type offer struct{
+    Rotation int `json:"rotation"`
+    Acks int `json:"acks"`
+    Status string `json:"status"`
+   }
+   var offers []offer
+   var merges []ResearchCompactStats
+   reclaimed:=0
+   maxParts:=0
+   for i:=1;i<=40;i++{
+    compactPut(t,j,fmt.Sprintf("rotate-%02d",i))
+    compactRotate(t,j)
+    maxParts=max(maxParts,len(j.cat.Frozen))
+    if on&&i%4==0{
+     c,e:=j.ResearchCompactFrozen(ctx,4)
+     if e!=nil{t.Fatal(e)}
+     merges=append(merges,c)
+     n,e:=j.ResearchReclaimCompacted()
+     if e!=nil{t.Fatal(e)}
+     reclaimed+=n
+    }
+    if i%8==0{
+     n:=int(ack.Load())
+     b:=fmt.Sprintf("backup-rotate-%02d",i)
+     _,_,e:=j.ArchiveAfterProof(ctx,b,directTestPeer,nil,nil)
+     status:="sealed"
+     if errors.Is(e,ErrDirectBudget){
+      status="budget"
+      if _,e=os.Lstat(filepath.Join(root,b,archiveSeal));!errors.Is(e,os.ErrNotExist){t.Fatalf("refusal sealed: %v",e)}
+      if e=CancelUnsealedPair(root,b);e!=nil{t.Fatal(e)}
+     }else if e!=nil{t.Fatal(e)}
+     offers=append(offers,offer{i,n,status})
+    }
+   }
+   close(stop)
+   w:=<-done
+   joined=true
+   if w.err!=nil||len(w.ns)==0{t.Fatalf("append writer: %+v",w.err)}
+   slices.Sort(w.ns)
+   nP99:=(99*len(w.ns)+99)/100-1
+   live:=len(j.cat.Frozen)
+   if e=j.Close();e!=nil{t.Fatal(e)}
+   check,e:=Open(root,false)
+   if e!=nil{t.Fatal(e)}
+   for i:=1;i<=40;i++{compactExpect(t,check,fmt.Sprintf("rotate-%02d",i))}
+   for i:=1;i<=int(ack.Load());i++{compactExpect(t,check,fmt.Sprintf("append-%05d",i))}
+   if e=check.Close();e!=nil{t.Fatal(e)}
+   restored,partNames:=0,0
+   for _,b:=range offers{
+    if b.Status=="budget"{continue}
+    bundle:=fmt.Sprintf("backup-rotate-%02d",b.Rotation)
+    verifyCompactPair(t,root,bundle,b.Rotation,b.Acks)
+    files,e:=os.ReadDir(filepath.Join(root,bundle))
+    if e!=nil{t.Fatal(e)}
+    for _,f:=range files{if validName(f.Name()){partNames++}}
+    restored++
+   }
+   want:=3
+   if on{want=5}
+   if restored!=want{t.Fatalf("unexpected restore count: %d, want %d",restored,want)}
+   files,e:=os.ReadDir(root)
+   if e!=nil{t.Fatal(e)}
+   rootParts:=0
+   for _,f:=range files{if validName(f.Name()){rootParts++}}
+   if rootParts!=live+1{t.Fatalf("unexpected live root footprint: %d vs %d",rootParts,live+1)}
+   blob,e:=json.Marshal(map[string]any{"mode":name,"offers":offers,"restored":restored,
+    "max_frozen_before_merge":maxParts,"live_frozen":live,"root_parts":rootParts,
+    "retained_part_names":partNames,"reclaimed":reclaimed,"merges":merges,
+    "writer_count":len(w.ns),"writer_p99_ns":w.ns[nP99]})
+   if e!=nil{t.Fatal(e)}
+   fmt.Printf("COMPACT_TRIAL %s\n",blob)
+  })
+ }
+}
+
+func TestResearchCompactArchiveLease(t *testing.T){
+ ctx,cancel:=context.WithTimeout(context.Background(),10*time.Second)
+ defer cancel()
+ root:=filepath.Join(t.TempDir(),"journal")
+ j,e:=Open(root,true)
+ if e!=nil{t.Fatal(e)}
+ defer j.Close()
+ j.ResearchEnableDirectSeal()
+ // This old-style sealed pair pins one of the retired root paths.
+ compactPut(t,j,"rotate-01")
+ compactRotate(t,j)
+ pinned:=j.cat.Frozen[0].Name
+ if _,_,e=j.ArchiveAfterProof(ctx,"backup-legacy",directTestPeer,nil,nil);e!=nil{t.Fatal(e)}
+ j.ResearchLocalArchivedParts()
+ for i:=2;i<=4;i++{
+  compactPut(t,j,fmt.Sprintf("rotate-%02d",i))
+  compactRotate(t,j)
+ }
+ entered,release:=make(chan struct{}),make(chan struct{})
+ done:=make(chan error,1)
+ go func(){
+  _,_,e:=j.ArchiveAfterProof(ctx,"backup-local",directTestPeer,nil,func()error{
+   close(entered)
+   select{case <-release:return nil;case <-ctx.Done():return ctx.Err()}
+  })
+  done<-e
+ }()
+ joined:=false
+ defer func(){if !joined{close(release);<-done}}()
+ select{case <-entered:case <-ctx.Done():t.Fatal(ctx.Err())}
+ if _,e=j.ResearchCompactFrozen(ctx,4);e!=nil{t.Fatal(e)}
+ if n,e:=j.ResearchReclaimCompacted();e!=nil||n!=0{t.Fatalf("reclaimed during lease: %d %v",n,e)}
+ close(release)
+ e=<-done
+ joined=true
+ if e!=nil{t.Fatal(e)}
+ if n,e:=j.ResearchReclaimCompacted();e!=nil||n!=3{t.Fatalf("reclaim after lease: %d %v",n,e)}
+ if _,e=os.Lstat(filepath.Join(root,pinned));e!=nil{t.Fatal("legacy path lost",e)}
+ verifyCompactPair(t,root,"backup-legacy",1,0)
+ verifyCompactPair(t,root,"backup-local",4,0)
+}
+
+func TestResearchCompactWriterProgress(t *testing.T){
+ root:=filepath.Join(t.TempDir(),"journal")
+ j,e:=Open(root,true)
+ if e!=nil{t.Fatal(e)}
+ defer j.Close()
+ for i:=1;i<=4;i++{
+  compactPut(t,j,fmt.Sprintf("rotate-%02d",i))
+  compactRotate(t,j)
+ }
+ began,release:=make(chan struct{}),make(chan struct{})
+ done:=make(chan error,1)
+ j.SetResearchHook(func(point string){
+  if point!="compact-before-authority"{return}
+  close(began)
+  <-release
+ })
+ go func(){_,e:=j.ResearchCompactFrozen(context.Background(),4);done<-e}()
+ joined:=false
+ defer func(){if !joined{close(release);<-done}}()
+ select{case <-began:case <-time.After(5*time.Second):t.Fatal("missing compaction barrier")}
+ wrote:=make(chan error,1)
+ go func(){wrote<-j.Put("during-publish",compactPayload("during-publish"))}()
+ select{
+ case e:=<-wrote:if e!=nil{t.Fatal(e)}
+ case <-time.After(time.Second):t.Fatal("receipt blocked behind off-lock catalog publication")
+ }
+ close(release)
+ e=<-done
+ joined=true
+ if e!=nil{t.Fatal(e)}
+ compactExpect(t,j,"during-publish")
+}
+
+func TestResearchCompactArchiveIsolation(t *testing.T){
+ t.Run("hard-links-share-mutations",func(t *testing.T){
+  dir:=t.TempDir()
+  root,alias:=filepath.Join(dir,"root"),filepath.Join(dir,"alias")
+  if e:=os.WriteFile(root,[]byte("live"),0600);e!=nil{t.Fatal(e)}
+  if e:=os.Link(root,alias);e!=nil{t.Fatal(e)}
+  if e:=os.WriteFile(alias,[]byte("changed"),0600);e!=nil{t.Fatal(e)}
+  b,e:=os.ReadFile(root)
+  if e!=nil||string(b)!="changed"{t.Fatalf("unexpected hard-link isolation: %q %v",b,e)}
+ })
+ t.Run("cloned-archive-isolated",func(t *testing.T){
+  root:=filepath.Join(t.TempDir(),"journal")
+  j,e:=Open(root,true)
+  if e!=nil{t.Fatal(e)}
+  defer j.Close()
+  j.ResearchLocalArchivedParts()
+  j.ResearchEnableDirectSeal()
+  compactPut(t,j,"rotate-01")
+  compactRotate(t,j)
+  original:=j.cat.Frozen[0]
+  if _,_,e=j.ArchiveAfterProof(context.Background(),"backup-suspect",directTestPeer,nil,nil);e!=nil{t.Fatal(e)}
+  copy:=filepath.Join(root,"backup-suspect",original.Name)
+  db,e:=dbOpen(copy,false)
+  if e!=nil{t.Fatal(e)}
+  _,e=db.Exec("UPDATE receipts SET payload=?",[]byte("corrupt archived payload"))
+  if e=errors.Join(e,db.Close());e!=nil{t.Fatal(e)}
+  compactExpect(t,j,"rotate-01")
+  now,e:=component(filepath.Join(root,original.Name))
+  if e!=nil||now!=original{t.Fatalf("archive mutation changed live bytes: %+v %v",now,e)}
+  if _,_,e=InstallDirectPair(context.Background(),root,"backup-suspect",t.TempDir());e==nil{
+   t.Fatal("tampered clone accepted")
+  }
+ })
+}
+
+func TestResearchCompactCutChild(t *testing.T){
+ root:=os.Getenv("EF_COMPACT_CUT_DIR")
+ if root==""{return}
+ j,e:=Open(root,true)
+ if e!=nil{t.Fatal(e)}
+ defer j.Close()
+ j.ResearchEnableDirectSeal()
+ j.ResearchLocalArchivedParts()
+ for i:=1;i<=4;i++{
+  compactPut(t,j,fmt.Sprintf("rotate-%02d",i))
+  compactRotate(t,j)
+ }
+ if _,_,e=j.ArchiveAfterProof(context.Background(),"backup-before-cut",directTestPeer,nil,nil);e!=nil{t.Fatal(e)}
+ j.SetResearchHook(func(point string){
+  if point!=os.Getenv("EF_COMPACT_CUT_POINT"){return}
+  fmt.Println("COMPACT_CUT",point)
+  time.Sleep(30*time.Second)
+  panic("child not stopped")
+ })
+ if _,e=j.ResearchCompactFrozen(context.Background(),4);e!=nil{t.Fatal(e)}
+ t.Fatal("missed compact boundary")
+}
+
+func TestResearchCompactProcessCuts(t *testing.T){
+ for _,point:=range []string{"compact-before-authority","compact-after-authority"}{
+  t.Run(point,func(t *testing.T){
+   root:=filepath.Join(t.TempDir(),"journal")
+   ctx,cancel:=context.WithTimeout(context.Background(),20*time.Second)
+   defer cancel()
+   cmd:=exec.CommandContext(ctx,os.Args[0],"-test.run=^TestResearchCompactCutChild$","-test.v")
+   cmd.Env=append(os.Environ(),"EF_COMPACT_CUT_DIR="+root,"EF_COMPACT_CUT_POINT="+point)
+   pipe,e:=cmd.StdoutPipe()
+   if e!=nil{t.Fatal(e)}
+   cmd.Stderr=cmd.Stdout
+   if e=cmd.Start();e!=nil{t.Fatal(e)}
+   scanner:=bufio.NewScanner(pipe)
+   var log []string
+   found:=false
+   for scanner.Scan(){
+    if scanner.Text()=="COMPACT_CUT "+point{found=true;break}
+    log=append(log,scanner.Text())
+   }
+   kill,waitErr:=cmd.Process.Kill(),cmd.Wait()
+   if !found||kill!=nil||waitErr==nil{t.Fatalf("failed process cut: %v %v %v",kill,waitErr,log)}
+   j,e:=Open(root,false)
+   if e!=nil{t.Fatal(e)}
+   defer j.Close()
+   want:=4
+   if point=="compact-after-authority"{want=1}
+   if len(j.cat.Frozen)!=want{t.Fatalf("authority has %d parts, want %d",len(j.cat.Frozen),want)}
+   for i:=1;i<=4;i++{compactExpect(t,j,fmt.Sprintf("rotate-%02d",i))}
+   verifyCompactPair(t,root,"backup-before-cut",4,0)
+  })
+ }
+}

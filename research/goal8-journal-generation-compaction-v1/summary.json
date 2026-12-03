@@ -1,0 +1,284 @@
+{
+  "control": [
+    {
+      "live_frozen": 40,
+      "max_frozen_before_merge": 40,
+      "merges": null,
+      "mode": "control",
+      "offers": [
+        {
+          "rotation": 8,
+          "acks": 64,
+          "status": "sealed"
+        },
+        {
+          "rotation": 16,
+          "acks": 156,
+          "status": "sealed"
+        },
+        {
+          "rotation": 24,
+          "acks": 261,
+          "status": "sealed"
+        },
+        {
+          "rotation": 32,
+          "acks": 365,
+          "status": "budget"
+        },
+        {
+          "rotation": 40,
+          "acks": 470,
+          "status": "budget"
+        }
+      ],
+      "reclaimed": 0,
+      "restored": 3,
+      "retained_part_names": 48,
+      "root_parts": 41,
+      "writer_count": 511,
+      "writer_p99_ns": 9450208
+    },
+    {
+      "live_frozen": 10,
+      "max_frozen_before_merge": 13,
+      "merges": [
+        {
+          "Inputs": 4,
+          "Rows": 32,
+          "Build": 14602916,
+          "Publish": 5602459
+        },
+        {
+          "Inputs": 4,
+          "Rows": 48,
+          "Build": 20597500,
+          "Publish": 7981875
+        },
+        {
+          "Inputs": 4,
+          "Rows": 64,
+          "Build": 17534500,
+          "Publish": 6156583
+        },
+        {
+          "Inputs": 4,
+          "Rows": 51,
+          "Build": 17672625,
+          "Publish": 7941583
+        },
+        {
+          "Inputs": 4,
+          "Rows": 66,
+          "Build": 15593833,
+          "Publish": 7458625
+        },
+        {
+          "Inputs": 4,
+          "Rows": 45,
+          "Build": 14362875,
+          "Publish": 6402000
+        },
+        {
+          "Inputs": 4,
+          "Rows": 73,
+          "Build": 14860708,
+          "Publish": 6425333
+        },
+        {
+          "Inputs": 4,
+          "Rows": 44,
+          "Build": 14721666,
+          "Publish": 8382583
+        },
+        {
+          "Inputs": 4,
+          "Rows": 69,
+          "Build": 16452792,
+          "Publish": 7133042
+        },
+        {
+          "Inputs": 4,
+          "Rows": 52,
+          "Build": 16238375,
+          "Publish": 9420250
+        }
+      ],
+      "mode": "compact",
+      "offers": [
+        {
+          "rotation": 8,
+          "acks": 88,
+          "status": "sealed"
+        },
+        {
+          "rotation": 16,
+          "acks": 197,
+          "status": "sealed"
+        },
+        {
+          "rotation": 24,
+          "acks": 299,
+          "status": "sealed"
+        },
+        {
+          "rotation": 32,
+          "acks": 406,
+          "status": "sealed"
+        },
+        {
+          "rotation": 40,
+          "acks": 520,
+          "status": "sealed"
+        }
+      ],
+      "reclaimed": 40,
+      "restored": 5,
+      "retained_part_names": 30,
+      "root_parts": 11,
+      "writer_count": 541,
+      "writer_p99_ns": 8075375
+    }
+  ],
+  "control-race": [
+    {
+      "live_frozen": 40,
+      "max_frozen_before_merge": 40,
+      "merges": null,
+      "mode": "control",
+      "offers": [
+        {
+          "rotation": 8,
+          "acks": 97,
+          "status": "sealed"
+        },
+        {
+          "rotation": 16,
+          "acks": 214,
+          "status": "sealed"
+        },
+        {
+          "rotation": 24,
+          "acks": 357,
+          "status": "sealed"
+        },
+        {
+          "rotation": 32,
+          "acks": 510,
+          "status": "budget"
+        },
+        {
+          "rotation": 40,
+          "acks": 644,
+          "status": "budget"
+        }
+      ],
+      "reclaimed": 0,
+      "restored": 3,
+      "retained_part_names": 48,
+      "root_parts": 41,
+      "writer_count": 686,
+      "writer_p99_ns": 8279292
+    },
+    {
+      "live_frozen": 10,
+      "max_frozen_before_merge": 13,
+      "merges": [
+        {
+          "Inputs": 4,
+          "Rows": 37,
+          "Build": 35273292,
+          "Publish": 6969167
+        },
+        {
+          "Inputs": 4,
+          "Rows": 68,
+          "Build": 41111916,
+          "Publish": 8508041
+        },
+        {
+          "Inputs": 4,
+          "Rows": 88,
+          "Build": 39494875,
+          "Publish": 7365750
+        },
+        {
+          "Inputs": 4,
+          "Rows": 72,
+          "Build": 36645209,
+          "Publish": 8353875
+        },
+        {
+          "Inputs": 4,
+          "Rows": 90,
+          "Build": 42761417,
+          "Publish": 8382708
+        },
+        {
+          "Inputs": 4,
+          "Rows": 70,
+          "Build": 38072917,
+          "Publish": 8313000
+        },
+        {
+          "Inputs": 4,
+          "Rows": 100,
+          "Build": 43536584,
+          "Publish": 7038459
+        },
+        {
+          "Inputs": 4,
+          "Rows": 73,
+          "Build": 39660875,
+          "Publish": 7586916
+        },
+        {
+          "Inputs": 4,
+          "Rows": 103,
+          "Build": 42395083,
+          "Publish": 8273875
+        },
+        {
+          "Inputs": 4,
+          "Rows": 72,
+          "Build": 36007625,
+          "Publish": 7581708
+        }
+      ],
+      "mode": "compact",
+      "offers": [
+        {
+          "rotation": 8,
+          "acks": 126,
+          "status": "sealed"
+        },
+        {
+          "rotation": 16,
+          "acks": 277,
+          "status": "sealed"
+        },
+        {
+          "rotation": 24,
+          "acks": 428,
+          "status": "sealed"
+        },
+        {
+          "rotation": 32,
+          "acks": 593,
+          "status": "sealed"
+        },
+        {
+          "rotation": 40,
+          "acks": 758,
+          "status": "sealed"
+        }
+      ],
+      "reclaimed": 40,
+      "restored": 5,
+      "retained_part_names": 30,
+      "root_parts": 11,
+      "writer_count": 796,
+      "writer_p99_ns": 7970042
+    }
+  ]
+}
