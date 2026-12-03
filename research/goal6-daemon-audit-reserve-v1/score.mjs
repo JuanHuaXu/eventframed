@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {join,resolve} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 
 const dir=process.argv[2]??fileURLToPath(new URL('.',import.meta.url));
+const schedule=process.argv[3]?await import(pathToFileURL(resolve(process.argv[3])).href):null;
+const seeds=schedule?.seeds??[208593690,1469792172];
+assert.ok(seeds.length===2&&seeds.every(Number.isSafeInteger)&&seeds[0]!==seeds[1]);
 for(const [file,name] of [['controls.txt','AuditWakeBudget'],['graph-controls.txt','DaemonGraphPair'],
   ['checkpoint-controls.txt','NativeCheckpoint']]){
   assert.match(readFileSync(join(dir,file),'utf8'),new RegExp('^--- PASS: TestResearch'+name+' \\(','m'));
@@ -24,8 +27,8 @@ const nn=n=>Number.isSafeInteger(n)&&n>=0;
 const p99=xs=>xs.slice().sort((a,b)=>a-b)[Math.ceil(xs.length*.99)-1];
 const waves={},digest={};
 for(const [i,r] of rows.entries()){
-  const seed=i<4?208593690:1469792172,k=i<4?i:7-i,n=k>=2?960:320;
-  assert.equal(r.Seed,seed);
+  const seed=seeds[i<4?0:1],k=i<4?i:7-i,n=k>=2?960:320;
+  assert.equal(r.Seed,seed,'unexpected schedule seed');
   assert.equal(r.Policy,'fast-wake-pair-flat-'+suffix[k]);
   assert.ok(r.Prefill===n&&!r.Profile&&r.CadenceMS===50&&r.Archives===0&&!r.AfterIdle.enabled);
   assert.ok(r.Checkpoint.Offer===18250e6&&!r.Checkpoint.Published);
@@ -41,27 +44,29 @@ for(const [i,r] of rows.entries()){
   }
   assert.ok(r.NativeBefore.FlatAsOf.Filtered>=288&&r.NativeBefore.FlatAsOf.Fallbacks===0);
   assert.equal(r.Offers.length,3688);
-  const service={};
+  const service={},blockMisses={};
   for(const [op,[count,budget]] of Object.entries(tiers)){
     const xs=r.Offers.filter(o=>o.Op===op);assert.equal(xs.length,count*4);
     let late=0,delivered=0;
     const ages=[];
+    const misses=[0,0,0,0];
     for(const [j,o] of xs.entries()){
-      const b=Math.floor(j/count),m=j%count,burst=b%2===1;
-      const tick=op==='capture'?(burst?Math.floor(m/4)*100+m%4*2:m*25)
+      const b=Math.floor(j/count),m=j%count,burst=(b+seed%2)%2===1;
+      const tick=schedule?schedule.tick(seed,b,m,op):op==='capture'?(burst?Math.floor(m/4)*100+m%4*2:m*25)
         :op==='recall'?(burst?Math.floor(m/10)*100+m%10*2:m*10)+1
         :op==='audit'?Math.floor(m/3)*250+3:m*500+495;
       assert.equal(o.Offer,(b*6000+tick)*1e6,'retimed offer');
       assert.ok(o.Error===''&&nn(o.Start-o.Offer)&&nn(o.Done-o.Start));
       assert.ok(Number.isInteger(o.Code)&&o.Code>=100&&o.Code<600);
       const age=o.Done-o.Offer;ages.push(age);
-      if(o.Code!==200||age>budget*1e6)late++;
+      if(o.Code!==200||age>budget*1e6){late++;misses[b]++;}
       if(o.Code===200){
         delivered++;
         if(op==='recall'||op==='audit')assert.ok(o.Journal);
       }
     }
     service[op]={p99NS:p99(ages),late,delivered};
+    blockMisses[op]=misses;
   }
   assert.equal(service.capture.delivered,960);
   assert.ok(r.LiveJournals>=service.recall.delivered+service.audit.delivered+2);
@@ -89,7 +94,8 @@ for(const [i,r] of rows.entries()){
   assert.ok(done.every(nn)&&dispatch.every(nn));
   assert.equal(done.length,total('Completed'));
   assert.equal(done.filter(x=>x<=1e9).length,total('Timely'),'deadline accounting');
-  (waves[seed]??={})[names[k]]={service,freshNS:r.FreshNS,worker:{capacity:q.capacity,ticks:q.LabTicks,
+  (waves[seed]??={})[names[k]]={service,freshNS:r.FreshNS,...(schedule?{blockMisses}:{}),
+    worker:{capacity:q.capacity,ticks:q.LabTicks,
     busyTicks:q.LabBusyTicks,wakeStarts:q.LabWakeStarts,dispatches:dispatch.length,pending:q.queue_depth,
     cohorts:{ordinary:c[0],earlier:c[1]},timely:total('Timely'),stale:total('Stale'),failed:total('Failed')}};
 }
