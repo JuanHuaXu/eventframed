@@ -1,0 +1,29 @@
+package storage
+
+import (
+	"context"
+	"time"
+)
+
+type LabNativeCapture struct {
+	Zero time.Time
+	N int
+	At [7]int64
+}
+
+type labNativeCaptureKey struct{}
+
+func LabWithNativeCapture(ctx context.Context,t *LabNativeCapture) context.Context{
+	return context.WithValue(ctx,labNativeCaptureKey{},t)
+}
+
+func LabNativeCaptureFrom(ctx context.Context)*LabNativeCapture{
+	t,_:=ctx.Value(labNativeCaptureKey{}).(*LabNativeCapture)
+	return t
+}
+
+func(t *LabNativeCapture) Mark(){
+	if t==nil{return}
+	t.At[t.N]=time.Since(t.Zero).Nanoseconds()
+	t.N++
+}

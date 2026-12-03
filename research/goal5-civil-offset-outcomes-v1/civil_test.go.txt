@@ -1,0 +1,159 @@
+package packing
+
+import (
+	"archive/zip"
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/model"
+)
+
+var civilZones=[]string{
+	"Africa/Casablanca","Africa/Cairo","Africa/Johannesburg","America/Asuncion",
+	"America/Chicago","America/Ciudad_Juarez","America/Coyhaique","America/Havana",
+	"America/Los_Angeles","America/New_York","America/Santiago","America/St_Johns",
+	"Asia/Beirut","Asia/Gaza","Asia/Kathmandu","Asia/Kolkata","Asia/Tokyo",
+	"Australia/Lord_Howe","Europe/Dublin","Europe/London","Europe/Paris",
+	"Pacific/Auckland","Pacific/Chatham","Pacific/Honolulu",
+}
+
+type civilArchive struct{
+	hash string
+	zones map[string]*time.Location
+}
+
+func loadCivilArchive(data []byte)(civilArchive,error){
+	a:=civilArchive{fmt.Sprintf("%x",sha256.Sum256(data)),make(map[string]*time.Location,len(civilZones))}
+	want:=map[string]bool{}
+	for _,z:=range civilZones{want[z]=true}
+	zr,e:=zip.NewReader(bytes.NewReader(data),int64(len(data)))
+	if e!=nil{return a,e}
+	for _,f:=range zr.File{
+		if !want[f.Name]{continue}
+		if f.UncompressedSize64>128<<10{return a,fmt.Errorf("oversized TZif: %s",f.Name)}
+		r,e:=f.Open()
+		if e!=nil{return a,e}
+		b,e:=io.ReadAll(io.LimitReader(r,128<<10))
+		_ = r.Close()
+		if e!=nil{return a,e}
+		loc,e:=time.LoadLocationFromTZData(f.Name,b)
+		if e!=nil{return a,e}
+		a.zones[f.Name]=loc
+	}
+	if len(a.zones)!=len(civilZones){return a,fmt.Errorf("archive misses one or more frozen zones")}
+	return a,nil
+}
+
+type civilProbe struct{Zone string; Unix int64; Offset int; Source string}
+
+func (a civilArchive) probe(zone string, t time.Time)(civilProbe,bool){
+	loc:=a.zones[zone]
+	if loc==nil{return civilProbe{},false}
+	_,offset:=t.In(loc).Zone()
+	return civilProbe{zone,t.Unix(),offset,a.hash},true
+}
+
+func civilAuthorized(w civilProbe, zone string, t time.Time, source string, claim int)bool{
+	return source!=""&&w.Source==source&&w.Zone==zone&&w.Unix==t.Unix()&&w.Offset==claim
+}
+
+type civilPlanRow struct{
+	Zone string
+	Unix int64
+	Primary,Alternate,Stock,Lexical,Guarded,Direct int
+	HasAlternate,ContrastUsed,Swapped bool
+}
+
+func civilSelection(a civilArchive, zone string, t time.Time)(civilPlanRow,error){
+	answer,ok:=a.probe(zone,t)
+	if !ok{return civilPlanRow{},fmt.Errorf("no exact zone in archive: %s",zone)}
+	j,_:=a.probe(zone,time.Date(t.Year()-2,1,15,12,0,0,0,time.UTC))
+	y,_:=a.probe(zone,time.Date(t.Year()-2,7,15,12,0,0,0,time.UTC))
+	row:=civilPlanRow{Zone:zone,Unix:t.Unix(),Primary:j.Offset,Alternate:y.Offset,Direct:answer.Offset,
+		HasAlternate:j.Offset!=y.Offset}
+	query:="utc offset "+strings.ToLower(zone)+" at "+t.UTC().Format(time.RFC3339)
+	primary:=LabRequestCandidate("primary","winter offset record",strconv.Itoa(j.Offset),"civil-offset",.51,20)
+	alternate:=LabRequestCandidate("alternate",query,strconv.Itoa(y.Offset),"civil-offset",.50,20)
+	candidates:=[]model.Candidate{primary}
+	if row.HasAlternate{candidates=append(candidates,alternate)}
+	policy:=DefaultPolicy()
+	base:=Select(candidates,nil,1,20,100,policy)
+	next,changed:=LabRequestRepresentative(query,candidates,nil,policy,base)
+	if len(base.Candidates)!=1||len(next.Candidates)!=1||next.UsedTokens!=base.UsedTokens{
+		return row,fmt.Errorf("civil packing boundary changed")
+	}
+	read:=func(p Result)(int,error){
+		_,v,ok:=strings.Cut(p.Candidates[0].Event.What.Value,"; outcome: ")
+		if !ok{return 0,fmt.Errorf("missing packed offset")}
+		return strconv.Atoi(v)
+	}
+	var e error
+	if row.Stock,e=read(base);e!=nil{return row,e}
+	if row.Lexical,e=read(next);e!=nil{return row,e}
+	row.Guarded=row.Stock
+	row.ContrastUsed=changed
+	if changed&&civilAuthorized(answer,zone,t,a.hash,row.Lexical)&&row.Stock!=answer.Offset{
+		row.Guarded=row.Lexical
+		row.Swapped=true
+	}
+	return row,nil
+}
+
+func TestLabCivilScope(t *testing.T){
+	f:=time.Unix(1770000000,0).UTC()
+	x:=civilProbe{"America/New_York",f.Unix(),-18000,"pinned"}
+	if !civilAuthorized(x,x.Zone,f,"pinned",x.Offset){t.Fatal("valid probe refused")}
+	if civilAuthorized(x,"America/Toronto",f,"pinned",x.Offset)||
+		civilAuthorized(x,x.Zone,f.Add(time.Second),"pinned",x.Offset)||
+		civilAuthorized(x,x.Zone,f,"other-archive",x.Offset){t.Fatal("different scope accepted")}
+}
+
+func TestLabCivilPlan(t *testing.T){
+	data,e:=os.ReadFile(os.Getenv("EF_LAB_ZONE_ARCHIVE"))
+	if e!=nil{t.Fatal(e)}
+	a,e:=loadCivilArchive(data)
+	if e!=nil{t.Fatal(e)}
+	fmt.Println("CIVIL_ARCHIVE_SHA256",a.hash)
+	for _,z:=range civilZones{
+		for year:=2023;year<=2026;year++{
+			for _,m:=range []time.Month{1,3,4,7,10,11}{
+				for _,day:=range []int{3,15}{
+					q:=time.Date(year,m,day,9,0,0,0,time.UTC)
+					r,e:=civilSelection(a,z,q)
+					if e!=nil{t.Fatal(e)}
+					b,e:=json.Marshal(r)
+					if e!=nil{t.Fatal(e)}
+					fmt.Println("CIVIL_PLAN",string(b))
+				}
+			}
+		}
+	}
+}
+
+func BenchmarkLabCivilContrast(b *testing.B){
+	data,e:=os.ReadFile(os.Getenv("EF_LAB_ZONE_ARCHIVE"))
+	if e!=nil{b.Fatal(e)}
+	a,e:=loadCivilArchive(data)
+	if e!=nil{b.Fatal(e)}
+	t:=time.Date(2025,7,3,9,0,0,0,time.UTC)
+	b.Run("warm-lookup",func(b *testing.B){
+		b.ReportAllocs()
+		for i:=0;i<b.N;i++{if _,ok:=a.probe("America/New_York",t);!ok{b.Fatal("lookup")}}
+	})
+	b.Run("warm-selection",func(b *testing.B){
+		b.ReportAllocs()
+		for i:=0;i<b.N;i++{if r,e:=civilSelection(a,"America/New_York",t);e!=nil||!r.Swapped{b.Fatal(r,e)}}
+	})
+	b.Run("archive-load",func(b *testing.B){
+		b.ReportAllocs()
+		for i:=0;i<b.N;i++{if _,e:=loadCivilArchive(data);e!=nil{b.Fatal(e)}}
+	})
+}

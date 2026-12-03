@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd -P)"
+out="$(cd "${1:?use a fresh output directory}" && pwd -P)"
+repo="${2:-$(git -C "$here" rev-parse --show-toplevel)}"
+test ! -e "$out/ordinary.txt" && test ! -e "$out/race.txt"
+tmp="$(mktemp -d /tmp/ef-native-audit-build.XXXXXX)"
+trap 'rm -r "$tmp"' EXIT
+git -C "$repo" archive 86bc7d2591f1d990e678975ebbc736f769925188 go.mod go.sum internal | tar -x -C "$tmp"
+pub=c01584112736c8955d75c890905509acaebe347d
+batch="$here/../goal6-apply-cuts-v1"
+epi=internal/epistemic
+store=internal/store/libravdbstore
+for descriptor in 'signed-lineage-cost-v1 manifest' 'lineage-durable-v1 durable'; do
+  read -r dir name <<< "$descriptor"
+  git -C "$repo" show "$pub:research/goal3-$dir/${name}_test.go.txt" > "$tmp/$epi/research_lab_${name}_test.go"
+done
+policy="$here/../goal6-audit-disposition-v1"
+node "$policy/instrument-book.mjs" "$tmp/$epi/research_lab_durable_test.go"
+cp "$batch/batch.go.txt" "$tmp/$store/research_lab_batch.go"
+node "$batch/instrument.mjs" "$tmp/$store/store.go"
+phases="$here/../goal6-first-batch-phases-v1"
+owner="$here/../goal6-durable-audit-owner-v1"
+cp "$here/owner.go.txt" "$tmp/$store/research_lab_writer_owner.go"
+node "$owner/owner.mjs" "$tmp/$store/store.go" "$tmp/$store/tau.go" "$tmp/$store/research_lab_batch.go"
+put="$here/../goal6-capture-put-phases-v1"
+node "$put/capture.mjs" "$tmp/$store/store.go"
+modcache="$(go env GOMODCACHE)"
+cp -R "$modcache/github.com/x!darkicex/libravdb@v1.6.13" "$tmp/libra"
+chmod -R u+w "$tmp/libra"
+cp "$here/native-storage.go.txt" "$tmp/libra/internal/storage/research_native_capture.go"
+cp "$here/native-api.go.txt" "$tmp/libra/libravdb/research_native_capture.go"
+node "$here/native.mjs" "$tmp/libra/internal/storage/singlefile/engine.go" "$tmp/$store/store.go"
+gofmt -w "$tmp/libra/internal/storage/research_native_capture.go" "$tmp/libra/libravdb/research_native_capture.go"
+source="$here/../goal6-source-delay-v1"
+cp "$source/outbox_test.go.txt" "$tmp/$epi/research_lab_handoff_outbox_test.go"
+cp "$phases/handoff_test.go.txt" "$tmp/$epi/research_lab_handoff_test.go"
+cp "$source/disposition_test.go.txt" "$tmp/$epi/research_lab_disposition_test.go"
+cp "$policy/policy_test.go.txt" "$tmp/$epi/research_lab_disposition_policy_test.go"
+cp "$policy/receipt.go.txt" "$tmp/$store/research_lab_receipt.go"
+cp "$here/load_test.go.txt" "$tmp/$epi/research_lab_handoff_load_test.go"
+cp "$phases/load_audit_test.go.txt" "$tmp/$epi/research_lab_burst_test.go"
+cp "$source/wake_test.go.txt" "$tmp/$epi/research_lab_wake_test.go"
+cd "$tmp"
+export GOWORK=off GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOTELEMETRY=off GOCACHE="$tmp/cache" GOTMPDIR="$tmp" GOMAXPROCS=4
+go mod edit -replace=github.com/xDarkicex/libravdb=./libra
+gofmt -w "$epi"/research_lab_*.go "$store"/research_lab_*.go "$store/store.go"
+set -o noclobber
+go test -mod=readonly -count=1 -v -run '^TestLabAudit(Handoff|Disposition|Source)' ./"$epi" > "$out/ordinary.txt"
+go test -mod=readonly -race -count=1 -v -run '^Test(LabAudit(Handoff|Disposition|Source).*|LabDurableCrash|AuthenticatedEvidenceBoundaries|IssuerRotationAndRevocation)$' ./"$epi" > "$out/race.txt"

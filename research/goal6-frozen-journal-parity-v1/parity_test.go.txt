@@ -1,0 +1,185 @@
+package epistemic_test
+
+import (
+	"context"
+	"crypto/ed25519"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"path/filepath"
+	"sort"
+	"testing"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/bayes"
+	"github.com/JuanHuaXu/eventframed/internal/embed"
+	"github.com/JuanHuaXu/eventframed/internal/epistemic"
+	"github.com/JuanHuaXu/eventframed/internal/model"
+	"github.com/JuanHuaXu/eventframed/internal/service"
+	"github.com/JuanHuaXu/eventframed/internal/store"
+	"github.com/JuanHuaXu/eventframed/internal/store/libravdbstore"
+)
+
+type parityStore struct {
+	handoffStore
+	canonical bool
+	frontier []store.SearchResult
+}
+
+// Whole-fixture reference: canonicalize before truncation, including ties
+// across the frontier boundary. This is deliberately not a serving path.
+func(s *parityStore) Search(ctx context.Context,tenant string,v []float32,cut time.Time,k int)([]store.SearchResult,error){
+	limit:=k
+	if s.canonical {limit=256}
+	out,err:=s.Store.Search(ctx,tenant,v,cut,limit)
+	if err!=nil{return nil,err}
+	if s.canonical{
+		sort.Slice(out,func(i,j int)bool{
+			if out[i].Similarity!=out[j].Similarity{return out[i].Similarity>out[j].Similarity}
+			a,b:=out[i].Event,out[j].Event
+			if !a.AvailableAt.Equal(b.AvailableAt){return a.AvailableAt.After(b.AvailableAt)}
+			return a.ID<b.ID
+		})
+		out=out[:min(k,len(out))]
+	}
+	s.frontier=append(s.frontier[:0],out...)
+	return out,nil
+}
+
+func parityHash(t *testing.T,v any)string{
+	t.Helper()
+	b,e:=json.Marshal(v)
+	if e!=nil{t.Fatal(e)}
+	return fmt.Sprintf("%x",sha256.Sum256(b))
+}
+
+type frozenProbe struct{
+	Query int
+	Pass int
+	Canonical bool
+	Frontier, Packed, Packet, Receipt string
+	Target bool
+}
+
+func TestLabFrozenJournalParity(t *testing.T){
+	ctx:=context.Background()
+	epoch:=time.Unix(1760000000,0).UTC()
+	acquire:=epoch.Add(time.Minute)
+	cut:=epoch.Add(3*time.Minute)
+	seed:=[32]byte{127}
+	key:=ed25519.NewKeyFromSeed(seed[:])
+	verifier,err:=epistemic.NewVerifier([]epistemic.IssuerKey{{Issuer:"audit-fixture",KeyID:"v1",TenantID:"tenant-a",
+		Source:model.OutcomeIndependentAudit,PublicKey:key.Public().(ed25519.PublicKey),
+		NotBefore:epoch.Add(-time.Hour),NotAfter:time.Unix(2200000000,0)}},128)
+	if err!=nil{t.Fatal(err)}
+	emb,err:=embed.NewHashEmbedder(32)
+	if err!=nil{t.Fatal(err)}
+	tags:=[]string{"spindleflux","jetmortar","octaveseed","driftmarble","silverfern","ionnectar","basaltharp","buckledust"}
+	for _,backend:=range []string{"Native","SQLite"}{
+		for _,reverse:=range []bool{false,true}{
+			func(){
+				cfg:=libravdbstore.Config{Path:filepath.Join(t.TempDir(),"frozen.db"),LabFlat:true,
+					Dimension:32,Quantization:"none",MemoryMapping:true,EmbeddingModel:emb.ModelKey()}
+				if backend=="SQLite"{cfg.LabJournalMode="create"}
+				db,e:=libravdbstore.Open(cfg)
+				if e!=nil{t.Fatal(e)}
+				defer func(){if db!=nil{_ = db.Close()}}()
+				w:=&parityStore{handoffStore:handoffStore{db},canonical:true}
+				s,e:=service.New(w,emb,service.Config{DefaultRecallK:20,DefaultPackK:5,DefaultTokenBudget:500,
+					OverfetchMultiplier:2,Quantization:"none",EvidenceVerifier:verifier,
+					WorkingBelief:bayes.DefaultWorkingPolicy(),BayesianPolicy:bayes.Policy{
+					VectorWeight:.6,NeighborWeight:.15,NoveltyWeight:.15,IndependenceWeight:.1,
+					Threshold:.65,CriticalThreshold:.45,AuditProbability:1,MaxActive:32,
+					AuditSeed:"apply-fixture",CheapUpdateAll:true}})
+				if e!=nil{t.Fatal(e)}
+				id:=func(i int)string{return fmt.Sprintf("fixture-%04d",i)}
+				for j:=0;j<136;j++{
+					i:=j
+					if reverse{i=135-j}
+					stamp:=epoch
+					text:=fmt.Sprintf("Operator reviewed archive shard %d because storage was stale.",i%4)
+					if i<len(tags){text=fmt.Sprintf("Operator recorded %s %s %s during a calibration review.",tags[i],tags[i],tags[i])}
+					if i>=128{stamp=cut.Add(time.Second);text="Future calibration review "+tags[i%len(tags)]}
+					if _,e=s.CaptureTurn(ctx,model.CaptureTurnRequest{ProtocolVersion:model.ProtocolVersion,IdempotencyKey:id(i),
+						Turn:model.TurnCapture{ID:id(i),TenantID:"tenant-a",SessionID:"seed",Sequence:uint64(i+1),
+							UserText:text,AssistantText:"Recorded fixture.",OccurredAt:stamp,ObservedAt:stamp,AvailableAt:stamp}});e!=nil{t.Fatal(e)}
+				}
+				if k,e:=db.LabIndexType(ctx,"tenant-a");e!=nil||k!="Flat"{t.Fatal(k,e)}
+				ask:=func(query,session string,at time.Time)model.ContextPacket{
+					w.frontier=w.frontier[:0]
+					p,e:=s.Recall(ctx,model.RecallRequest{ProtocolVersion:model.ProtocolVersion,TenantID:"tenant-a",
+						SessionID:session,Query:query,AsOf:at,RecallK:20,PackK:5,TokenBudget:500})
+					if e!=nil{t.Fatal(e)}
+					if !p.BayesianShadow.JournalDurable||len(w.frontier)==0||p.Packed!=len(p.Candidates)||p.Packed>5||p.UsedTokens>500{
+						t.Fatal("invalid packet contract")
+					}
+					for _,r:=range w.frontier{if r.Event.AvailableAt.After(at){t.Fatal("future event nominated")}}
+					for _,r:=range p.Candidates{if r.Event.AvailableAt.After(at){t.Fatal("future event packed")}}
+					return p
+				}
+				anchor:=ask("calibration review "+tags[0],"common-source",acquire)
+				var anchorKey string
+				for _,v:=range anchor.BayesianShadow.Decisions{
+					if v.EventID==id(0)&&v.AuditSelected&&v.AuditProbability==1{anchorKey=v.PosteriorKey}
+				}
+				if anchorKey==""{t.Fatal("missing common audit authority")}
+				previous:=0
+				for _,prefix:=range []int{0,4,12}{
+					w.canonical=true
+					var reqs []model.BayesianOutcomeRequest
+					for i:=previous;i<prefix;i++{
+						at:=acquire.Add(time.Duration(i+1)*time.Second)
+						req:=model.BayesianOutcomeRequest{ProtocolVersion:model.ProtocolVersion,TenantID:"tenant-a",
+							IdempotencyKey:fmt.Sprintf("fixture-%03d",i),JournalID:anchor.BayesianShadow.JournalID,EventID:id(0),
+							Source:model.OutcomeIndependentAudit,InclusionProbability:1,Useful:i%3!=0,ObservedAt:at,AvailableAt:at,
+							Attestation:&model.EvidenceAttestation{Issuer:"audit-fixture",KeyID:"v1",ObservationID:fmt.Sprintf("frozen-%03d",i)}}
+						payload,e:=epistemic.OutcomeSigningBytes(req)
+						if e!=nil{t.Fatal(e)}
+						req.Attestation.Signature=ed25519.Sign(key,payload)
+						reqs=append(reqs,req)
+					}
+					for len(reqs)>0{
+						n:=min(len(reqs),8)
+						if d,e:=handoffApply(db,s)(reqs[:n]);e!=nil||d!=0{t.Fatal("prefix application",d,e)}
+						reqs=reqs[n:]
+					}
+					snapshot:=db.Snapshot(ctx)
+					var posterior model.BayesianPosterior
+					if prefix>0{
+						posterior,e=db.GetBayesianPosterior(ctx,"tenant-a",anchorKey)
+						if e!=nil{t.Fatal("prefix posterior",e)}
+					}
+					probes:=make([]frozenProbe,0,32)
+					for _,canonical:=range []bool{false,true}{
+						w.canonical=canonical
+						for pass:=0;pass<2;pass++{
+							for q,tag:=range tags{
+								p:=ask("calibration review "+tag,fmt.Sprintf("probe-%d",q),cut)
+								if p.Snapshot!=snapshot{t.Fatal("snapshot moved during a frozen probe")}
+								j,e:=db.GetBayesianJournal(ctx,"tenant-a",p.BayesianShadow.JournalID)
+								if e!=nil||j.Snapshot!=snapshot||!j.AsOf.Equal(cut){t.Fatal("receipt does not match frozen packet",e)}
+								var ranked []struct{ID string; S float64}
+								for _,x:=range w.frontier{ranked=append(ranked,struct{ID string; S float64}{x.Event.ID,x.Similarity})}
+								var packed []string
+								target:=false
+								for _,c:=range p.Candidates{packed=append(packed,c.Event.ID);target=target||c.Event.ID==id(q)}
+								probes=append(probes,frozenProbe{q,pass,canonical,parityHash(t,ranked),parityHash(t,packed),
+									parityHash(t,p),parityHash(t,j),target})
+							}
+						}
+					}
+					row:=struct{
+						Backend string; Reverse bool; Prefix int; Snapshot model.Snapshot
+						Anchor, Posterior string; Probes []frozenProbe
+					}{backend,reverse,prefix,snapshot,anchor.BayesianShadow.JournalID,parityHash(t,posterior),probes}
+					b,e:=json.Marshal(row)
+					if e!=nil{t.Fatal(e)}
+					fmt.Println("FROZEN_JOURNAL_PARITY",string(b))
+					previous=prefix
+				}
+				if e=db.Close();e!=nil{t.Fatal(e)}
+				db=nil
+			}()
+		}
+	}
+}

@@ -1,0 +1,2512 @@
+{
+  "waves": [
+    {
+      "build": "ordinary",
+      "arm": "same",
+      "round": 0,
+      "capture": {
+        "timely": 40,
+        "p95": 14.529,
+        "refused": 0,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 20.465,
+        "refused": 0,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 88,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 24.273
+      },
+      "phases": {
+        "QueueNS": 1.817,
+        "BookNS": 3.18,
+        "ApplyNS": 17.028,
+        "SealNS": 0.849,
+        "AttachNS": 1.555,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 6.009,
+        "WriterWaitNS": 8.657,
+        "WriterHoldNS": 5.518
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 24.273,
+        "phases": {
+          "QueueNS": 1.666,
+          "BookNS": 1.928,
+          "ApplyNS": 17.028,
+          "SealNS": 0.849,
+          "AttachNS": 1.555,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 6.009,
+          "WriterWaitNS": 5.493,
+          "WriterHoldNS": 5.518
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 24.273,
+          "writerWait": 5.493
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "arm": "early",
+      "round": 0,
+      "capture": {
+        "timely": 40,
+        "p95": 14.925,
+        "refused": 0,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 20.627,
+        "refused": 0,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 88,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 22.115
+      },
+      "phases": {
+        "QueueNS": 0.773,
+        "BookNS": 3.704,
+        "ApplyNS": 18.643,
+        "SealNS": 0.682,
+        "AttachNS": 0.803,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 6.257,
+        "WriterWaitNS": 8.643,
+        "WriterHoldNS": 6.198
+      },
+      "firstBurst": {
+        "timely": 8,
+        "refused": 0,
+        "applied": 8,
+        "p95": 14.459,
+        "phases": {
+          "QueueNS": 0.773,
+          "BookNS": 1.508,
+          "ApplyNS": 9.536,
+          "SealNS": 0.682,
+          "AttachNS": 0.803,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 3.334,
+          "WriterWaitNS": 0,
+          "WriterHoldNS": 6.198
+        }
+      },
+      "misses": [
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 8,
+          "p95": 22.115,
+          "writerWait": 8.643
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "arm": "in-load",
+      "round": 0,
+      "capture": {
+        "timely": 40,
+        "p95": 14.42,
+        "refused": 0,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 18.225,
+        "refused": 0,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 96,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 16.905
+      },
+      "phases": {
+        "QueueNS": 0.773,
+        "BookNS": 3.135,
+        "ApplyNS": 14.295,
+        "SealNS": 0.62,
+        "AttachNS": 2.021,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 5.747,
+        "WriterWaitNS": 7.43,
+        "WriterHoldNS": 5.64
+      },
+      "firstBurst": {
+        "timely": 8,
+        "refused": 0,
+        "applied": 8,
+        "p95": 16.905,
+        "phases": {
+          "QueueNS": 0.773,
+          "BookNS": 1.412,
+          "ApplyNS": 11.392,
+          "SealNS": 0.62,
+          "AttachNS": 0.98,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 5.747,
+          "WriterWaitNS": 0,
+          "WriterHoldNS": 5.64
+        }
+      },
+      "misses": [],
+      "pass": true
+    },
+    {
+      "build": "ordinary",
+      "arm": "early",
+      "round": 1,
+      "capture": {
+        "timely": 40,
+        "p95": 13.064,
+        "refused": 0,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 19.81,
+        "refused": 0,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 88,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 21.262
+      },
+      "phases": {
+        "QueueNS": 1.162,
+        "BookNS": 3.815,
+        "ApplyNS": 15.884,
+        "SealNS": 0.554,
+        "AttachNS": 0.712,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 4.704,
+        "WriterWaitNS": 8.404,
+        "WriterHoldNS": 5.742
+      },
+      "firstBurst": {
+        "timely": 8,
+        "refused": 0,
+        "applied": 8,
+        "p95": 12.28,
+        "phases": {
+          "QueueNS": 0.823,
+          "BookNS": 1.381,
+          "ApplyNS": 7.839,
+          "SealNS": 0.411,
+          "AttachNS": 0.712,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 2.451,
+          "WriterWaitNS": 0,
+          "WriterHoldNS": 5.385
+        }
+      },
+      "misses": [
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 8,
+          "p95": 21.262,
+          "writerWait": 8.404
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "arm": "in-load",
+      "round": 1,
+      "capture": {
+        "timely": 40,
+        "p95": 15.736,
+        "refused": 0,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 20.678,
+        "refused": 0,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 88,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 22.67
+      },
+      "phases": {
+        "QueueNS": 0.612,
+        "BookNS": 2.756,
+        "ApplyNS": 17.269,
+        "SealNS": 0.759,
+        "AttachNS": 1.283,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 5.709,
+        "WriterWaitNS": 8.052,
+        "WriterHoldNS": 6.166
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 22.67,
+        "phases": {
+          "QueueNS": 0.612,
+          "BookNS": 1.558,
+          "ApplyNS": 17.269,
+          "SealNS": 0.759,
+          "AttachNS": 1.283,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 5.709,
+          "WriterWaitNS": 5.388,
+          "WriterHoldNS": 6.166
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 22.67,
+          "writerWait": 5.388
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "arm": "same",
+      "round": 1,
+      "capture": {
+        "timely": 40,
+        "p95": 14.667,
+        "refused": 0,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 19.181,
+        "refused": 0,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 88,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 23.7
+      },
+      "phases": {
+        "QueueNS": 1.006,
+        "BookNS": 3.996,
+        "ApplyNS": 17.546,
+        "SealNS": 1.333,
+        "AttachNS": 4.198,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 6.158,
+        "WriterWaitNS": 7.812,
+        "WriterHoldNS": 5.401
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 23.7,
+        "phases": {
+          "QueueNS": 0.729,
+          "BookNS": 1.727,
+          "ApplyNS": 17.546,
+          "SealNS": 1.333,
+          "AttachNS": 1.05,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 6.158,
+          "WriterWaitNS": 5.981,
+          "WriterHoldNS": 5.401
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 23.7,
+          "writerWait": 5.981
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "arm": "in-load",
+      "round": 2,
+      "capture": {
+        "timely": 40,
+        "p95": 12.848,
+        "refused": 0,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 20.666,
+        "refused": 0,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 96,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 18.198
+      },
+      "phases": {
+        "QueueNS": 0.682,
+        "BookNS": 3.551,
+        "ApplyNS": 14.244,
+        "SealNS": 0.525,
+        "AttachNS": 0.844,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 7.485,
+        "WriterWaitNS": 8.274,
+        "WriterHoldNS": 5.522
+      },
+      "firstBurst": {
+        "timely": 8,
+        "refused": 0,
+        "applied": 8,
+        "p95": 18.198,
+        "phases": {
+          "QueueNS": 0.254,
+          "BookNS": 2.703,
+          "ApplyNS": 12.547,
+          "SealNS": 0.525,
+          "AttachNS": 0.844,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 7.485,
+          "WriterWaitNS": 0,
+          "WriterHoldNS": 5.059
+        }
+      },
+      "misses": [],
+      "pass": true
+    },
+    {
+      "build": "ordinary",
+      "arm": "same",
+      "round": 2,
+      "capture": {
+        "timely": 40,
+        "p95": 16.078,
+        "refused": 0,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 20.959,
+        "refused": 0,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 88,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 22.029
+      },
+      "phases": {
+        "QueueNS": 1.418,
+        "BookNS": 1.861,
+        "ApplyNS": 15.735,
+        "SealNS": 0.873,
+        "AttachNS": 1.373,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 5.95,
+        "WriterWaitNS": 6.633,
+        "WriterHoldNS": 6.452
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 22.029,
+        "phases": {
+          "QueueNS": 0.249,
+          "BookNS": 1.861,
+          "ApplyNS": 15.735,
+          "SealNS": 0.873,
+          "AttachNS": 1.373,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 2.643,
+          "WriterWaitNS": 6.633,
+          "WriterHoldNS": 6.452
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 22.029,
+          "writerWait": 6.633
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "arm": "early",
+      "round": 2,
+      "capture": {
+        "timely": 40,
+        "p95": 16.415,
+        "refused": 0,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 28.401,
+        "refused": 0,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 88,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 32.464
+      },
+      "phases": {
+        "QueueNS": 0.644,
+        "BookNS": 4.202,
+        "ApplyNS": 24.667,
+        "SealNS": 0.927,
+        "AttachNS": 3.748,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 5.231,
+        "WriterWaitNS": 13.837,
+        "WriterHoldNS": 7.341
+      },
+      "firstBurst": {
+        "timely": 8,
+        "refused": 0,
+        "applied": 8,
+        "p95": 15.42,
+        "phases": {
+          "QueueNS": 0.311,
+          "BookNS": 1.574,
+          "ApplyNS": 10.112,
+          "SealNS": 0.927,
+          "AttachNS": 0.856,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 2.764,
+          "WriterWaitNS": 0,
+          "WriterHoldNS": 7.341
+        }
+      },
+      "misses": [
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 8,
+          "p95": 32.464,
+          "writerWait": 13.837
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "arm": "in-load",
+      "round": 3,
+      "capture": {
+        "timely": 40,
+        "p95": 14.603,
+        "refused": 0,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 18.821,
+        "refused": 0,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 96,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 17.987
+      },
+      "phases": {
+        "QueueNS": 0.552,
+        "BookNS": 3.825,
+        "ApplyNS": 15.176,
+        "SealNS": 0.937,
+        "AttachNS": 0.973,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 7.178,
+        "WriterWaitNS": 7.956,
+        "WriterHoldNS": 5.89
+      },
+      "firstBurst": {
+        "timely": 8,
+        "refused": 0,
+        "applied": 8,
+        "p95": 17.987,
+        "phases": {
+          "QueueNS": 0.29,
+          "BookNS": 1.913,
+          "ApplyNS": 12.631,
+          "SealNS": 0.937,
+          "AttachNS": 0.973,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 7.178,
+          "WriterWaitNS": 0,
+          "WriterHoldNS": 5.439
+        }
+      },
+      "misses": [],
+      "pass": true
+    },
+    {
+      "build": "ordinary",
+      "arm": "early",
+      "round": 3,
+      "capture": {
+        "timely": 40,
+        "p95": 15.67,
+        "refused": 0,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 19.875,
+        "refused": 0,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 88,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 21.061
+      },
+      "phases": {
+        "QueueNS": 1.221,
+        "BookNS": 3.791,
+        "ApplyNS": 18.411,
+        "SealNS": 0.778,
+        "AttachNS": 1.611,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 5.505,
+        "WriterWaitNS": 9.328,
+        "WriterHoldNS": 6.979
+      },
+      "firstBurst": {
+        "timely": 8,
+        "refused": 0,
+        "applied": 8,
+        "p95": 15.842,
+        "phases": {
+          "QueueNS": 0.833,
+          "BookNS": 2.336,
+          "ApplyNS": 9.808,
+          "SealNS": 0.778,
+          "AttachNS": 0.658,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 2.824,
+          "WriterWaitNS": 0,
+          "WriterHoldNS": 6.979
+        }
+      },
+      "misses": [
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 8,
+          "p95": 21.061,
+          "writerWait": 9.328
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "arm": "same",
+      "round": 3,
+      "capture": {
+        "timely": 40,
+        "p95": 14.608,
+        "refused": 0,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 18.316,
+        "refused": 0,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 88,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 23.064
+      },
+      "phases": {
+        "QueueNS": 2.015,
+        "BookNS": 2.465,
+        "ApplyNS": 16.169,
+        "SealNS": 0.79,
+        "AttachNS": 1.148,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 5.891,
+        "WriterWaitNS": 7.423,
+        "WriterHoldNS": 6.132
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 23.064,
+        "phases": {
+          "QueueNS": 0.983,
+          "BookNS": 2.465,
+          "ApplyNS": 16.169,
+          "SealNS": 0.79,
+          "AttachNS": 1.148,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 5.891,
+          "WriterWaitNS": 4.141,
+          "WriterHoldNS": 6.132
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 23.064,
+          "writerWait": 4.141
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "race",
+      "arm": "same",
+      "round": 0,
+      "capture": {
+        "timely": 4,
+        "p95": 727.98,
+        "refused": 3,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 1,
+        "p95": 616.982,
+        "refused": 48,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 0,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 125.953
+      },
+      "phases": {
+        "QueueNS": 35.654,
+        "BookNS": 8.749,
+        "ApplyNS": 110.396,
+        "SealNS": 3.118,
+        "AttachNS": 3.328,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 27.44,
+        "WriterWaitNS": 74.68,
+        "WriterHoldNS": 9.318
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 96.689,
+        "phases": {
+          "QueueNS": 0.901,
+          "BookNS": 8.749,
+          "ApplyNS": 77.301,
+          "SealNS": 2.285,
+          "AttachNS": 2.368,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 21.796,
+          "WriterWaitNS": 47.313,
+          "WriterHoldNS": 8.185
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 96.689,
+          "writerWait": 47.313
+        },
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 8,
+          "p95": 105.466,
+          "writerWait": 39.393
+        },
+        {
+          "i": 2,
+          "timely": 0,
+          "applied": 8,
+          "p95": 111.805,
+          "writerWait": 35.794
+        },
+        {
+          "i": 3,
+          "timely": 0,
+          "applied": 8,
+          "p95": 115.652,
+          "writerWait": 38.132
+        },
+        {
+          "i": 4,
+          "timely": 0,
+          "applied": 8,
+          "p95": 89.598,
+          "writerWait": 8.053
+        },
+        {
+          "i": 5,
+          "timely": 0,
+          "applied": 8,
+          "p95": 63.642,
+          "writerWait": 6.836
+        },
+        {
+          "i": 6,
+          "timely": 0,
+          "applied": 8,
+          "p95": 71.834,
+          "writerWait": 22.301
+        },
+        {
+          "i": 7,
+          "timely": 0,
+          "applied": 8,
+          "p95": 91.744,
+          "writerWait": 40.134
+        },
+        {
+          "i": 8,
+          "timely": 0,
+          "applied": 8,
+          "p95": 72.665,
+          "writerWait": 13.124
+        },
+        {
+          "i": 9,
+          "timely": 0,
+          "applied": 8,
+          "p95": 89.827,
+          "writerWait": 41.038
+        },
+        {
+          "i": 10,
+          "timely": 0,
+          "applied": 8,
+          "p95": 68.637,
+          "writerWait": 12.553
+        },
+        {
+          "i": 11,
+          "timely": 0,
+          "applied": 8,
+          "p95": 125.953,
+          "writerWait": 74.68
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "race",
+      "arm": "early",
+      "round": 0,
+      "capture": {
+        "timely": 3,
+        "p95": 849.132,
+        "refused": 5,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 2,
+        "p95": 833.143,
+        "refused": 56,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 0,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 131.105
+      },
+      "phases": {
+        "QueueNS": 51.107,
+        "BookNS": 9.284,
+        "ApplyNS": 108.87,
+        "SealNS": 2.955,
+        "AttachNS": 3.163,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 27.92,
+        "WriterWaitNS": 74.186,
+        "WriterHoldNS": 9.295
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 131.105,
+        "phases": {
+          "QueueNS": 0.748,
+          "BookNS": 9.284,
+          "ApplyNS": 108.87,
+          "SealNS": 2.256,
+          "AttachNS": 3.025,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 26.636,
+          "WriterWaitNS": 74.186,
+          "WriterHoldNS": 8.04
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 131.105,
+          "writerWait": 74.186
+        },
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 8,
+          "p95": 109.699,
+          "writerWait": 9.197
+        },
+        {
+          "i": 2,
+          "timely": 0,
+          "applied": 8,
+          "p95": 83.003,
+          "writerWait": 7.616
+        },
+        {
+          "i": 3,
+          "timely": 0,
+          "applied": 8,
+          "p95": 59.147,
+          "writerWait": 9.068
+        },
+        {
+          "i": 4,
+          "timely": 0,
+          "applied": 8,
+          "p95": 78.422,
+          "writerWait": 25.98
+        },
+        {
+          "i": 5,
+          "timely": 0,
+          "applied": 8,
+          "p95": 60.934,
+          "writerWait": 13.902
+        },
+        {
+          "i": 6,
+          "timely": 0,
+          "applied": 8,
+          "p95": 82.36,
+          "writerWait": 30.611
+        },
+        {
+          "i": 7,
+          "timely": 0,
+          "applied": 8,
+          "p95": 110.97,
+          "writerWait": 59.086
+        },
+        {
+          "i": 8,
+          "timely": 0,
+          "applied": 8,
+          "p95": 88.006,
+          "writerWait": 10.25
+        },
+        {
+          "i": 9,
+          "timely": 0,
+          "applied": 8,
+          "p95": 114.154,
+          "writerWait": 58.959
+        },
+        {
+          "i": 10,
+          "timely": 0,
+          "applied": 8,
+          "p95": 100.498,
+          "writerWait": 17.263
+        },
+        {
+          "i": 11,
+          "timely": 0,
+          "applied": 8,
+          "p95": 78.14,
+          "writerWait": 11.048
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "race",
+      "arm": "in-load",
+      "round": 0,
+      "capture": {
+        "timely": 2,
+        "p95": 798.12,
+        "refused": 6,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 721.134,
+        "refused": 53,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 0,
+        "applied": 94,
+        "headApplied": 10,
+        "expired": 2,
+        "refused": 0,
+        "p95": 139.516
+      },
+      "phases": {
+        "QueueNS": 59.52,
+        "BookNS": 9.735,
+        "ApplyNS": 112.27,
+        "SealNS": 3.079,
+        "AttachNS": 3.097,
+        "NoteNS": 0.452,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 43.602,
+        "WriterWaitNS": 76.603,
+        "WriterHoldNS": 9.11
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 99.995,
+        "phases": {
+          "QueueNS": 0.147,
+          "BookNS": 9.735,
+          "ApplyNS": 77.507,
+          "SealNS": 2.294,
+          "AttachNS": 3.097,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 29.611,
+          "WriterWaitNS": 39.668,
+          "WriterHoldNS": 8.221
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 99.995,
+          "writerWait": 39.668
+        },
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 8,
+          "p95": 85.082,
+          "writerWait": 17.358
+        },
+        {
+          "i": 2,
+          "timely": 0,
+          "applied": 8,
+          "p95": 134.154,
+          "writerWait": 60.646
+        },
+        {
+          "i": 3,
+          "timely": 0,
+          "applied": 7,
+          "p95": 116.802,
+          "writerWait": 16.011
+        },
+        {
+          "i": 4,
+          "timely": 0,
+          "applied": 8,
+          "p95": 139.516,
+          "writerWait": 49.13
+        },
+        {
+          "i": 5,
+          "timely": 0,
+          "applied": 7,
+          "p95": 117.833,
+          "writerWait": 14.909
+        },
+        {
+          "i": 6,
+          "timely": 0,
+          "applied": 8,
+          "p95": 93.72,
+          "writerWait": 9.483
+        },
+        {
+          "i": 7,
+          "timely": 0,
+          "applied": 8,
+          "p95": 73.051,
+          "writerWait": 13.006
+        },
+        {
+          "i": 8,
+          "timely": 0,
+          "applied": 8,
+          "p95": 58.034,
+          "writerWait": 9.821
+        },
+        {
+          "i": 9,
+          "timely": 0,
+          "applied": 8,
+          "p95": 126.441,
+          "writerWait": 76.603
+        },
+        {
+          "i": 10,
+          "timely": 0,
+          "applied": 8,
+          "p95": 103.897,
+          "writerWait": 10.55
+        },
+        {
+          "i": 11,
+          "timely": 0,
+          "applied": 8,
+          "p95": 83.895,
+          "writerWait": 13.358
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "race",
+      "arm": "early",
+      "round": 1,
+      "capture": {
+        "timely": 3,
+        "p95": 831.939,
+        "refused": 5,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 1,
+        "p95": 704.99,
+        "refused": 50,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 0,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 132.056
+      },
+      "phases": {
+        "QueueNS": 52.058,
+        "BookNS": 9.659,
+        "ApplyNS": 106.988,
+        "SealNS": 3.472,
+        "AttachNS": 3.261,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 27.912,
+        "WriterWaitNS": 71.657,
+        "WriterHoldNS": 9.271
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 132.056,
+        "phases": {
+          "QueueNS": 1.088,
+          "BookNS": 9.659,
+          "ApplyNS": 106.988,
+          "SealNS": 3.472,
+          "AttachNS": 3.192,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 27.135,
+          "WriterWaitNS": 71.657,
+          "WriterHoldNS": 8.19
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 132.056,
+          "writerWait": 71.657
+        },
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 8,
+          "p95": 101.691,
+          "writerWait": 5.005
+        },
+        {
+          "i": 2,
+          "timely": 0,
+          "applied": 8,
+          "p95": 124.786,
+          "writerWait": 57.917
+        },
+        {
+          "i": 3,
+          "timely": 0,
+          "applied": 8,
+          "p95": 108.853,
+          "writerWait": 15.702
+        },
+        {
+          "i": 4,
+          "timely": 0,
+          "applied": 8,
+          "p95": 94.753,
+          "writerWait": 19.184
+        },
+        {
+          "i": 5,
+          "timely": 0,
+          "applied": 8,
+          "p95": 109.666,
+          "writerWait": 48.229
+        },
+        {
+          "i": 6,
+          "timely": 0,
+          "applied": 8,
+          "p95": 85.856,
+          "writerWait": 10.082
+        },
+        {
+          "i": 7,
+          "timely": 0,
+          "applied": 8,
+          "p95": 57.791,
+          "writerWait": 5.239
+        },
+        {
+          "i": 8,
+          "timely": 0,
+          "applied": 8,
+          "p95": 86.847,
+          "writerWait": 33.9
+        },
+        {
+          "i": 9,
+          "timely": 0,
+          "applied": 8,
+          "p95": 115.826,
+          "writerWait": 58.639
+        },
+        {
+          "i": 10,
+          "timely": 0,
+          "applied": 8,
+          "p95": 86.738,
+          "writerWait": 5.435
+        },
+        {
+          "i": 11,
+          "timely": 0,
+          "applied": 8,
+          "p95": 70.676,
+          "writerWait": 16.283
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "race",
+      "arm": "in-load",
+      "round": 1,
+      "capture": {
+        "timely": 2,
+        "p95": 809.127,
+        "refused": 5,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 749.074,
+        "refused": 57,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 0,
+        "applied": 88,
+        "headApplied": 4,
+        "expired": 8,
+        "refused": 0,
+        "p95": 232.361
+      },
+      "phases": {
+        "QueueNS": 152.363,
+        "BookNS": 9.587,
+        "ApplyNS": 121.672,
+        "SealNS": 2.701,
+        "AttachNS": 2.934,
+        "NoteNS": 0.477,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 28.638,
+        "WriterWaitNS": 85.318,
+        "WriterHoldNS": 9.256
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 103.058,
+        "phases": {
+          "QueueNS": 0.635,
+          "BookNS": 9.232,
+          "ApplyNS": 80.68,
+          "SealNS": 2.26,
+          "AttachNS": 2.934,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 26.992,
+          "WriterWaitNS": 45,
+          "WriterHoldNS": 8.682
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 103.058,
+          "writerWait": 45
+        },
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 8,
+          "p95": 118.276,
+          "writerWait": 39.279
+        },
+        {
+          "i": 2,
+          "timely": 0,
+          "applied": 8,
+          "p95": 174.996,
+          "writerWait": 85.318
+        },
+        {
+          "i": 3,
+          "timely": 0,
+          "applied": 7,
+          "p95": 158.751,
+          "writerWait": 15.459
+        },
+        {
+          "i": 4,
+          "timely": 0,
+          "applied": 7,
+          "p95": 207.7,
+          "writerWait": 82.184
+        },
+        {
+          "i": 5,
+          "timely": 0,
+          "applied": 7,
+          "p95": 232.361,
+          "writerWait": 60.851
+        },
+        {
+          "i": 6,
+          "timely": 0,
+          "applied": 7,
+          "p95": 206.63,
+          "writerWait": 10.372
+        },
+        {
+          "i": 7,
+          "timely": 0,
+          "applied": 7,
+          "p95": 182.81,
+          "writerWait": 12.383
+        },
+        {
+          "i": 8,
+          "timely": 0,
+          "applied": 7,
+          "p95": 164.792,
+          "writerWait": 17.498
+        },
+        {
+          "i": 9,
+          "timely": 0,
+          "applied": 7,
+          "p95": 152.23,
+          "writerWait": 20.37
+        },
+        {
+          "i": 10,
+          "timely": 0,
+          "applied": 7,
+          "p95": 125.836,
+          "writerWait": 11.318
+        },
+        {
+          "i": 11,
+          "timely": 0,
+          "applied": 8,
+          "p95": 111.95,
+          "writerWait": 16.046
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "race",
+      "arm": "same",
+      "round": 1,
+      "capture": {
+        "timely": 3,
+        "p95": 808.594,
+        "refused": 3,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 1,
+        "p95": 814.611,
+        "refused": 51,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 0,
+        "applied": 91,
+        "headApplied": 7,
+        "expired": 5,
+        "refused": 0,
+        "p95": 168.755
+      },
+      "phases": {
+        "QueueNS": 88.756,
+        "BookNS": 12.97,
+        "ApplyNS": 114.023,
+        "SealNS": 3.546,
+        "AttachNS": 3.517,
+        "NoteNS": 0.511,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 31.458,
+        "WriterWaitNS": 80.061,
+        "WriterHoldNS": 14.656
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 76.613,
+        "phases": {
+          "QueueNS": 1.405,
+          "BookNS": 12.97,
+          "ApplyNS": 47.155,
+          "SealNS": 3.38,
+          "AttachNS": 3.517,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 27.657,
+          "WriterWaitNS": 4.836,
+          "WriterHoldNS": 14.656
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 76.613,
+          "writerWait": 4.836
+        },
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 8,
+          "p95": 113.54,
+          "writerWait": 61.822
+        },
+        {
+          "i": 2,
+          "timely": 0,
+          "applied": 8,
+          "p95": 159.367,
+          "writerWait": 73.987
+        },
+        {
+          "i": 3,
+          "timely": 0,
+          "applied": 7,
+          "p95": 136.366,
+          "writerWait": 13.585
+        },
+        {
+          "i": 4,
+          "timely": 0,
+          "applied": 7,
+          "p95": 143.136,
+          "writerWait": 42.314
+        },
+        {
+          "i": 5,
+          "timely": 0,
+          "applied": 7,
+          "p95": 117.991,
+          "writerWait": 10.556
+        },
+        {
+          "i": 6,
+          "timely": 0,
+          "applied": 8,
+          "p95": 168.755,
+          "writerWait": 80.061
+        },
+        {
+          "i": 7,
+          "timely": 0,
+          "applied": 7,
+          "p95": 140.123,
+          "writerWait": 8.043
+        },
+        {
+          "i": 8,
+          "timely": 0,
+          "applied": 7,
+          "p95": 118.582,
+          "writerWait": 12.467
+        },
+        {
+          "i": 9,
+          "timely": 0,
+          "applied": 8,
+          "p95": 93.595,
+          "writerWait": 8.225
+        },
+        {
+          "i": 10,
+          "timely": 0,
+          "applied": 8,
+          "p95": 106.396,
+          "writerWait": 44.643
+        },
+        {
+          "i": 11,
+          "timely": 0,
+          "applied": 8,
+          "p95": 121.471,
+          "writerWait": 39.075
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "race",
+      "arm": "in-load",
+      "round": 2,
+      "capture": {
+        "timely": 3,
+        "p95": 804.376,
+        "refused": 5,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 878.714,
+        "refused": 56,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 0,
+        "applied": 93,
+        "headApplied": 9,
+        "expired": 3,
+        "refused": 0,
+        "p95": 158.097
+      },
+      "phases": {
+        "QueueNS": 78.099,
+        "BookNS": 9.764,
+        "ApplyNS": 116.52,
+        "SealNS": 2.294,
+        "AttachNS": 2.968,
+        "NoteNS": 0.46,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 28.885,
+        "WriterWaitNS": 79.525,
+        "WriterHoldNS": 11.112
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 139.16,
+        "phases": {
+          "QueueNS": 0.286,
+          "BookNS": 9.764,
+          "ApplyNS": 116.52,
+          "SealNS": 2.228,
+          "AttachNS": 2.968,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 28.885,
+          "WriterWaitNS": 79.525,
+          "WriterHoldNS": 8.104
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 139.16,
+          "writerWait": 79.525
+        },
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 7,
+          "p95": 154.838,
+          "writerWait": 52.637
+        },
+        {
+          "i": 2,
+          "timely": 0,
+          "applied": 7,
+          "p95": 127.95,
+          "writerWait": 10.052
+        },
+        {
+          "i": 3,
+          "timely": 0,
+          "applied": 8,
+          "p95": 104.033,
+          "writerWait": 10.463
+        },
+        {
+          "i": 4,
+          "timely": 0,
+          "applied": 8,
+          "p95": 127.077,
+          "writerWait": 50.995
+        },
+        {
+          "i": 5,
+          "timely": 0,
+          "applied": 8,
+          "p95": 103.203,
+          "writerWait": 8.638
+        },
+        {
+          "i": 6,
+          "timely": 0,
+          "applied": 8,
+          "p95": 98.2,
+          "writerWait": 25.898
+        },
+        {
+          "i": 7,
+          "timely": 0,
+          "applied": 8,
+          "p95": 67.047,
+          "writerWait": 2.686
+        },
+        {
+          "i": 8,
+          "timely": 0,
+          "applied": 8,
+          "p95": 92.18,
+          "writerWait": 43.622
+        },
+        {
+          "i": 9,
+          "timely": 0,
+          "applied": 8,
+          "p95": 116.194,
+          "writerWait": 57.325
+        },
+        {
+          "i": 10,
+          "timely": 0,
+          "applied": 8,
+          "p95": 158.097,
+          "writerWait": 72.459
+        },
+        {
+          "i": 11,
+          "timely": 0,
+          "applied": 7,
+          "p95": 142.815,
+          "writerWait": 21.408
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "race",
+      "arm": "same",
+      "round": 2,
+      "capture": {
+        "timely": 2,
+        "p95": 798.456,
+        "refused": 5,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 746.41,
+        "refused": 54,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 0,
+        "applied": 94,
+        "headApplied": 10,
+        "expired": 2,
+        "refused": 0,
+        "p95": 138.683
+      },
+      "phases": {
+        "QueueNS": 58.686,
+        "BookNS": 12.256,
+        "ApplyNS": 122.203,
+        "SealNS": 3.29,
+        "AttachNS": 3.466,
+        "NoteNS": 0.476,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 27.357,
+        "WriterWaitNS": 86.923,
+        "WriterHoldNS": 10.434
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 115.488,
+        "phases": {
+          "QueueNS": 0.055,
+          "BookNS": 12.256,
+          "ApplyNS": 85.841,
+          "SealNS": 3.29,
+          "AttachNS": 3.466,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 27.357,
+          "WriterWaitNS": 50.221,
+          "WriterHoldNS": 8.257
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 115.488,
+          "writerWait": 50.221
+        },
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 8,
+          "p95": 88.456,
+          "writerWait": 7.082
+        },
+        {
+          "i": 2,
+          "timely": 0,
+          "applied": 8,
+          "p95": 115.808,
+          "writerWait": 58.563
+        },
+        {
+          "i": 3,
+          "timely": 0,
+          "applied": 8,
+          "p95": 89.277,
+          "writerWait": 7.574
+        },
+        {
+          "i": 4,
+          "timely": 0,
+          "applied": 8,
+          "p95": 63.963,
+          "writerWait": 5.8
+        },
+        {
+          "i": 5,
+          "timely": 0,
+          "applied": 8,
+          "p95": 137.675,
+          "writerWait": 86.923
+        },
+        {
+          "i": 6,
+          "timely": 0,
+          "applied": 7,
+          "p95": 118.721,
+          "writerWait": 15.939
+        },
+        {
+          "i": 7,
+          "timely": 0,
+          "applied": 8,
+          "p95": 138.683,
+          "writerWait": 54.866
+        },
+        {
+          "i": 8,
+          "timely": 0,
+          "applied": 7,
+          "p95": 117.215,
+          "writerWait": 15.347
+        },
+        {
+          "i": 9,
+          "timely": 0,
+          "applied": 8,
+          "p95": 97.226,
+          "writerWait": 10.668
+        },
+        {
+          "i": 10,
+          "timely": 0,
+          "applied": 8,
+          "p95": 118.031,
+          "writerWait": 54.088
+        },
+        {
+          "i": 11,
+          "timely": 0,
+          "applied": 8,
+          "p95": 95.308,
+          "writerWait": 10.955
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "race",
+      "arm": "early",
+      "round": 2,
+      "capture": {
+        "timely": 3,
+        "p95": 841.215,
+        "refused": 5,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 834.46,
+        "refused": 59,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 0,
+        "applied": 87,
+        "headApplied": 3,
+        "expired": 9,
+        "refused": 0,
+        "p95": 223.288
+      },
+      "phases": {
+        "QueueNS": 143.29,
+        "BookNS": 9.261,
+        "ApplyNS": 118.334,
+        "SealNS": 3.223,
+        "AttachNS": 3.091,
+        "NoteNS": 3.321,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 26.462,
+        "WriterWaitNS": 89.634,
+        "WriterHoldNS": 9.567
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 128.172,
+        "phases": {
+          "QueueNS": 1.786,
+          "BookNS": 9.261,
+          "ApplyNS": 103.292,
+          "SealNS": 3.223,
+          "AttachNS": 3.091,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 26.447,
+          "WriterWaitNS": 67.37,
+          "WriterHoldNS": 9.467
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 128.172,
+          "writerWait": 67.37
+        },
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 8,
+          "p95": 142.142,
+          "writerWait": 43.736
+        },
+        {
+          "i": 2,
+          "timely": 0,
+          "applied": 7,
+          "p95": 195.759,
+          "writerWait": 89.634
+        },
+        {
+          "i": 3,
+          "timely": 0,
+          "applied": 7,
+          "p95": 187.143,
+          "writerWait": 27.744
+        },
+        {
+          "i": 4,
+          "timely": 0,
+          "applied": 7,
+          "p95": 206.944,
+          "writerWait": 53.495
+        },
+        {
+          "i": 5,
+          "timely": 0,
+          "applied": 7,
+          "p95": 223.288,
+          "writerWait": 53.22
+        },
+        {
+          "i": 6,
+          "timely": 0,
+          "applied": 7,
+          "p95": 196.237,
+          "writerWait": 8.432
+        },
+        {
+          "i": 7,
+          "timely": 0,
+          "applied": 7,
+          "p95": 186.785,
+          "writerWait": 26.138
+        },
+        {
+          "i": 8,
+          "timely": 0,
+          "applied": 7,
+          "p95": 161.913,
+          "writerWait": 7.966
+        },
+        {
+          "i": 9,
+          "timely": 0,
+          "applied": 7,
+          "p95": 141.67,
+          "writerWait": 15.979
+        },
+        {
+          "i": 10,
+          "timely": 0,
+          "applied": 7,
+          "p95": 113.708,
+          "writerWait": 9.207
+        },
+        {
+          "i": 11,
+          "timely": 0,
+          "applied": 8,
+          "p95": 103.039,
+          "writerWait": 21.411
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "race",
+      "arm": "in-load",
+      "round": 3,
+      "capture": {
+        "timely": 2,
+        "p95": 853.027,
+        "refused": 6,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 729.834,
+        "refused": 53,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 0,
+        "applied": 94,
+        "headApplied": 10,
+        "expired": 2,
+        "refused": 0,
+        "p95": 152.786
+      },
+      "phases": {
+        "QueueNS": 72.789,
+        "BookNS": 8.727,
+        "ApplyNS": 114.477,
+        "SealNS": 3.328,
+        "AttachNS": 3.196,
+        "NoteNS": 0.507,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 32.964,
+        "WriterWaitNS": 78.326,
+        "WriterHoldNS": 9.307
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 108.711,
+        "phases": {
+          "QueueNS": 0.299,
+          "BookNS": 8.727,
+          "ApplyNS": 86.276,
+          "SealNS": 2.743,
+          "AttachNS": 3.027,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 32.964,
+          "WriterWaitNS": 45.114,
+          "WriterHoldNS": 8.192
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 108.711,
+          "writerWait": 45.114
+        },
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 8,
+          "p95": 80.152,
+          "writerWait": 5.847
+        },
+        {
+          "i": 2,
+          "timely": 0,
+          "applied": 8,
+          "p95": 57.231,
+          "writerWait": 9.719
+        },
+        {
+          "i": 3,
+          "timely": 0,
+          "applied": 8,
+          "p95": 129.706,
+          "writerWait": 78.326
+        },
+        {
+          "i": 4,
+          "timely": 0,
+          "applied": 8,
+          "p95": 105.944,
+          "writerWait": 9.434
+        },
+        {
+          "i": 5,
+          "timely": 0,
+          "applied": 8,
+          "p95": 94.308,
+          "writerWait": 21.641
+        },
+        {
+          "i": 6,
+          "timely": 0,
+          "applied": 8,
+          "p95": 121.09,
+          "writerWait": 61.047
+        },
+        {
+          "i": 7,
+          "timely": 0,
+          "applied": 8,
+          "p95": 145.248,
+          "writerWait": 56.121
+        },
+        {
+          "i": 8,
+          "timely": 0,
+          "applied": 7,
+          "p95": 122.998,
+          "writerWait": 13.969
+        },
+        {
+          "i": 9,
+          "timely": 0,
+          "applied": 8,
+          "p95": 152.786,
+          "writerWait": 60.798
+        },
+        {
+          "i": 10,
+          "timely": 0,
+          "applied": 7,
+          "p95": 129.848,
+          "writerWait": 12.55
+        },
+        {
+          "i": 11,
+          "timely": 0,
+          "applied": 8,
+          "p95": 111.946,
+          "writerWait": 15.242
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "race",
+      "arm": "early",
+      "round": 3,
+      "capture": {
+        "timely": 3,
+        "p95": 858.118,
+        "refused": 5,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 740.169,
+        "refused": 50,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 0,
+        "applied": 95,
+        "headApplied": 11,
+        "expired": 1,
+        "refused": 0,
+        "p95": 142.069
+      },
+      "phases": {
+        "QueueNS": 62.072,
+        "BookNS": 9.398,
+        "ApplyNS": 97.736,
+        "SealNS": 3.345,
+        "AttachNS": 2.957,
+        "NoteNS": 0.498,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 27.378,
+        "WriterWaitNS": 67.464,
+        "WriterHoldNS": 9.298
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 85.318,
+        "phases": {
+          "QueueNS": 0.576,
+          "BookNS": 9.398,
+          "ApplyNS": 61.377,
+          "SealNS": 2.684,
+          "AttachNS": 2.957,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 25.643,
+          "WriterWaitNS": 26.738,
+          "WriterHoldNS": 8.991
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 85.318,
+          "writerWait": 26.738
+        },
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 8,
+          "p95": 102.041,
+          "writerWait": 50.929
+        },
+        {
+          "i": 2,
+          "timely": 0,
+          "applied": 8,
+          "p95": 117.052,
+          "writerWait": 50.711
+        },
+        {
+          "i": 3,
+          "timely": 0,
+          "applied": 8,
+          "p95": 96.383,
+          "writerWait": 11.304
+        },
+        {
+          "i": 4,
+          "timely": 0,
+          "applied": 8,
+          "p95": 81.893,
+          "writerWait": 15.63
+        },
+        {
+          "i": 5,
+          "timely": 0,
+          "applied": 8,
+          "p95": 59.026,
+          "writerWait": 10.535
+        },
+        {
+          "i": 6,
+          "timely": 0,
+          "applied": 8,
+          "p95": 80.694,
+          "writerWait": 29.337
+        },
+        {
+          "i": 7,
+          "timely": 0,
+          "applied": 8,
+          "p95": 54.957,
+          "writerWait": 7.595
+        },
+        {
+          "i": 8,
+          "timely": 0,
+          "applied": 8,
+          "p95": 70.96,
+          "writerWait": 19.113
+        },
+        {
+          "i": 9,
+          "timely": 0,
+          "applied": 8,
+          "p95": 105.096,
+          "writerWait": 59.166
+        },
+        {
+          "i": 10,
+          "timely": 0,
+          "applied": 8,
+          "p95": 142.069,
+          "writerWait": 67.464
+        },
+        {
+          "i": 11,
+          "timely": 0,
+          "applied": 7,
+          "p95": 129.647,
+          "writerWait": 23.755
+        }
+      ],
+      "pass": false
+    },
+    {
+      "build": "race",
+      "arm": "same",
+      "round": 3,
+      "capture": {
+        "timely": 3,
+        "p95": 846.825,
+        "refused": 5,
+        "stale": 0
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 976.403,
+        "refused": 60,
+        "stale": 0
+      },
+      "audit": {
+        "timely": 0,
+        "applied": 96,
+        "headApplied": 12,
+        "expired": 0,
+        "refused": 0,
+        "p95": 133.791
+      },
+      "phases": {
+        "QueueNS": 43.747,
+        "BookNS": 11.983,
+        "ApplyNS": 108.107,
+        "SealNS": 3.017,
+        "AttachNS": 3.354,
+        "NoteNS": 0,
+        "DeferredNS": 0,
+        "ReceiptNS": 0,
+        "PrepareNS": 28.881,
+        "WriterWaitNS": 74.943,
+        "WriterHoldNS": 10.364
+      },
+      "firstBurst": {
+        "timely": 0,
+        "refused": 0,
+        "applied": 8,
+        "p95": 111.276,
+        "phases": {
+          "QueueNS": 0.688,
+          "BookNS": 11.983,
+          "ApplyNS": 83.095,
+          "SealNS": 2.683,
+          "AttachNS": 3.354,
+          "NoteNS": 0,
+          "DeferredNS": 0,
+          "ReceiptNS": 0,
+          "PrepareNS": 28.881,
+          "WriterWaitNS": 46.583,
+          "WriterHoldNS": 7.625
+        }
+      },
+      "misses": [
+        {
+          "i": 0,
+          "timely": 0,
+          "applied": 8,
+          "p95": 111.276,
+          "writerWait": 46.583
+        },
+        {
+          "i": 1,
+          "timely": 0,
+          "applied": 8,
+          "p95": 121.961,
+          "writerWait": 41.168
+        },
+        {
+          "i": 2,
+          "timely": 0,
+          "applied": 8,
+          "p95": 100.575,
+          "writerWait": 13.292
+        },
+        {
+          "i": 3,
+          "timely": 0,
+          "applied": 8,
+          "p95": 75.971,
+          "writerWait": 9.848
+        },
+        {
+          "i": 4,
+          "timely": 0,
+          "applied": 8,
+          "p95": 100.755,
+          "writerWait": 47.767
+        },
+        {
+          "i": 5,
+          "timely": 0,
+          "applied": 8,
+          "p95": 78.393,
+          "writerWait": 10.539
+        },
+        {
+          "i": 6,
+          "timely": 0,
+          "applied": 8,
+          "p95": 101.025,
+          "writerWait": 53.644
+        },
+        {
+          "i": 7,
+          "timely": 0,
+          "applied": 8,
+          "p95": 76.722,
+          "writerWait": 11.517
+        },
+        {
+          "i": 8,
+          "timely": 0,
+          "applied": 8,
+          "p95": 53.752,
+          "writerWait": 5.987
+        },
+        {
+          "i": 9,
+          "timely": 0,
+          "applied": 8,
+          "p95": 123.745,
+          "writerWait": 74.943
+        },
+        {
+          "i": 10,
+          "timely": 0,
+          "applied": 8,
+          "p95": 101.086,
+          "writerWait": 10.321
+        },
+        {
+          "i": 11,
+          "timely": 0,
+          "applied": 8,
+          "p95": 133.791,
+          "writerWait": 65.093
+        }
+      ],
+      "pass": false
+    }
+  ]
+}

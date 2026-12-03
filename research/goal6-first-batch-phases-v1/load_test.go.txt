@@ -1,0 +1,279 @@
+package epistemic_test
+
+import (
+	"context"
+	"crypto/ed25519"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"path/filepath"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/bayes"
+	"github.com/JuanHuaXu/eventframed/internal/embed"
+	"github.com/JuanHuaXu/eventframed/internal/epistemic"
+	"github.com/JuanHuaXu/eventframed/internal/model"
+	"github.com/JuanHuaXu/eventframed/internal/service"
+	"github.com/JuanHuaXu/eventframed/internal/store"
+	"github.com/JuanHuaXu/eventframed/internal/store/libravdbstore"
+)
+
+type trialRequest struct {
+	Wait, Call int64
+	Refused    bool
+	Stale      bool
+}
+type trialRoute struct {
+	Rows         []trialRequest
+	PeakBuffered int
+}
+
+func sourceDelayWave(t *testing.T,arm string,offset time.Duration,round int) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	e, err := embed.NewHashEmbedder(32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := libravdbstore.Config{Path: filepath.Join(t.TempDir(), "workers.libravdb"),
+		Dimension: 32, Quantization: "none", MemoryMapping: true, EmbeddingModel: "feature-hash-v1:d32:repr=eventframe-5w1h-v1"}
+	s, err := libravdbstore.Open(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if s != nil {
+			_ = s.Close()
+		}
+	}()
+	pub, key, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	verifier, err := epistemic.NewVerifier([]epistemic.IssuerKey{{Issuer: "audit-fixture", KeyID: "v1", TenantID: "tenant-a",
+		Source: model.OutcomeIndependentAudit, PublicKey: pub, NotBefore: now.Add(-time.Hour), NotAfter: now.Add(time.Hour)}}, 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	serviceCfg := service.Config{DefaultRecallK: 20, DefaultPackK: 5, DefaultTokenBudget: 500, OverfetchMultiplier: 2, Quantization: "none",
+		EvidenceVerifier: verifier, WorkingBelief: bayes.DefaultWorkingPolicy(),
+		BayesianPolicy: bayes.Policy{VectorWeight: .6, NeighborWeight: .15, NoveltyWeight: .15, IndependenceWeight: .1,
+			Threshold: .65, CriticalThreshold: .45, AuditProbability: 1, MaxActive: 32, AuditSeed: "apply-fixture", CheapUpdateAll: true}}
+	r, err := service.New(handoffStore{s}, e, serviceCfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cutoff := time.Now().UTC()
+	id := func(i int) string { return fmt.Sprintf("fixture-%04d", i) }
+	capture := func(ctx context.Context, i int, stamp time.Time) error {
+		_, err := r.CaptureTurn(ctx, model.CaptureTurnRequest{ProtocolVersion: model.ProtocolVersion, IdempotencyKey: id(i),
+			Turn: model.TurnCapture{ID: id(i), TenantID: "tenant-a", SessionID: "session-a", Sequence: uint64(i + 1),
+				UserText:      fmt.Sprintf("Operator reviewed archive shard %d because storage was stale.", i%19),
+				AssistantText: "Recorded the fixture observation.", OccurredAt: stamp, ObservedAt: stamp, AvailableAt: stamp}})
+		return err
+	}
+	for i := 0; i < 128; i++ {
+		if err := capture(ctx, i, cutoff.Add(-time.Second)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const query = "why did the operator review the stale archive shard"
+	auditPacket, err := r.Recall(ctx, model.RecallRequest{ProtocolVersion: model.ProtocolVersion, TenantID: "tenant-a", SessionID: "audit-history",
+		Query: query, AsOf: cutoff, RecallK: 20, PackK: 5, TokenBudget: 500})
+	if err != nil || len(auditPacket.BayesianShadow.Decisions) == 0 || !auditPacket.BayesianShadow.JournalDurable {
+		t.Fatal("seed audit journal", err)
+	}
+	d := auditPacket.BayesianShadow.Decisions[0]
+	if !d.AuditSelected || d.AuditProbability != 1 {
+		t.Fatal("expected fixture audit eligibility")
+	}
+	before := s.Snapshot(ctx)
+	distinct := func(i int) bool { return i%4 == 3 }
+	session := func(i int) string {
+		if distinct(i) {
+			return fmt.Sprintf("recall-%03d", i)
+		}
+		return "recall-shared"
+	}
+	start := time.Now().Add(200 * time.Millisecond)
+	base := model.BayesianOutcomeRequest{ProtocolVersion: model.ProtocolVersion, TenantID: "tenant-a", JournalID: auditPacket.BayesianShadow.JournalID,
+		EventID: d.EventID, Source: model.OutcomeIndependentAudit, InclusionProbability: 1, Useful: true,
+		Attestation: &model.EvidenceAttestation{Issuer: "audit-fixture", KeyID: "v1"}}
+	drain := epistemic.StartHandoffLoad(t, start.Add(offset), 60*time.Millisecond, make([]int,12), base, key, verifier, func(tenant, key, digest string) (bool, error) {
+		return s.LabAuditReceipt(ctx, tenant, key, digest)
+	}, func(reqs []model.BayesianOutcomeRequest, phases *epistemic.LabHandoffBurst) (int,error) {
+		return handoffApplyMeasured(s,r,reqs,phases)
+	})
+	type result struct {
+		trialRoute
+		Errors []error
+	}
+	run := func(n, w int, period time.Duration, work func(context.Context, int, time.Time) error) <-chan result {
+		out := make(chan result, 1)
+		go func() {
+			type job struct {
+				i   int
+				due time.Time
+			}
+			q := make(chan job, 16)
+			x := result{trialRoute: trialRoute{Rows: make([]trialRequest, n)}, Errors: make([]error, n)}
+			var group sync.WaitGroup
+			for range w {
+				group.Go(func() {
+					for task := range q {
+						m := &x.Rows[task.i]
+						began := time.Now()
+						x.Errors[task.i] = work(ctx, task.i, task.due)
+						m.Call = time.Since(began).Nanoseconds()
+						m.Wait = began.Sub(task.due).Nanoseconds()
+					}
+				})
+			}
+			for i := range n {
+				due := start.Add(time.Duration(i) * period)
+				time.Sleep(time.Until(due))
+				select {
+				case q <- job{i, due}:
+					x.PeakBuffered = max(x.PeakBuffered, len(q))
+				default:
+					x.Rows[i].Refused = true
+				}
+			}
+			close(q)
+			group.Wait()
+			out <- x
+		}()
+		return out
+	}
+	capC := run(40, 1, 25*time.Millisecond, func(ctx context.Context, i int, due time.Time) error { return capture(ctx, 128+i, due.UTC()) })
+	journals := make([]string, 100)
+	recC := run(100, 4, 10*time.Millisecond, func(ctx context.Context, i int, _ time.Time) error {
+		p, e := r.Recall(ctx, model.RecallRequest{ProtocolVersion: model.ProtocolVersion, TenantID: "tenant-a", SessionID: session(i),
+			Query: query, AsOf: cutoff, RecallK: 20, PackK: 5, TokenBudget: 500})
+		if e != nil {
+			return e
+		}
+		if len(p.Candidates) == 0 || !p.BayesianShadow.JournalDurable || p.BayesianShadow.JournalID == "" {
+			return fmt.Errorf("missing historical candidates or durable journal")
+		}
+		for _, x := range p.Candidates {
+			if x.Event.AvailableAt.After(cutoff) {
+				return fmt.Errorf("future capture entered historical recall")
+			}
+		}
+		journals[i] = p.BayesianShadow.JournalID
+		return nil
+	})
+	c, rr := <-capC, <-recC
+	a, accepted := drain()
+	for _, err := range c.Errors {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i, err := range rr.Errors {
+		if errors.Is(err, store.ErrStaleSnapshot) {
+			rr.Rows[i].Stale = true
+		} else if err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := len(accepted)
+	after := s.Snapshot(ctx)
+	if after.PosteriorVersion != before.PosteriorVersion+uint64(want) {
+		t.Fatalf("posterior motion: before=%d after=%d want=%d", before.PosteriorVersion, after.PosteriorVersion, want)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	s = nil
+	s, err = libravdbstore.Open(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Snapshot(ctx); got != after {
+		t.Fatalf("snapshot reopen mismatch: %+v versus %+v", got, after)
+	}
+	replayed := 0
+	{
+		resumed, err := service.New(s, e, serviceCfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, req := range accepted {
+			response, err := resumed.ObserveBayesianOutcome(ctx, req)
+			if err != nil || !response.Duplicate {
+				t.Fatal("audit replay not exactly deduplicated", err)
+			}
+			replayed++
+		}
+		if got := s.Snapshot(ctx); got != after {
+			t.Fatal("audit replay mutated snapshot")
+		}
+	}
+	fresh := make([]string, 0, 40)
+	for i, row := range c.Rows {
+		if !row.Refused {
+			fresh = append(fresh, id(128+i))
+		}
+	}
+	if len(fresh) > 0 {
+		events, e := s.GetEvents(ctx, "tenant-a", fresh, time.Now())
+		if e != nil || len(events) != len(fresh) {
+			t.Fatalf("capture reopen mismatch: %d/%d %v", len(events), len(fresh), e)
+		}
+	}
+	stats, err := s.Stats(ctx)
+	if err != nil || stats.Events != 128+len(fresh) {
+		t.Fatalf("capture count: %d, %v", stats.Events, err)
+	}
+	checked := make(map[string]bool)
+	for i, j := range journals {
+		if (j == "") != (rr.Rows[i].Refused || rr.Rows[i].Stale) {
+			t.Fatal("journal admission mismatch")
+		}
+		if j == "" {
+			continue
+		}
+		if checked[j] {
+			if distinct(i) {
+				t.Fatal("distinct sessions shared a durable journal identity")
+			}
+			continue
+		}
+		entry, e := s.GetBayesianJournal(ctx, "tenant-a", j)
+		if e != nil || !entry.AsOf.Equal(cutoff) || entry.SessionID != session(i) {
+			t.Fatalf("journal reopen mismatch: %v", e)
+		}
+		checked[j] = true
+	}
+	row := struct {
+		Arm               string
+		Round             int
+		Capture, Recall   trialRoute
+		UniqueJournals    int
+		Applied, Replayed int
+		Audit             []epistemic.LabHandoffBurst
+	}{arm, round, c.trialRoute, rr.trialRoute, len(checked), want, replayed, a}
+	b, err := json.Marshal(row)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Println("FIRST_BATCH_PHASE_WAVE", string(b))
+}
+
+func TestLabAuditSourceDelay(t *testing.T) {
+	for i, order:=range [][]string{
+		{"same","early","in-load"},{"early","in-load","same"},
+		{"in-load","same","early"},{"in-load","early","same"},
+	}{
+		for _, arm := range order {
+			offset:=map[string]time.Duration{"same":0,"early":-35,"in-load":13}[arm]*time.Millisecond
+			sourceDelayWave(t,arm,offset,i)
+		}
+	}
+}

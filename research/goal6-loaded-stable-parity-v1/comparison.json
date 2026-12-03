@@ -1,0 +1,178 @@
+[
+  {
+    "mode": "stock",
+    "build": "ordinary",
+    "stats": {
+      "Native": {
+        "audits": 152,
+        "readyAudits": 136,
+        "applied": 382,
+        "capture": 160,
+        "recall": 400,
+        "packed": 340,
+        "wholeGates": 0
+      },
+      "SQLite": {
+        "audits": 224,
+        "readyAudits": 192,
+        "applied": 382,
+        "capture": 160,
+        "recall": 400,
+        "packed": 340,
+        "wholeGates": 2
+      }
+    },
+    "pairsStats": {
+      "paired": 400,
+      "identical": 101,
+      "pairedTargetLoss": 7,
+      "targetDelta": 0
+    },
+    "scope": {
+      "sameSnapshot": 375,
+      "samePrefix": 394,
+      "matched": 375,
+      "matchingPackets": 91,
+      "targetLoss": 7,
+      "targetGain": 6,
+      "mismatchedPrefix": 6,
+      "mismatchedRuntime": 0,
+      "mismatchedOther": 19
+    },
+    "passComponent": false,
+    "matchedCoverage": 0.9375,
+    "matchedUnderpowered": false
+  },
+  {
+    "mode": "stock",
+    "build": "race",
+    "stats": {
+      "Native": {
+        "audits": 0,
+        "readyAudits": 0,
+        "applied": 378,
+        "capture": 160,
+        "recall": 245,
+        "packed": 335,
+        "wholeGates": 0
+      },
+      "SQLite": {
+        "audits": 0,
+        "readyAudits": 0,
+        "applied": 381,
+        "capture": 160,
+        "recall": 285,
+        "packed": 335,
+        "wholeGates": 0
+      }
+    },
+    "pairsStats": {
+      "paired": 384,
+      "identical": 164,
+      "pairedTargetLoss": 9,
+      "targetDelta": 0
+    },
+    "scope": {
+      "sameSnapshot": 110,
+      "samePrefix": 222,
+      "matched": 110,
+      "matchingPackets": 63,
+      "targetLoss": 2,
+      "targetGain": 0,
+      "mismatchedPrefix": 162,
+      "mismatchedRuntime": 0,
+      "mismatchedOther": 112
+    },
+    "passComponent": null,
+    "matchedCoverage": 0.275,
+    "matchedUnderpowered": true
+  },
+  {
+    "mode": "stable",
+    "build": "ordinary",
+    "stats": {
+      "Native": {
+        "audits": 152,
+        "readyAudits": 144,
+        "applied": 382,
+        "capture": 160,
+        "recall": 400,
+        "packed": 304,
+        "wholeGates": 1
+      },
+      "SQLite": {
+        "audits": 224,
+        "readyAudits": 184,
+        "applied": 382,
+        "capture": 160,
+        "recall": 400,
+        "packed": 304,
+        "wholeGates": 1
+      }
+    },
+    "pairsStats": {
+      "paired": 400,
+      "identical": 400,
+      "pairedTargetLoss": 0,
+      "targetDelta": 0
+    },
+    "scope": {
+      "sameSnapshot": 372,
+      "samePrefix": 387,
+      "matched": 372,
+      "matchingPackets": 372,
+      "targetLoss": 0,
+      "targetGain": 0,
+      "mismatchedPrefix": 13,
+      "mismatchedRuntime": 0,
+      "mismatchedOther": 15
+    },
+    "passComponent": true,
+    "matchedCoverage": 0.93,
+    "matchedUnderpowered": false
+  },
+  {
+    "mode": "stable",
+    "build": "race",
+    "stats": {
+      "Native": {
+        "audits": 0,
+        "readyAudits": 0,
+        "applied": 382,
+        "capture": 160,
+        "recall": 339,
+        "packed": 304,
+        "wholeGates": 0
+      },
+      "SQLite": {
+        "audits": 0,
+        "readyAudits": 0,
+        "applied": 381,
+        "capture": 160,
+        "recall": 394,
+        "packed": 304,
+        "wholeGates": 0
+      }
+    },
+    "pairsStats": {
+      "paired": 400,
+      "identical": 400,
+      "pairedTargetLoss": 0,
+      "targetDelta": 0
+    },
+    "scope": {
+      "sameSnapshot": 127,
+      "samePrefix": 259,
+      "matched": 127,
+      "matchingPackets": 127,
+      "targetLoss": 0,
+      "targetGain": 0,
+      "mismatchedPrefix": 141,
+      "mismatchedRuntime": 0,
+      "mismatchedOther": 132
+    },
+    "passComponent": null,
+    "matchedCoverage": 0.3175,
+    "matchedUnderpowered": true
+  }
+]

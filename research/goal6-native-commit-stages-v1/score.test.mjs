@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {attribute,splitPut,splitNative} from './score.mjs';
+const h=(Owner,Acquired,Released,Read=false)=>({Owner,Acquired,Released,Read});
+test('the wait is partitioned without double-counting concurrent readers',()=>{
+  assert.deepEqual(attribute({Asked:1,Acquired:10},[
+    h('capture',0,4),h('journal',5,7,true),h('snapshot',6,8,true),
+  ]),{capture:3,unattributed:3,journal:1,'journal+snapshot':1,snapshot:1});
+});
+test('exclusive owners cannot overlap other holders',()=>{
+  assert.throws(()=>attribute({Asked:1,Acquired:10},[h('exclusive',0,4),h('reader',2,5,true)]));
+});
+test('the audit acquisition itself is not prior ownership',()=>{
+  const self={...h('audit',5,9),Asked:1};
+  assert.deepEqual(attribute(self,[self]),{unattributed:4});
+});
+test('Capture stages partition a clipped wait, not the full owner hold',()=>{
+  const capture={...h('Put',0,9),Put:{N:8,At:[1,2,3,4,5,6,7,8]}};
+  assert.deepEqual(attribute({Asked:5,Acquired:8},splitPut(capture)),
+    {'Put:tx-stage':1,'Put:tx-tail':1,'Put:publish':1});
+  assert.throws(()=>splitPut({...capture,Put:{N:8,At:[1,2,3,4,6,5,7,8]}}));
+});
+test('native stages must be entirely within the post-staging tail',()=>{
+  const capture={...h('Put',0,100),Put:{N:8,At:[10,20,30,40,50,60,80,90],
+    Native:{N:7,At:[61,62,63,64,76,77,78]}}};
+  assert.deepEqual(attribute({Asked:63,Acquired:78},splitNative(capture)),
+    {'Put:native-append':1,'Put:native-sync':12,'Put:native-apply':1,'Put:native-checkpoint':1});
+  capture.Put.Native.At[6]=81;
+  assert.throws(()=>splitNative(capture));
+});

@@ -1,0 +1,813 @@
+{
+  "waves": [
+    {
+      "build": "ordinary",
+      "round": 0,
+      "offset": 0,
+      "arm": "control",
+      "capture": {
+        "timely": 40,
+        "p95": 14680958
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 19772625
+      },
+      "applied": 96,
+      "timely": 88,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "round": 0,
+      "offset": 0,
+      "arm": "trace",
+      "capture": {
+        "timely": 40,
+        "p95": 17664542
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 19888250
+      },
+      "applied": 96,
+      "timely": 88,
+      "traceCount": 12,
+      "audit": {
+        "Put:native-before": 9288417,
+        "Put:native-lock": 334,
+        "Put:native-build": 40207,
+        "Put:native-append": 203084,
+        "Put:native-sync": 13864125,
+        "Put:native-apply": 55708,
+        "Put:native-checkpoint": 250,
+        "Put:native-after": 1925417,
+        "Put:publish": 1583,
+        "Put:unlock-tail": 18541,
+        "unattributed": 107208,
+        "GetPredictiveGraph": 17793,
+        "PutBayesianJournal": 20571875
+      },
+      "misses": {
+        "Put:native-before": 2495542,
+        "Put:native-lock": 250,
+        "Put:native-build": 20250,
+        "Put:native-append": 140708,
+        "Put:native-sync": 4825125,
+        "Put:native-apply": 35500,
+        "Put:native-checkpoint": 209,
+        "Put:native-after": 854166,
+        "Put:publish": 1042,
+        "Put:unlock-tail": 14458,
+        "unattributed": 35709,
+        "GetPredictiveGraph": 13500
+      },
+      "putHolds": {
+        "Put:event-lock": 22327794,
+        "Put:lookup": 395541,
+        "Put:encode": 538793,
+        "Put:state": 179625,
+        "Put:tx-entry": 39083,
+        "Put:tx-stage": 236830,
+        "Put:native-before": 201810545,
+        "Put:native-lock": 3248,
+        "Put:native-build": 303416,
+        "Put:native-append": 1312208,
+        "Put:native-sync": 148481127,
+        "Put:native-apply": 282625,
+        "Put:native-checkpoint": 1833,
+        "Put:native-after": 16639999,
+        "Put:publish": 10292,
+        "Put:unlock-tail": 88044
+      },
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "round": 1,
+      "offset": -33000000,
+      "arm": "trace",
+      "capture": {
+        "timely": 40,
+        "p95": 13060375
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 17765500
+      },
+      "applied": 96,
+      "timely": 96,
+      "traceCount": 12,
+      "audit": {
+        "unattributed": 28374,
+        "Put:event-lock": 759666,
+        "Put:lookup": 10750,
+        "Put:encode": 12459,
+        "Put:state": 2583,
+        "Put:tx-entry": 958,
+        "Put:tx-stage": 5750,
+        "Put:native-before": 5230334,
+        "Put:native-lock": 167,
+        "Put:native-build": 31333,
+        "Put:native-append": 98626,
+        "Put:native-sync": 9675208,
+        "Put:native-apply": 36249,
+        "Put:native-checkpoint": 293,
+        "Put:native-after": 1107499,
+        "Put:publish": 834,
+        "Put:unlock-tail": 4542,
+        "GetPredictiveGraph": 7250,
+        "PutBayesianJournal": 3390459
+      },
+      "misses": {},
+      "putHolds": {
+        "Put:event-lock": 16086497,
+        "Put:lookup": 401205,
+        "Put:encode": 607711,
+        "Put:state": 136918,
+        "Put:tx-entry": 45375,
+        "Put:tx-stage": 268622,
+        "Put:native-before": 186592001,
+        "Put:native-lock": 2750,
+        "Put:native-build": 373166,
+        "Put:native-append": 1641127,
+        "Put:native-sync": 136080999,
+        "Put:native-apply": 384501,
+        "Put:native-checkpoint": 1792,
+        "Put:native-after": 15075876,
+        "Put:publish": 12041,
+        "Put:unlock-tail": 66999
+      },
+      "pass": true
+    },
+    {
+      "build": "ordinary",
+      "round": 1,
+      "offset": -33000000,
+      "arm": "control",
+      "capture": {
+        "timely": 40,
+        "p95": 13992792
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 19763833
+      },
+      "applied": 96,
+      "timely": 88,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "round": 2,
+      "offset": 9000000,
+      "arm": "trace",
+      "capture": {
+        "timely": 40,
+        "p95": 14949167
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 19407125
+      },
+      "applied": 96,
+      "timely": 88,
+      "traceCount": 12,
+      "audit": {
+        "PutBayesianJournal": 7509458,
+        "unattributed": 51960,
+        "Put:native-before": 6402083,
+        "Put:native-lock": 84,
+        "Put:native-build": 10833,
+        "Put:native-append": 42833,
+        "Put:native-sync": 7451375,
+        "Put:native-apply": 16834,
+        "Put:native-checkpoint": 83,
+        "Put:native-after": 849792,
+        "Put:publish": 624,
+        "Put:unlock-tail": 751,
+        "GetPredictiveGraph": 4667
+      },
+      "misses": {
+        "PutBayesianJournal": 4751583,
+        "unattributed": 21542
+      },
+      "putHolds": {
+        "Put:event-lock": 16628627,
+        "Put:lookup": 415501,
+        "Put:encode": 588666,
+        "Put:state": 114290,
+        "Put:tx-entry": 36875,
+        "Put:tx-stage": 258921,
+        "Put:native-before": 183209870,
+        "Put:native-lock": 2503,
+        "Put:native-build": 289748,
+        "Put:native-append": 1181000,
+        "Put:native-sync": 151428418,
+        "Put:native-apply": 354042,
+        "Put:native-checkpoint": 1917,
+        "Put:native-after": 17399375,
+        "Put:publish": 15332,
+        "Put:unlock-tail": 69580
+      },
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "round": 2,
+      "offset": 9000000,
+      "arm": "control",
+      "capture": {
+        "timely": 40,
+        "p95": 14461583
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 17080000
+      },
+      "applied": 96,
+      "timely": 96,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": true
+    },
+    {
+      "build": "ordinary",
+      "round": 3,
+      "offset": 16000000,
+      "arm": "control",
+      "capture": {
+        "timely": 40,
+        "p95": 13910542
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 17498208
+      },
+      "applied": 96,
+      "timely": 96,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": true
+    },
+    {
+      "build": "ordinary",
+      "round": 3,
+      "offset": 16000000,
+      "arm": "trace",
+      "capture": {
+        "timely": 40,
+        "p95": 12801833
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 16531666
+      },
+      "applied": 96,
+      "timely": 96,
+      "traceCount": 12,
+      "audit": {
+        "unattributed": 19748,
+        "Put:native-sync": 6899833,
+        "Put:native-apply": 7334,
+        "Put:native-checkpoint": 82,
+        "Put:native-after": 558334,
+        "Put:publish": 375,
+        "Put:unlock-tail": 2792,
+        "Put:native-before": 1575834,
+        "Put:native-lock": 41,
+        "Put:native-build": 7292,
+        "Put:native-append": 15792,
+        "PutBayesianJournal": 7644625
+      },
+      "misses": {},
+      "putHolds": {
+        "Put:event-lock": 14136751,
+        "Put:lookup": 304502,
+        "Put:encode": 473581,
+        "Put:state": 101999,
+        "Put:tx-entry": 38499,
+        "Put:tx-stage": 214916,
+        "Put:native-before": 167231710,
+        "Put:native-lock": 2711,
+        "Put:native-build": 319498,
+        "Put:native-append": 1116165,
+        "Put:native-sync": 136291002,
+        "Put:native-apply": 285876,
+        "Put:native-checkpoint": 1830,
+        "Put:native-after": 13275210,
+        "Put:publish": 13957,
+        "Put:unlock-tail": 61835
+      },
+      "pass": true
+    },
+    {
+      "build": "race",
+      "round": 0,
+      "offset": 0,
+      "arm": "control",
+      "capture": {
+        "timely": 2,
+        "p95": 875249958
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 872375708
+      },
+      "applied": 93,
+      "timely": 0,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": false
+    },
+    {
+      "build": "race",
+      "round": 0,
+      "offset": 0,
+      "arm": "trace",
+      "capture": {
+        "timely": 2,
+        "p95": 777794000
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 778361750
+      },
+      "applied": 96,
+      "timely": 0,
+      "traceCount": 12,
+      "audit": {
+        "Put:native-before": 176961206,
+        "Put:native-lock": 11544,
+        "Put:native-build": 522374,
+        "Put:native-append": 634500,
+        "Put:native-sync": 53275710,
+        "Put:native-apply": 656958,
+        "Put:native-checkpoint": 3914,
+        "Put:native-after": 6788751,
+        "Put:publish": 14542,
+        "Put:unlock-tail": 26043,
+        "unattributed": 2670037,
+        "GetPredictiveGraph": 138209,
+        "Snapshot": 5877,
+        "Put:event-lock": 13359958,
+        "Put:lookup": 38875,
+        "Put:encode": 298333,
+        "Put:state": 62084,
+        "Put:tx-entry": 9209,
+        "Put:tx-stage": 53791,
+        "GetPredictiveGraph+PutBayesianJournal": 399750,
+        "PutBayesianJournal": 55911916,
+        "PutBayesianJournal+Snapshot": 2667,
+        "GetPredictiveGraph+Snapshot": 1166
+      },
+      "misses": {
+        "Put:native-before": 176961206,
+        "Put:native-lock": 11544,
+        "Put:native-build": 522374,
+        "Put:native-append": 634500,
+        "Put:native-sync": 53275710,
+        "Put:native-apply": 656958,
+        "Put:native-checkpoint": 3914,
+        "Put:native-after": 6788751,
+        "Put:publish": 14542,
+        "Put:unlock-tail": 26043,
+        "unattributed": 2670037,
+        "GetPredictiveGraph": 138209,
+        "Snapshot": 5877,
+        "Put:event-lock": 13359958,
+        "Put:lookup": 38875,
+        "Put:encode": 298333,
+        "Put:state": 62084,
+        "Put:tx-entry": 9209,
+        "Put:tx-stage": 53791,
+        "GetPredictiveGraph+PutBayesianJournal": 399750,
+        "PutBayesianJournal": 55911916,
+        "PutBayesianJournal+Snapshot": 2667,
+        "GetPredictiveGraph+Snapshot": 1166
+      },
+      "putHolds": {
+        "Put:event-lock": 212004668,
+        "Put:lookup": 641126,
+        "Put:encode": 3454954,
+        "Put:state": 744169,
+        "Put:tx-entry": 130374,
+        "Put:tx-stage": 627421,
+        "Put:native-before": 1052989495,
+        "Put:native-lock": 29960,
+        "Put:native-build": 1289542,
+        "Put:native-append": 1588125,
+        "Put:native-sync": 126537419,
+        "Put:native-apply": 1438581,
+        "Put:native-checkpoint": 8415,
+        "Put:native-after": 16353460,
+        "Put:publish": 32251,
+        "Put:unlock-tail": 62376
+      },
+      "pass": false
+    },
+    {
+      "build": "race",
+      "round": 1,
+      "offset": -33000000,
+      "arm": "trace",
+      "capture": {
+        "timely": 3,
+        "p95": 829267542
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 754831292
+      },
+      "applied": 94,
+      "timely": 0,
+      "traceCount": 12,
+      "audit": {
+        "Put:native-before": 216446499,
+        "Put:native-lock": 11291,
+        "Put:native-build": 548293,
+        "Put:native-append": 630957,
+        "Put:native-sync": 62327456,
+        "Put:native-apply": 620544,
+        "Put:native-checkpoint": 3458,
+        "Put:native-after": 8259627,
+        "Put:publish": 15580,
+        "Put:unlock-tail": 38752,
+        "unattributed": 4929585,
+        "GetPredictiveGraph": 155667,
+        "Snapshot": 6372,
+        "Put:event-lock": 47200667,
+        "Put:lookup": 99833,
+        "Put:encode": 563417,
+        "Put:state": 126500,
+        "Put:tx-entry": 19415,
+        "Put:tx-stage": 110127,
+        "PutBayesianJournal": 60683292,
+        "GetPredictiveGraph+PutBayesianJournal": 426793,
+        "PutBayesianJournal+Snapshot": 3499,
+        "GetPredictiveGraph+PutBayesianJournal+Snapshot": 1083
+      },
+      "misses": {
+        "Put:native-before": 216446499,
+        "Put:native-lock": 11291,
+        "Put:native-build": 548293,
+        "Put:native-append": 630957,
+        "Put:native-sync": 62327456,
+        "Put:native-apply": 620544,
+        "Put:native-checkpoint": 3458,
+        "Put:native-after": 8259627,
+        "Put:publish": 15580,
+        "Put:unlock-tail": 38752,
+        "unattributed": 4929585,
+        "GetPredictiveGraph": 155667,
+        "Snapshot": 6372,
+        "Put:event-lock": 47200667,
+        "Put:lookup": 99833,
+        "Put:encode": 563417,
+        "Put:state": 126500,
+        "Put:tx-entry": 19415,
+        "Put:tx-stage": 110127,
+        "PutBayesianJournal": 60683292,
+        "GetPredictiveGraph+PutBayesianJournal": 426793,
+        "PutBayesianJournal+Snapshot": 3499,
+        "GetPredictiveGraph+PutBayesianJournal+Snapshot": 1083
+      },
+      "putHolds": {
+        "Put:event-lock": 233244417,
+        "Put:lookup": 560875,
+        "Put:encode": 3504039,
+        "Put:state": 810792,
+        "Put:tx-entry": 124710,
+        "Put:tx-stage": 671626,
+        "Put:native-before": 1037490582,
+        "Put:native-lock": 29874,
+        "Put:native-build": 1326087,
+        "Put:native-append": 1582041,
+        "Put:native-sync": 127922706,
+        "Put:native-apply": 1232041,
+        "Put:native-checkpoint": 8000,
+        "Put:native-after": 17062627,
+        "Put:publish": 32291,
+        "Put:unlock-tail": 74959
+      },
+      "pass": false
+    },
+    {
+      "build": "race",
+      "round": 1,
+      "offset": -33000000,
+      "arm": "control",
+      "capture": {
+        "timely": 3,
+        "p95": 808127541
+      },
+      "recall": {
+        "timely": 2,
+        "p95": 751095041
+      },
+      "applied": 93,
+      "timely": 0,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": false
+    },
+    {
+      "build": "race",
+      "round": 2,
+      "offset": 9000000,
+      "arm": "trace",
+      "capture": {
+        "timely": 2,
+        "p95": 818207792
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 821374000
+      },
+      "applied": 94,
+      "timely": 0,
+      "traceCount": 12,
+      "audit": {
+        "Put:event-lock": 38532709,
+        "Put:lookup": 88667,
+        "Put:encode": 567457,
+        "Put:state": 128834,
+        "Put:tx-entry": 19416,
+        "Put:tx-stage": 109209,
+        "Put:native-before": 245189419,
+        "Put:native-lock": 8541,
+        "Put:native-build": 404957,
+        "Put:native-append": 532043,
+        "Put:native-sync": 52218835,
+        "Put:native-apply": 549165,
+        "Put:native-checkpoint": 4209,
+        "Put:native-after": 7880582,
+        "Put:publish": 16583,
+        "Put:unlock-tail": 35335,
+        "unattributed": 4767160,
+        "GetPredictiveGraph": 142583,
+        "GetPredictiveGraph+PutBayesianJournal": 277373,
+        "PutBayesianJournal": 68177380,
+        "PutBayesianJournal+Snapshot": 5208,
+        "Snapshot": 4001,
+        "GetPredictiveGraph+PutBayesianJournal+Snapshot": 750,
+        "GetPredictiveGraph+Snapshot": 1084
+      },
+      "misses": {
+        "Put:event-lock": 38532709,
+        "Put:lookup": 88667,
+        "Put:encode": 567457,
+        "Put:state": 128834,
+        "Put:tx-entry": 19416,
+        "Put:tx-stage": 109209,
+        "Put:native-before": 245189419,
+        "Put:native-lock": 8541,
+        "Put:native-build": 404957,
+        "Put:native-append": 532043,
+        "Put:native-sync": 52218835,
+        "Put:native-apply": 549165,
+        "Put:native-checkpoint": 4209,
+        "Put:native-after": 7880582,
+        "Put:publish": 16583,
+        "Put:unlock-tail": 35335,
+        "unattributed": 4767160,
+        "GetPredictiveGraph": 142583,
+        "GetPredictiveGraph+PutBayesianJournal": 277373,
+        "PutBayesianJournal": 68177380,
+        "PutBayesianJournal+Snapshot": 5208,
+        "Snapshot": 4001,
+        "GetPredictiveGraph+PutBayesianJournal+Snapshot": 750,
+        "GetPredictiveGraph+Snapshot": 1084
+      },
+      "putHolds": {
+        "Put:event-lock": 241936545,
+        "Put:lookup": 559999,
+        "Put:encode": 3522917,
+        "Put:state": 758998,
+        "Put:tx-entry": 119417,
+        "Put:tx-stage": 658710,
+        "Put:native-before": 1076975291,
+        "Put:native-lock": 27418,
+        "Put:native-build": 1314831,
+        "Put:native-append": 2507419,
+        "Put:native-sync": 128176627,
+        "Put:native-apply": 1300497,
+        "Put:native-checkpoint": 8042,
+        "Put:native-after": 17613623,
+        "Put:publish": 36292,
+        "Put:unlock-tail": 74795
+      },
+      "pass": false
+    },
+    {
+      "build": "race",
+      "round": 2,
+      "offset": 9000000,
+      "arm": "control",
+      "capture": {
+        "timely": 2,
+        "p95": 844094959
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 808895417
+      },
+      "applied": 93,
+      "timely": 0,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": false
+    },
+    {
+      "build": "race",
+      "round": 3,
+      "offset": 16000000,
+      "arm": "control",
+      "capture": {
+        "timely": 3,
+        "p95": 870973917
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 941994667
+      },
+      "applied": 89,
+      "timely": 0,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": false
+    },
+    {
+      "build": "race",
+      "round": 3,
+      "offset": 16000000,
+      "arm": "trace",
+      "capture": {
+        "timely": 3,
+        "p95": 813206292
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 782490292
+      },
+      "applied": 91,
+      "timely": 0,
+      "traceCount": 12,
+      "audit": {
+        "Put:event-lock": 33053666,
+        "Put:lookup": 82418,
+        "Put:encode": 552164,
+        "Put:state": 121834,
+        "Put:tx-entry": 16542,
+        "Put:tx-stage": 102709,
+        "Put:native-before": 231147625,
+        "Put:native-lock": 12165,
+        "Put:native-build": 561043,
+        "Put:native-append": 689083,
+        "Put:native-sync": 57050041,
+        "Put:native-apply": 600542,
+        "Put:native-checkpoint": 5000,
+        "Put:native-after": 8164708,
+        "Put:publish": 13457,
+        "Put:unlock-tail": 40085,
+        "unattributed": 5605003,
+        "GetPredictiveGraph": 225208,
+        "Snapshot": 8832,
+        "PutBayesianJournal": 53119124,
+        "PutBayesianJournal+Snapshot": 3710,
+        "GetPredictiveGraph+PutBayesianJournal": 201499,
+        "GetPredictiveGraph+Snapshot": 1250
+      },
+      "misses": {
+        "Put:event-lock": 33053666,
+        "Put:lookup": 82418,
+        "Put:encode": 552164,
+        "Put:state": 121834,
+        "Put:tx-entry": 16542,
+        "Put:tx-stage": 102709,
+        "Put:native-before": 231147625,
+        "Put:native-lock": 12165,
+        "Put:native-build": 561043,
+        "Put:native-append": 689083,
+        "Put:native-sync": 57050041,
+        "Put:native-apply": 600542,
+        "Put:native-checkpoint": 5000,
+        "Put:native-after": 8164708,
+        "Put:publish": 13457,
+        "Put:unlock-tail": 40085,
+        "unattributed": 5605003,
+        "GetPredictiveGraph": 225208,
+        "Snapshot": 8832,
+        "PutBayesianJournal": 53119124,
+        "PutBayesianJournal+Snapshot": 3710,
+        "GetPredictiveGraph+PutBayesianJournal": 201499,
+        "GetPredictiveGraph+Snapshot": 1250
+      },
+      "putHolds": {
+        "Put:event-lock": 237789330,
+        "Put:lookup": 563585,
+        "Put:encode": 3438748,
+        "Put:state": 896001,
+        "Put:tx-entry": 110540,
+        "Put:tx-stage": 629586,
+        "Put:native-before": 1049427002,
+        "Put:native-lock": 28829,
+        "Put:native-build": 1246880,
+        "Put:native-append": 1529745,
+        "Put:native-sync": 128264626,
+        "Put:native-apply": 1439876,
+        "Put:native-checkpoint": 9124,
+        "Put:native-after": 16870167,
+        "Put:publish": 29166,
+        "Put:unlock-tail": 68378
+      },
+      "pass": false
+    }
+  ],
+  "pairs": [
+    {
+      "build": "ordinary",
+      "round": 0,
+      "cDelta": 2983584,
+      "rDelta": 115625,
+      "auditDelta": 0,
+      "neutral": true
+    },
+    {
+      "build": "ordinary",
+      "round": 1,
+      "cDelta": -932417,
+      "rDelta": -1998333,
+      "auditDelta": 8,
+      "neutral": true
+    },
+    {
+      "build": "ordinary",
+      "round": 2,
+      "cDelta": 487584,
+      "rDelta": 2327125,
+      "auditDelta": -8,
+      "neutral": true
+    },
+    {
+      "build": "ordinary",
+      "round": 3,
+      "cDelta": -1108709,
+      "rDelta": -966542,
+      "auditDelta": 0,
+      "neutral": true
+    },
+    {
+      "build": "race",
+      "round": 0,
+      "cDelta": -97455958,
+      "rDelta": -94013958,
+      "auditDelta": 0,
+      "neutral": false
+    },
+    {
+      "build": "race",
+      "round": 1,
+      "cDelta": 21140001,
+      "rDelta": 3736251,
+      "auditDelta": 0,
+      "neutral": false
+    },
+    {
+      "build": "race",
+      "round": 2,
+      "cDelta": -25887167,
+      "rDelta": 12478583,
+      "auditDelta": 0,
+      "neutral": false
+    },
+    {
+      "build": "race",
+      "round": 3,
+      "cDelta": -57767625,
+      "rDelta": -159504375,
+      "auditDelta": 0,
+      "neutral": false
+    }
+  ]
+}

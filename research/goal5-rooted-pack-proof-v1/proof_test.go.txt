@@ -1,0 +1,166 @@
+package packing
+
+import (
+	"crypto/ed25519"
+	"encoding/json"
+	"fmt"
+	"testing"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/model"
+)
+
+type proofFixture struct {
+	scope labFactScope
+	issuers map[string]labFactIssuer
+	private map[string]ed25519.PrivateKey
+	ranked []model.Candidate
+	base Result
+	policy Policy
+	query, truth string
+	facts []labAcquiredFact
+}
+
+func labFixture(family, serial int, baselineCorrect bool) proofFixture {
+	at:=time.Unix(1770001000+int64(serial)*3600,0).UTC()
+	topic:=[]string{"manifold","console","coolant","meter"}[serial%4]
+	if family==1{topic=[]string{"archive","relay","shield","vial"}[serial%4]}
+	q:="locate amber "+topic
+	scope:=labFactScope{"tenant-a",fmt.Sprintf("asset-%d-%d",family,serial),labFactQuery(q),3,at}
+	f:=proofFixture{scope:scope,issuers:map[string]labFactIssuer{},private:map[string]ed25519.PrivateKey{},
+		policy:DefaultPolicy(),query:q,truth:"north"}
+	for i,issuer:=range []string{"a","b","c","d"}{
+		seed:=[32]byte{byte(i+1),byte(family+1)}
+		key:=ed25519.NewKeyFromSeed(seed[:])
+		root:=[]string{"root-1","root-1","root-2","root-3"}[i]
+		f.private[issuer]=key
+		f.issuers[issuer]=labFactIssuer{scope.Tenant,root,key.Public().(ed25519.PublicKey)}
+	}
+	base,challenger:="south","north"
+	if baselineCorrect{base,challenger=challenger,base}
+	for i,v:=range []string{base,challenger}{
+		request:="inspect gold "+topic
+		if i==1{request=q+" under load"}
+		c:=LabRequestCandidate(fmt.Sprintf("row-%d",i),request,"location report","correlated",.51-float64(i)*.01,25)
+		c.Event.TenantID=scope.Tenant
+		c.Event.AvailableAt=at.Add(-time.Hour)
+		c.Event.Where=model.Field{Value:v,Source:model.SourceObserved}
+		c.Event.Attributes["lab_bound_subject"]=scope.Subject
+		f.ranked=append(f.ranked,c)
+	}
+	f.base=Select(f.ranked,nil,2,20,100,f.policy)
+	return f
+}
+
+func(f *proofFixture) add(issuer,value string, variant string){
+	s:=f.scope
+	obs:=s.AsOf.Add(-time.Minute)
+	issued:=obs.Add(time.Second)
+	b:=labFactBody{s.Tenant,s.Subject,"location",value,issuer,s.Query,s.Epoch,obs,issued,obs.Add(time.Hour)}
+	acquired:=issued.Add(time.Second)
+	switch variant{
+	case "late":acquired=s.AsOf.Add(time.Second)
+	case "stale":b.Expires=s.AsOf
+	case "wrong-scope":b.Query=labFactQuery("another query")
+	case "wrong-epoch":b.Epoch--
+	case "wrong-tenant":b.Tenant="tenant-b"
+	case "early":acquired=obs.Add(-time.Second)
+	}
+	bytes,e:=json.Marshal(b)
+	if e!=nil{panic(e)}
+	sig:=ed25519.Sign(f.private[issuer],bytes)
+	if variant=="tamper"{sig[0]^=1}
+	f.facts=append(f.facts,labAcquiredFact{b,sig,acquired})
+}
+
+func(f proofFixture) observe()(Result,labFactProof,bool){
+	return labProofRepresentative(f.query,f.ranked,nil,f.policy,f.base,f.scope,f.issuers,f.facts)
+}
+
+func TestLabRootedProofBoundaries(t *testing.T){
+	for _,variant:=range []string{"late","stale","wrong-scope","wrong-epoch","wrong-tenant","early","tamper"}{
+		f:=labFixture(0,1,true)
+		f.add("a","south",variant);f.add("c","south",variant)
+		_,r,ok:=f.observe()
+		if !ok||r.Verified!=0||r.Roots!=0{t.Fatal(variant,r,ok)}
+	}
+	f:=labFixture(0,2,true)
+	f.add("a","south","");f.add("a","south","");f.add("b","south","")
+	_,r,ok:=f.observe()
+	if !ok||r.Issuers!=2||r.Roots!=1||r.Verified!=3{t.Fatal(r)}
+	f.add("c","north","")
+	_,r,ok=f.observe()
+	if !ok||r.Conflicts!=1{t.Fatal(r)}
+	f.add("d","south","")
+	_,r,_=f.observe()
+	if r!=(labFactProof{}){t.Fatal("cap overflow did not fail closed",r)}
+}
+
+func TestLabRootedProofScreen(t *testing.T){
+	arms:=[]string{"baseline","lexical","single","issuers","roots","veto"}
+	for family:=0;family<2;family++{
+		for _,stratum:=range []string{"clean","clean-retain","delay","stale","same-root","distinct-common-error","conflict","wrong-scope"}{
+			type count struct{ Hits, Recovered, Harmed, Promotions int }
+			totals:=make(map[string]count,len(arms))
+			acquired,verified:=0,0
+			for i:=0;i<48;i++{
+				baselineCorrect:=stratum=="clean-retain"||stratum=="same-root"||stratum=="distinct-common-error"||stratum=="wrong-scope"
+				f:=labFixture(family,i+100,baselineCorrect)
+				good,wrong:=f.truth,"south"
+				switch stratum{
+				case "clean", "clean-retain":f.add("a",good,"");f.add("c",good,"")
+				case "delay":f.add("a",good,"");f.add("c",good,"late")
+				case "stale":f.add("a",good,"stale");f.add("c",good,"stale")
+				case "same-root":f.add("a",wrong,"");f.add("b",wrong,"")
+				case "distinct-common-error":f.add("a",wrong,"");f.add("c",wrong,"")
+				case "conflict":f.add("a",good,"");f.add("c",good,"");f.add("d",wrong,"")
+				case "wrong-scope":f.add("a",wrong,"wrong-scope");f.add("c",wrong,"wrong-scope")
+				}
+				candidate,proof,ok:=f.observe()
+				if !ok||len(candidate.Candidates)!=1||candidate.UsedTokens!=f.base.UsedTokens{t.Fatal(stratum,"bad packet")}
+				acquired+=len(f.facts)
+				verified+=proof.Verified
+				do:=[]bool{false,true,proof.Issuers>=1,proof.Issuers>=2,proof.Roots>=2,proof.Roots>=2&&proof.Conflicts==0}
+				for j,arm:=range arms{
+					out:=f.base
+					n:=totals[arm]
+					if do[j]{out=candidate;n.Promotions++}
+					hit:=out.Candidates[0].Event.Where.Value==f.truth
+					if hit{n.Hits++}
+					if hit&&!baselineCorrect{n.Recovered++}
+					if !hit&&baselineCorrect{n.Harmed++}
+					totals[arm]=n
+				}
+			}
+			row:=struct{Family int; Stratum string; Acquired,Verified int; Arms map[string]count}{family,stratum,acquired,verified,totals}
+			b,e:=json.Marshal(row)
+			if e!=nil{t.Fatal(e)}
+			fmt.Println("ROOT_PROOF_COHORT",string(b))
+		}
+	}
+}
+
+func BenchmarkLabRootedProof(b *testing.B){
+	f:=labFixture(1,9,false)
+	f.add("a","north","");f.add("c","north","")
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i:=0;i<b.N;i++{
+		_,r,ok:=f.observe()
+		if !ok||r.Roots!=2{b.Fatal(r)}
+	}
+}
+
+func BenchmarkLabRootedProofWithAcquisition(b *testing.B){
+	f:=labFixture(1,9,false)
+	f.facts=make([]labAcquiredFact,0,2)
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i:=0;i<b.N;i++{
+		f.facts=f.facts[:0]
+		f.add("a","north","")
+		f.add("c","north","")
+		_,r,ok:=f.observe()
+		if !ok||r.Roots!=2{b.Fatal(r)}
+	}
+}

@@ -1,0 +1,38 @@
+package flat
+
+import (
+	"context"
+	"testing"
+	"slices"
+
+	"github.com/xDarkicex/libravdb/internal/util"
+)
+
+type excludeSmallest struct{}
+func(excludeSmallest) Test(i uint64)bool{return i!=0}
+
+func TestLabStableFlatHeap(t *testing.T){
+	ctx:=context.Background()
+	for _,order:=range [][]string{{"a","c","b","w","z"},{"z","w","b","c","a"}}{
+		idx,e:=NewFlat(&Config{Dimension:2,Metric:util.CosineDistance})
+		if e!=nil{t.Fatal(e)}
+		for _,id:=range order{
+			vec:=[]float32{1,0}
+			if id=="z"{vec=[]float32{0,1}}
+			if e=idx.Insert(ctx,&VectorEntry{ID:id,Vector:vec});e!=nil{t.Fatal(e)}
+		}
+		check:=func(k int,filter interface{Test(uint64)bool},want ...string){
+			out,e:=idx.Search(ctx,[]float32{1,0},k,filter)
+			if e!=nil{t.Fatal(e)}
+			ids:=make([]string,len(out))
+			for i,r:=range out{ids[i]=r.ID}
+			if !slices.Equal(ids,want){t.Fatal(order,k,ids,want)}
+		}
+		check(2,nil,"a","b")
+		check(5,nil,"a","b","c","w","z")
+		if order[0]=="a"{check(2,excludeSmallest{},"b","c")}
+		if e=idx.Delete(ctx,"b");e!=nil{t.Fatal(e)}
+		check(2,nil,"a","c")
+		if e=idx.Close();e!=nil{t.Fatal(e)}
+	}
+}

@@ -1,0 +1,19 @@
+package service
+
+import "context"
+
+type LabRecallStages struct {
+	Target string
+	Nomination, Ranked, Packed int
+	NominationN, RankedN, PackedN int
+	UseRepresentative, RepresentativeChanged bool
+	CapDisabledWouldPack bool
+	TargetScore, FirstScore float64
+	TargetTokens, FirstTokens int
+}
+
+type labRecallStagesKey struct{}
+
+func LabObserveRecallStages(ctx context.Context, stages *LabRecallStages) context.Context {
+	return context.WithValue(ctx,labRecallStagesKey{},stages)
+}

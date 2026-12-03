@@ -1,0 +1,38 @@
+package libravdb
+
+import (
+	"context"
+	"fmt"
+	"path/filepath"
+	"testing"
+)
+
+func BenchmarkLabCollectionTieHeap(b *testing.B){
+	ctx:=context.Background()
+	for _,mode:=range []string{"distinct","ties"}{
+		b.Run(mode,func(b *testing.B){
+			db,e:=Open(WithStoragePath(filepath.Join(b.TempDir(),"bench.db")))
+			if e!=nil{b.Fatal(e)}
+			defer db.Close()
+			c,e:=db.CreateCollection(ctx,"vectors",WithDimension(4),WithFlat(),WithMetric(CosineDistance))
+			if e!=nil{b.Fatal(e)}
+			for start:=1023;start>=0;start-=64{
+				e=db.WithTx(ctx,func(tx Tx)error{
+					for i:=start;i>start-64;i--{
+						v:=[]float32{1,0,0,0}
+						if mode=="distinct"{v[1]=float32(i+1)/100}
+						if e:=tx.Insert(ctx,"vectors",fmt.Sprintf("event-%04d",i),v,nil);e!=nil{return e}
+					}
+					return nil
+				})
+				if e!=nil{b.Fatal(e)}
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i:=0;i<b.N;i++{
+				r,e:=c.Search(ctx,[]float32{1,0,0,0},40)
+				if e!=nil||len(r.Results)!=40{b.Fatal(e)}
+			}
+		})
+	}
+}

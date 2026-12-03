@@ -1,0 +1,686 @@
+{
+  "waves": [
+    {
+      "build": "ordinary",
+      "round": 0,
+      "offset": 0,
+      "arm": "control",
+      "capture": {
+        "timely": 40,
+        "p95": 14643667
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 17490583
+      },
+      "applied": 96,
+      "timely": 96,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": true
+    },
+    {
+      "build": "ordinary",
+      "round": 0,
+      "offset": 0,
+      "arm": "trace",
+      "capture": {
+        "timely": 40,
+        "p95": 12015000
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 17695708
+      },
+      "applied": 96,
+      "timely": 88,
+      "traceCount": 12,
+      "audit": {
+        "Put:tx-tail": 19170666,
+        "Put:publish": 1125,
+        "Put:unlock-tail": 10416,
+        "unattributed": 145709,
+        "GetPredictiveGraph": 31417,
+        "PutBayesianJournal": 3848791
+      },
+      "misses": {
+        "Put:tx-tail": 6553291,
+        "Put:publish": 625,
+        "Put:unlock-tail": 9875,
+        "unattributed": 38625,
+        "GetPredictiveGraph": 27292
+      },
+      "putHolds": {
+        "Put:event-lock": 16234048,
+        "Put:lookup": 416539,
+        "Put:encode": 587624,
+        "Put:state": 102290,
+        "Put:tx-entry": 39878,
+        "Put:tx-stage": 223750,
+        "Put:tx-tail": 342084334,
+        "Put:publish": 10705,
+        "Put:unlock-tail": 52208
+      },
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "round": 1,
+      "offset": -34000000,
+      "arm": "trace",
+      "capture": {
+        "timely": 40,
+        "p95": 12845459
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 17575875
+      },
+      "applied": 96,
+      "timely": 96,
+      "traceCount": 12,
+      "audit": {
+        "unattributed": 44332,
+        "Put:event-lock": 515375,
+        "Put:lookup": 18959,
+        "Put:encode": 20000,
+        "Put:state": 4541,
+        "Put:tx-entry": 1084,
+        "Put:tx-stage": 9291,
+        "Put:tx-tail": 20906126,
+        "Put:publish": 1000,
+        "Put:unlock-tail": 6166,
+        "GetPredictiveGraph": 4500,
+        "PutBayesianJournal": 8229042
+      },
+      "misses": {},
+      "putHolds": {
+        "Put:event-lock": 17626916,
+        "Put:lookup": 437623,
+        "Put:encode": 484002,
+        "Put:state": 116955,
+        "Put:tx-entry": 30627,
+        "Put:tx-stage": 322666,
+        "Put:tx-tail": 335642420,
+        "Put:publish": 13625,
+        "Put:unlock-tail": 71415
+      },
+      "pass": true
+    },
+    {
+      "build": "ordinary",
+      "round": 1,
+      "offset": -34000000,
+      "arm": "control",
+      "capture": {
+        "timely": 40,
+        "p95": 13741708
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 18481250
+      },
+      "applied": 96,
+      "timely": 88,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "round": 2,
+      "offset": 11000000,
+      "arm": "trace",
+      "capture": {
+        "timely": 40,
+        "p95": 13058958
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 18946041
+      },
+      "applied": 96,
+      "timely": 88,
+      "traceCount": 12,
+      "audit": {
+        "Put:tx-tail": 19458084,
+        "Put:publish": 457,
+        "Put:unlock-tail": 3209,
+        "unattributed": 96208,
+        "Snapshot": 500,
+        "GetPredictiveGraph": 10667,
+        "PutBayesianJournal": 7896876
+      },
+      "misses": {
+        "Put:tx-tail": 8226667,
+        "Put:publish": 333,
+        "Put:unlock-tail": 2833,
+        "unattributed": 31291,
+        "Snapshot": 500,
+        "GetPredictiveGraph": 6834
+      },
+      "putHolds": {
+        "Put:event-lock": 18199873,
+        "Put:lookup": 409376,
+        "Put:encode": 522167,
+        "Put:state": 100332,
+        "Put:tx-entry": 22334,
+        "Put:tx-stage": 202042,
+        "Put:tx-tail": 349411544,
+        "Put:publish": 9245,
+        "Put:unlock-tail": 63338
+      },
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "round": 2,
+      "offset": 11000000,
+      "arm": "control",
+      "capture": {
+        "timely": 40,
+        "p95": 13263500
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 19821916
+      },
+      "applied": 96,
+      "timely": 88,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "round": 3,
+      "offset": 17000000,
+      "arm": "control",
+      "capture": {
+        "timely": 40,
+        "p95": 13116417
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 18602709
+      },
+      "applied": 96,
+      "timely": 88,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": false
+    },
+    {
+      "build": "ordinary",
+      "round": 3,
+      "offset": 17000000,
+      "arm": "trace",
+      "capture": {
+        "timely": 40,
+        "p95": 13768750
+      },
+      "recall": {
+        "timely": 100,
+        "p95": 17441958
+      },
+      "applied": 96,
+      "timely": 88,
+      "traceCount": 12,
+      "audit": {
+        "Put:tx-tail": 35720125,
+        "Put:publish": 1334,
+        "Put:unlock-tail": 9958,
+        "unattributed": 59044,
+        "PutBayesianJournal": 8236125,
+        "Put:event-lock": 1879458,
+        "Put:lookup": 20417,
+        "Put:encode": 29583,
+        "Put:state": 5292,
+        "Put:tx-entry": 750,
+        "Put:tx-stage": 13375,
+        "GetPredictiveGraph": 4333
+      },
+      "misses": {
+        "Put:tx-tail": 10235750,
+        "Put:publish": 500,
+        "Put:unlock-tail": 3792,
+        "unattributed": 14958,
+        "PutBayesianJournal": 7917
+      },
+      "putHolds": {
+        "Put:event-lock": 19189332,
+        "Put:lookup": 396791,
+        "Put:encode": 542003,
+        "Put:state": 118666,
+        "Put:tx-entry": 44293,
+        "Put:tx-stage": 257039,
+        "Put:tx-tail": 354554666,
+        "Put:publish": 11711,
+        "Put:unlock-tail": 88875
+      },
+      "pass": false
+    },
+    {
+      "build": "race",
+      "round": 0,
+      "offset": 0,
+      "arm": "control",
+      "capture": {
+        "timely": 4,
+        "p95": 806417750
+      },
+      "recall": {
+        "timely": 2,
+        "p95": 799048500
+      },
+      "applied": 92,
+      "timely": 0,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": false
+    },
+    {
+      "build": "race",
+      "round": 0,
+      "offset": 0,
+      "arm": "trace",
+      "capture": {
+        "timely": 3,
+        "p95": 861774708
+      },
+      "recall": {
+        "timely": 1,
+        "p95": 758413542
+      },
+      "applied": 93,
+      "timely": 0,
+      "traceCount": 12,
+      "audit": {
+        "Put:tx-tail": 348657335,
+        "Put:publish": 15834,
+        "Put:unlock-tail": 29747,
+        "unattributed": 6350418,
+        "GetPredictiveGraph": 199459,
+        "PutBayesianJournal": 43489333,
+        "Snapshot": 7001,
+        "Put:event-lock": 35359042,
+        "Put:lookup": 100166,
+        "Put:encode": 639043,
+        "Put:state": 137875,
+        "Put:tx-entry": 15623,
+        "Put:tx-stage": 123084,
+        "GetPredictiveGraph+PutBayesianJournal": 195124,
+        "GetPredictiveGraph+Snapshot": 2375,
+        "PutBayesianJournal+Snapshot": 1250
+      },
+      "misses": {
+        "Put:tx-tail": 348657335,
+        "Put:publish": 15834,
+        "Put:unlock-tail": 29747,
+        "unattributed": 6350418,
+        "GetPredictiveGraph": 199459,
+        "PutBayesianJournal": 43489333,
+        "Snapshot": 7001,
+        "Put:event-lock": 35359042,
+        "Put:lookup": 100166,
+        "Put:encode": 639043,
+        "Put:state": 137875,
+        "Put:tx-entry": 15623,
+        "Put:tx-stage": 123084,
+        "GetPredictiveGraph+PutBayesianJournal": 195124,
+        "GetPredictiveGraph+Snapshot": 2375,
+        "PutBayesianJournal+Snapshot": 1250
+      },
+      "putHolds": {
+        "Put:event-lock": 237379668,
+        "Put:lookup": 599542,
+        "Put:encode": 3651001,
+        "Put:state": 787208,
+        "Put:tx-entry": 95080,
+        "Put:tx-stage": 660128,
+        "Put:tx-tail": 1282031873,
+        "Put:publish": 34250,
+        "Put:unlock-tail": 63791
+      },
+      "pass": false
+    },
+    {
+      "build": "race",
+      "round": 1,
+      "offset": -34000000,
+      "arm": "trace",
+      "capture": {
+        "timely": 3,
+        "p95": 961426125
+      },
+      "recall": {
+        "timely": 2,
+        "p95": 828562416
+      },
+      "applied": 92,
+      "timely": 0,
+      "traceCount": 12,
+      "audit": {
+        "Put:tx-tail": 347498418,
+        "Put:publish": 17082,
+        "Put:unlock-tail": 43709,
+        "unattributed": 8414207,
+        "GetPredictiveGraph": 159041,
+        "Snapshot": 4293,
+        "Put:event-lock": 69323125,
+        "Put:lookup": 107040,
+        "Put:encode": 672709,
+        "Put:state": 146667,
+        "Put:tx-entry": 16625,
+        "Put:tx-stage": 130499,
+        "GetPredictiveGraph+PutBayesianJournal": 401919,
+        "PutBayesianJournal": 69739124,
+        "PutBayesianJournal+Snapshot": 3499,
+        "GetPredictiveGraph+PutBayesianJournal+Snapshot": 917
+      },
+      "misses": {
+        "Put:tx-tail": 347498418,
+        "Put:publish": 17082,
+        "Put:unlock-tail": 43709,
+        "unattributed": 8414207,
+        "GetPredictiveGraph": 159041,
+        "Snapshot": 4293,
+        "Put:event-lock": 69323125,
+        "Put:lookup": 107040,
+        "Put:encode": 672709,
+        "Put:state": 146667,
+        "Put:tx-entry": 16625,
+        "Put:tx-stage": 130499,
+        "GetPredictiveGraph+PutBayesianJournal": 401919,
+        "PutBayesianJournal": 69739124,
+        "PutBayesianJournal+Snapshot": 3499,
+        "GetPredictiveGraph+PutBayesianJournal+Snapshot": 917
+      },
+      "putHolds": {
+        "Put:event-lock": 256153793,
+        "Put:lookup": 639456,
+        "Put:encode": 3558417,
+        "Put:state": 751375,
+        "Put:tx-entry": 112583,
+        "Put:tx-stage": 1465126,
+        "Put:tx-tail": 1274899668,
+        "Put:publish": 35664,
+        "Put:unlock-tail": 79834
+      },
+      "pass": false
+    },
+    {
+      "build": "race",
+      "round": 1,
+      "offset": -34000000,
+      "arm": "control",
+      "capture": {
+        "timely": 2,
+        "p95": 778491417
+      },
+      "recall": {
+        "timely": 3,
+        "p95": 694420667
+      },
+      "applied": 96,
+      "timely": 0,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": false
+    },
+    {
+      "build": "race",
+      "round": 2,
+      "offset": 11000000,
+      "arm": "trace",
+      "capture": {
+        "timely": 2,
+        "p95": 817372875
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 763370417
+      },
+      "applied": 93,
+      "timely": 0,
+      "traceCount": 12,
+      "audit": {
+        "Put:event-lock": 37103626,
+        "Put:lookup": 61708,
+        "Put:encode": 374125,
+        "Put:state": 84250,
+        "Put:tx-entry": 9501,
+        "Put:tx-stage": 73166,
+        "Put:tx-tail": 243235792,
+        "Put:publish": 13372,
+        "Put:unlock-tail": 25669,
+        "unattributed": 3842834,
+        "GetPredictiveGraph": 128708,
+        "GetPredictiveGraph+PutBayesianJournal": 421292,
+        "PutBayesianJournal": 50453456,
+        "GetPredictiveGraph+PutBayesianJournal+Snapshot": 1000,
+        "PutBayesianJournal+Snapshot": 3209,
+        "GetPredictiveGraph+Snapshot": 1125,
+        "Snapshot": 3375
+      },
+      "misses": {
+        "Put:event-lock": 37103626,
+        "Put:lookup": 61708,
+        "Put:encode": 374125,
+        "Put:state": 84250,
+        "Put:tx-entry": 9501,
+        "Put:tx-stage": 73166,
+        "Put:tx-tail": 243235792,
+        "Put:publish": 13372,
+        "Put:unlock-tail": 25669,
+        "unattributed": 3842834,
+        "GetPredictiveGraph": 128708,
+        "GetPredictiveGraph+PutBayesianJournal": 421292,
+        "PutBayesianJournal": 50453456,
+        "GetPredictiveGraph+PutBayesianJournal+Snapshot": 1000,
+        "PutBayesianJournal+Snapshot": 3209,
+        "GetPredictiveGraph+Snapshot": 1125,
+        "Snapshot": 3375
+      },
+      "putHolds": {
+        "Put:event-lock": 279113626,
+        "Put:lookup": 551917,
+        "Put:encode": 3502461,
+        "Put:state": 807998,
+        "Put:tx-entry": 90956,
+        "Put:tx-stage": 665582,
+        "Put:tx-tail": 1186240963,
+        "Put:publish": 33079,
+        "Put:unlock-tail": 65336
+      },
+      "pass": false
+    },
+    {
+      "build": "race",
+      "round": 2,
+      "offset": 11000000,
+      "arm": "control",
+      "capture": {
+        "timely": 3,
+        "p95": 823882208
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 843784458
+      },
+      "applied": 90,
+      "timely": 0,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": false
+    },
+    {
+      "build": "race",
+      "round": 3,
+      "offset": 17000000,
+      "arm": "control",
+      "capture": {
+        "timely": 2,
+        "p95": 824230875
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 703213041
+      },
+      "applied": 87,
+      "timely": 0,
+      "traceCount": 0,
+      "audit": {},
+      "misses": {},
+      "putHolds": {},
+      "pass": false
+    },
+    {
+      "build": "race",
+      "round": 3,
+      "offset": 17000000,
+      "arm": "trace",
+      "capture": {
+        "timely": 3,
+        "p95": 828017375
+      },
+      "recall": {
+        "timely": 0,
+        "p95": 767975500
+      },
+      "applied": 86,
+      "timely": 0,
+      "traceCount": 12,
+      "audit": {
+        "Put:event-lock": 49292499,
+        "Put:lookup": 98960,
+        "Put:encode": 577790,
+        "Put:state": 127834,
+        "Put:tx-entry": 17500,
+        "Put:tx-stage": 109959,
+        "Put:tx-tail": 318331790,
+        "Put:publish": 15585,
+        "Put:unlock-tail": 40374,
+        "unattributed": 5711917,
+        "GetPredictiveGraph": 166876,
+        "GetPredictiveGraph+PutBayesianJournal": 633835,
+        "PutBayesianJournal": 67326915,
+        "PutBayesianJournal+Snapshot": 5042,
+        "GetPredictiveGraph+PutBayesianJournal+Snapshot": 1875,
+        "GetPredictiveGraph+Snapshot": 625,
+        "Snapshot": 3957
+      },
+      "misses": {
+        "Put:event-lock": 49292499,
+        "Put:lookup": 98960,
+        "Put:encode": 577790,
+        "Put:state": 127834,
+        "Put:tx-entry": 17500,
+        "Put:tx-stage": 109959,
+        "Put:tx-tail": 318331790,
+        "Put:publish": 15585,
+        "Put:unlock-tail": 40374,
+        "unattributed": 5711917,
+        "GetPredictiveGraph": 166876,
+        "GetPredictiveGraph+PutBayesianJournal": 633835,
+        "PutBayesianJournal": 67326915,
+        "PutBayesianJournal+Snapshot": 5042,
+        "GetPredictiveGraph+PutBayesianJournal+Snapshot": 1875,
+        "GetPredictiveGraph+Snapshot": 625,
+        "Snapshot": 3957
+      },
+      "putHolds": {
+        "Put:event-lock": 225498375,
+        "Put:lookup": 547002,
+        "Put:encode": 3661081,
+        "Put:state": 722624,
+        "Put:tx-entry": 92170,
+        "Put:tx-stage": 695791,
+        "Put:tx-tail": 1224620916,
+        "Put:publish": 33002,
+        "Put:unlock-tail": 65874
+      },
+      "pass": false
+    }
+  ],
+  "pairs": [
+    {
+      "build": "ordinary",
+      "round": 0,
+      "cDelta": -2628667,
+      "rDelta": 205125,
+      "auditDelta": -8,
+      "neutral": true
+    },
+    {
+      "build": "ordinary",
+      "round": 1,
+      "cDelta": -896249,
+      "rDelta": -905375,
+      "auditDelta": 8,
+      "neutral": true
+    },
+    {
+      "build": "ordinary",
+      "round": 2,
+      "cDelta": -204542,
+      "rDelta": -875875,
+      "auditDelta": 0,
+      "neutral": true
+    },
+    {
+      "build": "ordinary",
+      "round": 3,
+      "cDelta": 652333,
+      "rDelta": -1160751,
+      "auditDelta": 0,
+      "neutral": true
+    },
+    {
+      "build": "race",
+      "round": 0,
+      "cDelta": 55356958,
+      "rDelta": -40634958,
+      "auditDelta": 0,
+      "neutral": false
+    },
+    {
+      "build": "race",
+      "round": 1,
+      "cDelta": 182934708,
+      "rDelta": 134141749,
+      "auditDelta": 0,
+      "neutral": false
+    },
+    {
+      "build": "race",
+      "round": 2,
+      "cDelta": -6509333,
+      "rDelta": -80414041,
+      "auditDelta": 0,
+      "neutral": false
+    },
+    {
+      "build": "race",
+      "round": 3,
+      "cDelta": 3786500,
+      "rDelta": 64762459,
+      "auditDelta": 0,
+      "neutral": false
+    }
+  ]
+}

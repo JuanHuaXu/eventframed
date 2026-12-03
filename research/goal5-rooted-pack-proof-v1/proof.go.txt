@@ -1,0 +1,88 @@
+package packing
+
+import (
+	"crypto/ed25519"
+	"crypto/sha256"
+	"encoding/json"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/model"
+)
+
+type labFactScope struct {
+	Tenant, Subject string
+	Query [32]byte
+	Epoch uint64
+	AsOf time.Time
+}
+
+type labFactIssuer struct {
+	Tenant, Root string
+	Key ed25519.PublicKey
+}
+
+type labFactBody struct {
+	Tenant, Subject, Field, Value, Issuer string
+	Query [32]byte
+	Epoch uint64
+	Observed, Issued, Expires time.Time
+}
+
+type labAcquiredFact struct {
+	Body labFactBody
+	Signature []byte
+	// Supplied by the acquisition ledger, never read from the signed claim.
+	Acquired time.Time
+}
+
+func labFactQuery(text string)[32]byte{return sha256.Sum256([]byte(text))}
+
+// The returned counts are evidence, not estimates of independent truth.
+type labFactProof struct {
+	Issuers, Roots, Conflicts, Verified int
+}
+
+func labAssessFacts(scope labFactScope, value string, registered map[string]labFactIssuer, facts []labAcquiredFact) labFactProof {
+	var out labFactProof
+	if scope.AsOf.IsZero()||scope.Tenant==""||scope.Subject==""||len(value)==0||len(value)>64||len(facts)>4{return out}
+	issuers:=make(map[string]struct{},4)
+	roots:=make(map[string]struct{},4)
+	for _,r:=range facts{
+		b:=r.Body
+		if b.Tenant!=scope.Tenant||b.Subject!=scope.Subject||b.Query!=scope.Query||b.Epoch!=scope.Epoch||
+			b.Field!="location"||b.Value==""||len(b.Value)>64||len(b.Issuer)>64||
+			b.Observed.IsZero()||b.Issued.Before(b.Observed)||r.Acquired.Before(b.Issued)||
+			r.Acquired.After(scope.AsOf)||!scope.AsOf.Before(b.Expires)||
+			b.Expires.Sub(b.Observed)>2*time.Hour||!b.Observed.Before(b.Expires){continue}
+		issuer,ok:=registered[b.Issuer]
+		if !ok||issuer.Tenant!=scope.Tenant||issuer.Root==""||len(issuer.Key)!=ed25519.PublicKeySize{continue}
+		encoded,e:=json.Marshal(b)
+		if e!=nil||!ed25519.Verify(issuer.Key,encoded,r.Signature){continue}
+		out.Verified++
+		if b.Value!=value {out.Conflicts++;continue}
+		issuers[b.Issuer]=struct{}{}
+		roots[issuer.Root]=struct{}{}
+	}
+	out.Issuers,out.Roots=len(issuers),len(roots)
+	return out
+}
+
+func labProofRepresentative(query string, ranked []model.Candidate, keys map[string]string, p Policy, base Result,
+	scope labFactScope, issuers map[string]labFactIssuer, facts []labAcquiredFact)(Result,labFactProof,bool){
+	if scope.Query!=labFactQuery(query){return base,labFactProof{},false}
+	candidate,changed:=LabRequestRepresentative(query,ranked,keys,p,base)
+	if !changed{return base,labFactProof{},false}
+	for i,c:=range candidate.Candidates{
+		if c.Event.ID==base.Candidates[i].Event.ID{continue}
+		e:=c.Event
+		if e.TenantID!=scope.Tenant||e.AvailableAt.IsZero()||e.AvailableAt.After(scope.AsOf)||
+			e.Attributes["lab_bound_subject"]!=scope.Subject||e.Where.Source!=model.SourceObserved{
+			return base,labFactProof{},false
+		}
+		// The caller supplies the trusted subject binding; event metadata alone
+		// does not authorize a different subject or a different fact.
+		proof:=labAssessFacts(scope,e.Where.Value,issuers,facts)
+		return candidate,proof,true
+	}
+	return base,labFactProof{},false
+}
