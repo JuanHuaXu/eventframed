@@ -1,0 +1,46 @@
+package main
+
+import (
+ "bytes"
+ "encoding/json"
+ "io"
+ "net/http"
+ "time"
+)
+
+type chargedPlan struct{
+ Offer,Start,Done,Expires int64
+ Code int
+ Error string
+ Proof struct{
+  Accepted,Attempted,Ready,Reused bool
+  Failure string
+  BuildElapsedNS,ProcessCPUNS,BuildNS int64
+  Rows int
+  NativeBytes,PayloadBytes int64
+ }
+}
+
+func offerHistoricalPlan(c *http.Client,start time.Time)chargedPlan{
+ when:=start.Add(-45*time.Millisecond)
+ expiry:=start.Add(-5*time.Millisecond)
+ p:=chargedPlan{Offer:when.Sub(start).Nanoseconds(),Expires:expiry.Sub(start).Nanoseconds()}
+ payload,err:=json.Marshal(struct{Tenant string;Cut,Expires time.Time}{"captures",asOf,expiry})
+ if err!=nil{p.Error=err.Error();return p}
+ req,err:=http.NewRequest(http.MethodPost,"http://fixture/v1/maintenance:compact",bytes.NewReader(payload))
+ if err!=nil{p.Error=err.Error();return p}
+ req.Header.Set("Content-Type","application/json")
+ req.Header.Set("X-EF-Lab-Prewarm","1")
+ if wait:=time.Until(when);wait>0{time.Sleep(wait)}
+ p.Start=time.Since(start).Nanoseconds()
+ resp,err:=c.Do(req)
+ if err==nil{
+  p.Code=resp.StatusCode
+  if p.Code==200{err=json.NewDecoder(resp.Body).Decode(&p.Proof)}
+  if _,e:=io.Copy(io.Discard,resp.Body);err==nil{err=e}
+  _=resp.Body.Close()
+ }
+ p.Done=time.Since(start).Nanoseconds()
+ if err!=nil{p.Error=err.Error()}
+ return p
+}

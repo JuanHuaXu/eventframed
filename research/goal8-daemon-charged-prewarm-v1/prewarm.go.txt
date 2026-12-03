@@ -1,0 +1,62 @@
+package libravdbstore
+
+import (
+ "context"
+ "os"
+ "sync/atomic"
+ "syscall"
+ "time"
+)
+
+var prewarmEnabled=os.Getenv("EF_LAB_SCHEDULED_PREWARM")=="1"
+type researchPrewarmState struct{planned atomic.Bool}
+
+type researchPlanReceipt struct{
+ Accepted,Attempted,Ready,Reused bool
+ Failure string
+ BuildElapsedNS,ProcessCPUNS,BuildNS int64
+ Rows int
+ NativeBytes,PayloadBytes int64
+}
+
+func researchProcessCPU()int64{
+ var r syscall.Rusage
+ if syscall.Getrusage(syscall.RUSAGE_SELF,&r)!=nil{return -1}
+ return r.Utime.Sec*1e9+int64(r.Utime.Usec)*1000+r.Stime.Sec*1e9+int64(r.Stime.Usec)*1000
+}
+
+// Admit one explicit task scope. The fixture never passes a query vector
+// or uses future offered reads to construct the pinned view.
+func(s *Store) ResearchScheduledPrewarm(ctx context.Context,tenant string,cut,expire time.Time)(any,error){
+ r:=researchPlanReceipt{}
+ if !fixedReadEnabled||tenant!=cutReceiptTenant||!cut.Equal(cutReceiptTime){r.Failure="scope";return r,nil}
+ remaining:=time.Until(expire)
+ if remaining<=0||remaining>60*time.Millisecond||ctx.Err()!=nil{r.Failure="expired-or-unbounded";return r,nil}
+ if !s.researchPrewarm.planned.CompareAndSwap(false,true){r.Failure="already-planned";return r,nil}
+ r.Accepted=true
+ if !prewarmEnabled{return r,nil}
+ r.Attempted=true
+ latest:=s.fixedRead.latest.Load()
+ if latest==nil||!latest.After(cut){r.Failure="cut-not-attested";return r,nil}
+ ctx,cancel:=context.WithDeadline(ctx,expire)
+ defer cancel()
+ used,begun:=researchProcessCPU(),time.Now()
+ v,build:=s.fixedRead.acquire(cut)
+ if build{v=s.buildPinnedCut(ctx,tenant,cut)}
+ r.BuildElapsedNS=time.Since(begun).Nanoseconds()
+ end:=researchProcessCPU()
+ if used>=0&&end>=used{r.ProcessCPUNS=end-used}else{r.ProcessCPUNS=-1}
+ if v==nil{r.Failure="view-unavailable";return r,nil}
+ defer s.fixedRead.release(v)
+ if ctx.Err()!=nil||time.Now().After(expire){r.Failure="deadline";return r,nil}
+ s.fixedRead.mu.Lock()
+ r.Ready=s.fixedRead.view==v&&!v.retired
+ s.fixedRead.mu.Unlock()
+ if !r.Ready{r.Failure="retired";return r,nil}
+ r.Reused=!build
+ r.Rows=len(v.rows)
+ r.NativeBytes=v.nativeBytes
+ r.PayloadBytes=v.payloadBytes
+ r.BuildNS=int64(s.fixedRead.buildNS.Load())
+ return r,nil
+}

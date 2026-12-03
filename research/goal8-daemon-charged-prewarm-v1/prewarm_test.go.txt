@@ -1,0 +1,58 @@
+package libravdbstore
+
+import (
+ "context"
+ "path/filepath"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/model"
+ "github.com/JuanHuaXu/eventframed/internal/testutil"
+)
+
+func TestResearchChargedPrewarm(t *testing.T){
+ ctx:=context.Background()
+ oldFlat,oldPin,oldWarm,oldDecision,oldCut:=researchFlatCaptures,fixedReadEnabled,prewarmEnabled,decisionPublishEnabled,cutReceiptEnabled
+ researchFlatCaptures,fixedReadEnabled,prewarmEnabled,decisionPublishEnabled,cutReceiptEnabled=true,true,true,true,true
+ defer func(){researchFlatCaptures,fixedReadEnabled,prewarmEnabled,decisionPublishEnabled,cutReceiptEnabled=oldFlat,oldPin,oldWarm,oldDecision,oldCut}()
+ cfg:=Config{Path:filepath.Join(t.TempDir(),"corpus.libra"),Dimension:4,Quantization:"none",EmbeddingModel:"prewarm-test",LabJournalMode:"generation-create"}
+ s,err:=Open(cfg)
+ if err!=nil{t.Fatal(err)}
+ defer s.Close()
+ q:=[]float32{1,0,0,0}
+ put:=func(id string,at time.Time){
+  e:=testutil.Event(id,"public scheduled-prewarm fixture "+id,at);e.TenantID=cutReceiptTenant
+  if _,err:=s.Put(ctx,e,q,id);err!=nil{t.Fatal(err)}
+ }
+ put("visible",cutReceiptTime)
+ put("outside",cutReceiptTime.Add(time.Second))
+ schedule:=func(c context.Context,tenant string,cut,expiry time.Time)researchPlanReceipt{
+  raw,err:=s.ResearchScheduledPrewarm(c,tenant,cut,expiry)
+  if err!=nil{t.Fatal(err)}
+  return raw.(researchPlanReceipt)
+ }
+ if p:=schedule(ctx,"other",cutReceiptTime,time.Now().Add(50*time.Millisecond));p.Accepted||p.Failure!="scope"{t.Fatalf("wrong-tenant plan: %+v",p)}
+ if p:=schedule(ctx,cutReceiptTenant,cutReceiptTime.Add(time.Second),time.Now().Add(50*time.Millisecond));p.Accepted||p.Failure!="scope"{t.Fatalf("wrong-cut plan: %+v",p)}
+ if p:=schedule(ctx,cutReceiptTenant,cutReceiptTime,time.Now().Add(-time.Second));p.Accepted||p.Failure!="expired-or-unbounded"{t.Fatalf("expired plan: %+v",p)}
+ cancelled,cancel:=context.WithCancel(ctx);cancel()
+ if p:=schedule(cancelled,cutReceiptTenant,cutReceiptTime,time.Now().Add(50*time.Millisecond));p.Accepted{t.Fatalf("cancelled plan: %+v",p)}
+ if s.fixedRead.report().Stores!=0{t.Fatal("a refused plan built a view")}
+ room:=time.Now().Add(55*time.Millisecond)
+ p:=schedule(ctx,cutReceiptTenant,cutReceiptTime,room)
+ if !p.Accepted||!p.Attempted||!p.Ready||p.Reused||p.Rows!=1||p.NativeBytes<=0||p.PayloadBytes<=0{t.Fatalf("valid plan did not prewarm: %+v",p)}
+ if p:=schedule(ctx,cutReceiptTenant,cutReceiptTime,time.Now().Add(50*time.Millisecond));p.Attempted||p.Failure!="already-planned"{t.Fatalf("unexpected second build: %+v",p)}
+ rows,_,snap,used,err:=s.ResearchFixedRead(ctx,cutReceiptTenant,q,cutReceiptTime,5)
+ if err!=nil||!used||len(rows)!=1||rows[0].Event.ID!="visible"||s.fixedRead.report().Stores!=1{t.Fatalf("first read did not reuse prepared view: %v",err)}
+ if s.decisionPublication.binds.Load()!=1{t.Fatal("prewarm did not arm the published decision route")}
+ entry:=model.BayesianJournalEntry{TenantID:cutReceiptTenant,ID:"first-prewarmed-receipt",AsOf:cutReceiptTime,Snapshot:snap}
+ if err:=s.PutBayesianJournal(ctx,entry);err!=nil||s.cutReceipt.report().Durable!=1{t.Fatalf("prewarmed receipt was not durable: %v",err)}
+ put("strictly-later",cutReceiptTime.Add(2*time.Second))
+ if r:=s.fixedRead.report();r.Stores!=1||r.Entries!=1||r.Invalidated!=0{t.Fatalf("future-only Capture invalidated view: %+v",r)}
+ put("boundary-backfill",cutReceiptTime)
+ if r:=s.fixedRead.report();r.Entries!=0||r.Invalidated!=1{t.Fatalf("backfill retained a stale prepared view: %+v",r)}
+ rows,_,_,used,err=s.ResearchFixedRead(ctx,cutReceiptTenant,q,cutReceiptTime,5)
+ if err!=nil||!used||len(rows)!=2{t.Fatalf("native rebuild disagrees after backfill: %v",err)}
+ if _,err=s.Delete(ctx,cutReceiptTenant,"boundary-backfill");err!=nil{t.Fatal(err)}
+ rows,_,_,used,err=s.ResearchFixedRead(ctx,cutReceiptTenant,q,cutReceiptTime,5)
+ if err!=nil||!used||len(rows)!=1||rows[0].Event.ID!="visible"{t.Fatalf("retirement left stale prepared evidence: %v",err)}
+}

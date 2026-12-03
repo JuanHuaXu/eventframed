@@ -1,0 +1,1110 @@
+{
+  "digest": {
+    "960": "cabea9a13c399762dbfe4fe76f06219a1235a834afb9c2a89b40a073a28ff1ab"
+  },
+  "waves": {
+    "52719428": {
+      "shiftedWarm": {
+        "service": {
+          "capture": {
+            "p99NS": 19043916,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 43391666,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 17039833,
+            "late": 1,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 44892916,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 71156833,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "charged": {
+          "plan": {
+            "Offer": -45000000,
+            "Start": -42897000,
+            "Done": -18137792,
+            "Expires": -5000000,
+            "Code": 200,
+            "Error": "",
+            "Proof": {
+              "Accepted": true,
+              "Attempted": true,
+              "Ready": true,
+              "Reused": false,
+              "Failure": "",
+              "BuildElapsedNS": 23663209,
+              "ProcessCPUNS": 29345000,
+              "BuildNS": 23660958,
+              "Rows": 720,
+              "NativeBytes": 311040,
+              "PayloadBytes": 1094431
+            }
+          },
+          "readiness": true,
+          "chargedNS": 26862208,
+          "firstMisses": 0,
+          "firstMaxNS": 6013250,
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 23660958,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 311040,
+            "demand": {
+              "repeated": {
+                "p99NS": 17039833,
+                "late": 1
+              },
+              "distinct": {
+                "p99NS": 13599875,
+                "late": 0
+              }
+            }
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 514,
+          "busyTicks": 227,
+          "wakeStarts": 228,
+          "dispatches": 480,
+          "pending": 6,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2402,
+              "Accepted": 373,
+              "Completed": 2,
+              "Timely": 2,
+              "Stale": 365,
+              "Failed": 0,
+              "Dropped": 1962,
+              "Dedup": 67
+            },
+            "earlier": {
+              "Nominated": 287,
+              "Accepted": 113,
+              "Completed": 113,
+              "Timely": 113,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 174,
+              "Dedup": 0
+            }
+          },
+          "timely": 115,
+          "stale": 365,
+          "failed": 0
+        }
+      },
+      "shifted": {
+        "service": {
+          "capture": {
+            "p99NS": 17831042,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 43181292,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 17225417,
+            "late": 1,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 48492000,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 70068250,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "charged": {
+          "plan": {
+            "Offer": -45000000,
+            "Start": -42933375,
+            "Done": -42396083,
+            "Expires": -5000000,
+            "Code": 200,
+            "Error": "",
+            "Proof": {
+              "Accepted": true,
+              "Attempted": false,
+              "Ready": false,
+              "Reused": false,
+              "Failure": "",
+              "BuildElapsedNS": 0,
+              "ProcessCPUNS": 0,
+              "BuildNS": 0,
+              "Rows": 0,
+              "NativeBytes": 0,
+              "PayloadBytes": 0
+            }
+          },
+          "readiness": false,
+          "chargedNS": 2603917,
+          "firstMisses": 1,
+          "firstMaxNS": 28120917,
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 18383916,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 311040,
+            "demand": {
+              "repeated": {
+                "p99NS": 17225417,
+                "late": 1
+              },
+              "distinct": {
+                "p99NS": 15402500,
+                "late": 0
+              }
+            }
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 513,
+          "busyTicks": 177,
+          "wakeStarts": 177,
+          "dispatches": 480,
+          "pending": 6,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2402,
+              "Accepted": 372,
+              "Completed": 2,
+              "Timely": 2,
+              "Stale": 364,
+              "Failed": 0,
+              "Dropped": 1972,
+              "Dedup": 58
+            },
+            "earlier": {
+              "Nominated": 287,
+              "Accepted": 114,
+              "Completed": 114,
+              "Timely": 114,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 173,
+              "Dedup": 0
+            }
+          },
+          "timely": 116,
+          "stale": 364,
+          "failed": 0
+        }
+      },
+      "alignedWarm": {
+        "service": {
+          "capture": {
+            "p99NS": 23847625,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 36607000,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 31962208,
+            "late": 44,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 50688750,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 68865542,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            0,
+            26,
+            0,
+            18
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "charged": {
+          "plan": {
+            "Offer": -45000000,
+            "Start": -42921334,
+            "Done": -18787959,
+            "Expires": -5000000,
+            "Code": 200,
+            "Error": "",
+            "Proof": {
+              "Accepted": true,
+              "Attempted": true,
+              "Ready": true,
+              "Reused": false,
+              "Failure": "",
+              "BuildElapsedNS": 23001292,
+              "ProcessCPUNS": 28571000,
+              "BuildNS": 22997208,
+              "Rows": 720,
+              "NativeBytes": 311040,
+              "PayloadBytes": 1094431
+            }
+          },
+          "readiness": true,
+          "chargedNS": 26212041,
+          "firstMisses": 0,
+          "firstMaxNS": 8919875,
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 22997208,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 311040,
+            "demand": {
+              "repeated": {
+                "p99NS": 31716958,
+                "late": 29
+              },
+              "distinct": {
+                "p99NS": 33985708,
+                "late": 15
+              }
+            }
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 516,
+          "busyTicks": 361,
+          "wakeStarts": 362,
+          "dispatches": 480,
+          "pending": 6,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2404,
+              "Accepted": 391,
+              "Completed": 4,
+              "Timely": 4,
+              "Stale": 381,
+              "Failed": 0,
+              "Dropped": 1933,
+              "Dedup": 80
+            },
+            "earlier": {
+              "Nominated": 285,
+              "Accepted": 95,
+              "Completed": 95,
+              "Timely": 95,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 190,
+              "Dedup": 0
+            }
+          },
+          "timely": 99,
+          "stale": 381,
+          "failed": 0
+        }
+      },
+      "aligned": {
+        "service": {
+          "capture": {
+            "p99NS": 22838500,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 36449583,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 52492625,
+            "late": 51,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 50503416,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 69253042,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            3,
+            22,
+            0,
+            26
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "charged": {
+          "plan": {
+            "Offer": -45000000,
+            "Start": -42928000,
+            "Done": -41962792,
+            "Expires": -5000000,
+            "Code": 200,
+            "Error": "",
+            "Proof": {
+              "Accepted": true,
+              "Attempted": false,
+              "Ready": false,
+              "Reused": false,
+              "Failure": "",
+              "BuildElapsedNS": 0,
+              "ProcessCPUNS": 0,
+              "BuildNS": 0,
+              "Rows": 0,
+              "NativeBytes": 0,
+              "PayloadBytes": 0
+            }
+          },
+          "readiness": false,
+          "chargedNS": 3037208,
+          "firstMisses": 3,
+          "firstMaxNS": 58092166,
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 17704625,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 311363,
+            "demand": {
+              "repeated": {
+                "p99NS": 53097000,
+                "late": 33
+              },
+              "distinct": {
+                "p99NS": 31889333,
+                "late": 18
+              }
+            }
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 516,
+          "busyTicks": 278,
+          "wakeStarts": 279,
+          "dispatches": 480,
+          "pending": 6,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2404,
+              "Accepted": 391,
+              "Completed": 4,
+              "Timely": 4,
+              "Stale": 381,
+              "Failed": 0,
+              "Dropped": 1939,
+              "Dedup": 74
+            },
+            "earlier": {
+              "Nominated": 285,
+              "Accepted": 95,
+              "Completed": 95,
+              "Timely": 95,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 190,
+              "Dedup": 0
+            }
+          },
+          "timely": 99,
+          "stale": 381,
+          "failed": 0
+        }
+      }
+    },
+    "145010683": {
+      "aligned": {
+        "service": {
+          "capture": {
+            "p99NS": 26143584,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 38456334,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 49445917,
+            "late": 53,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 52866667,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 75525875,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            30,
+            0,
+            21,
+            2
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "charged": {
+          "plan": {
+            "Offer": -45000000,
+            "Start": -42915750,
+            "Done": -41781083,
+            "Expires": -5000000,
+            "Code": 200,
+            "Error": "",
+            "Proof": {
+              "Accepted": true,
+              "Attempted": false,
+              "Ready": false,
+              "Reused": false,
+              "Failure": "",
+              "BuildElapsedNS": 0,
+              "ProcessCPUNS": 0,
+              "BuildNS": 0,
+              "Rows": 0,
+              "NativeBytes": 0,
+              "PayloadBytes": 0
+            }
+          },
+          "readiness": false,
+          "chargedNS": 3218917,
+          "firstMisses": 3,
+          "firstMaxNS": 53192834,
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 17779625,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 311686,
+            "demand": {
+              "repeated": {
+                "p99NS": 50625209,
+                "late": 35
+              },
+              "distinct": {
+                "p99NS": 39041250,
+                "late": 18
+              }
+            }
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 516,
+          "busyTicks": 361,
+          "wakeStarts": 361,
+          "dispatches": 480,
+          "pending": 7,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2404,
+              "Accepted": 392,
+              "Completed": 4,
+              "Timely": 4,
+              "Stale": 381,
+              "Failed": 0,
+              "Dropped": 1945,
+              "Dedup": 67
+            },
+            "earlier": {
+              "Nominated": 285,
+              "Accepted": 95,
+              "Completed": 95,
+              "Timely": 95,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 190,
+              "Dedup": 0
+            }
+          },
+          "timely": 99,
+          "stale": 381,
+          "failed": 0
+        }
+      },
+      "alignedWarm": {
+        "service": {
+          "capture": {
+            "p99NS": 23639541,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 38100666,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 38870250,
+            "late": 51,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 49254833,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 75402417,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            25,
+            0,
+            24,
+            2
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "charged": {
+          "plan": {
+            "Offer": -45000000,
+            "Start": -42955292,
+            "Done": -17558875,
+            "Expires": -5000000,
+            "Code": 200,
+            "Error": "",
+            "Proof": {
+              "Accepted": true,
+              "Attempted": true,
+              "Ready": true,
+              "Reused": false,
+              "Failure": "",
+              "BuildElapsedNS": 24272750,
+              "ProcessCPUNS": 29612000,
+              "BuildNS": 24268708,
+              "Rows": 720,
+              "NativeBytes": 311040,
+              "PayloadBytes": 1094431
+            }
+          },
+          "readiness": true,
+          "chargedNS": 27441125,
+          "firstMisses": 0,
+          "firstMaxNS": 8807625,
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 24268708,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 311040,
+            "demand": {
+              "repeated": {
+                "p99NS": 37582583,
+                "late": 36
+              },
+              "distinct": {
+                "p99NS": 38870250,
+                "late": 15
+              }
+            }
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 516,
+          "busyTicks": 342,
+          "wakeStarts": 343,
+          "dispatches": 481,
+          "pending": 7,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2404,
+              "Accepted": 393,
+              "Completed": 4,
+              "Timely": 4,
+              "Stale": 382,
+              "Failed": 0,
+              "Dropped": 1940,
+              "Dedup": 71
+            },
+            "earlier": {
+              "Nominated": 285,
+              "Accepted": 95,
+              "Completed": 95,
+              "Timely": 95,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 189,
+              "Dedup": 1
+            }
+          },
+          "timely": 99,
+          "stale": 382,
+          "failed": 0
+        }
+      },
+      "shifted": {
+        "service": {
+          "capture": {
+            "p99NS": 21023125,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 42732375,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 16047209,
+            "late": 1,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 45083000,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 75966625,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "charged": {
+          "plan": {
+            "Offer": -45000000,
+            "Start": -42919083,
+            "Done": -41755541,
+            "Expires": -5000000,
+            "Code": 200,
+            "Error": "",
+            "Proof": {
+              "Accepted": true,
+              "Attempted": false,
+              "Ready": false,
+              "Reused": false,
+              "Failure": "",
+              "BuildElapsedNS": 0,
+              "ProcessCPUNS": 0,
+              "BuildNS": 0,
+              "Rows": 0,
+              "NativeBytes": 0,
+              "PayloadBytes": 0
+            }
+          },
+          "readiness": false,
+          "chargedNS": 3244459,
+          "firstMisses": 0,
+          "firstMaxNS": 15604000,
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 12435834,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 312332,
+            "demand": {
+              "repeated": {
+                "p99NS": 15604000,
+                "late": 0
+              },
+              "distinct": {
+                "p99NS": 16987125,
+                "late": 1
+              }
+            }
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 517,
+          "busyTicks": 167,
+          "wakeStarts": 168,
+          "dispatches": 481,
+          "pending": 7,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2401,
+              "Accepted": 374,
+              "Completed": 2,
+              "Timely": 2,
+              "Stale": 365,
+              "Failed": 0,
+              "Dropped": 1959,
+              "Dedup": 68
+            },
+            "earlier": {
+              "Nominated": 288,
+              "Accepted": 114,
+              "Completed": 114,
+              "Timely": 114,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 174,
+              "Dedup": 0
+            }
+          },
+          "timely": 116,
+          "stale": 365,
+          "failed": 0
+        }
+      },
+      "shiftedWarm": {
+        "service": {
+          "capture": {
+            "p99NS": 18830125,
+            "late": 0,
+            "delivered": 960
+          },
+          "recall": {
+            "p99NS": 40579000,
+            "late": 0,
+            "delivered": 2400
+          },
+          "audit": {
+            "p99NS": 15999333,
+            "late": 1,
+            "delivered": 288
+          },
+          "rotate": {
+            "p99NS": 45777416,
+            "late": 0,
+            "delivered": 40
+          }
+        },
+        "freshNS": 75753292,
+        "blockMisses": {
+          "capture": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recall": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "audit": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "rotate": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "charged": {
+          "plan": {
+            "Offer": -45000000,
+            "Start": -42981584,
+            "Done": -35168334,
+            "Expires": -5000000,
+            "Code": 200,
+            "Error": "",
+            "Proof": {
+              "Accepted": true,
+              "Attempted": true,
+              "Ready": true,
+              "Reused": false,
+              "Failure": "",
+              "BuildElapsedNS": 7436916,
+              "ProcessCPUNS": 7442000,
+              "BuildNS": 7435583,
+              "Rows": 720,
+              "NativeBytes": 311040,
+              "PayloadBytes": 1094431
+            }
+          },
+          "readiness": true,
+          "chargedNS": 9831666,
+          "firstMisses": 0,
+          "firstMaxNS": 3914125,
+          "pinned": {
+            "Hits": 288,
+            "Searches": 0,
+            "Stores": 1,
+            "Capacity": 0,
+            "Invalidated": 0,
+            "BuildNS": 7435583,
+            "Entries": 720,
+            "Bytes": 1094431,
+            "NativeBytes": 311040,
+            "demand": {
+              "repeated": {
+                "p99NS": 15999333,
+                "late": 0
+              },
+              "distinct": {
+                "p99NS": 13464666,
+                "late": 1
+              }
+            }
+          }
+        },
+        "worker": {
+          "capacity": 8,
+          "ticks": 516,
+          "busyTicks": 174,
+          "wakeStarts": 174,
+          "dispatches": 481,
+          "pending": 8,
+          "cohorts": {
+            "ordinary": {
+              "Nominated": 2401,
+              "Accepted": 374,
+              "Completed": 3,
+              "Timely": 3,
+              "Stale": 364,
+              "Failed": 0,
+              "Dropped": 1965,
+              "Dedup": 62
+            },
+            "earlier": {
+              "Nominated": 288,
+              "Accepted": 115,
+              "Completed": 114,
+              "Timely": 114,
+              "Stale": 0,
+              "Failed": 0,
+              "Dropped": 173,
+              "Dedup": 0
+            }
+          },
+          "timely": 117,
+          "stale": 364,
+          "failed": 0
+        }
+      }
+    }
+  },
+  "pairs": {
+    "52719428": {
+      "aligned": {
+        "historical": true,
+        "serving": true,
+        "worker": true,
+        "restart": true,
+        "absolute": false,
+        "relative": true,
+        "ready": true
+      },
+      "shifted": {
+        "historical": false,
+        "serving": false,
+        "worker": true,
+        "restart": true,
+        "absolute": false,
+        "relative": false,
+        "ready": true
+      }
+    },
+    "145010683": {
+      "aligned": {
+        "historical": true,
+        "serving": true,
+        "worker": true,
+        "restart": true,
+        "absolute": false,
+        "relative": true,
+        "ready": true
+      },
+      "shifted": {
+        "historical": false,
+        "serving": true,
+        "worker": true,
+        "restart": true,
+        "absolute": false,
+        "relative": false,
+        "ready": true
+      }
+    }
+  },
+  "passes": false
+}
