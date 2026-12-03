@@ -1,0 +1,558 @@
+{
+  "waves": {
+    "208593690": {
+      "off": {
+        "cadence": 30000,
+        "profile": false,
+        "worker": {
+          "ticks": 0,
+          "busy": 0,
+          "queued": 128,
+          "dropped": 2561,
+          "stale": 0,
+          "complete": 0,
+          "failed": 0,
+          "depth": 128,
+          "dispatch": 0,
+          "dispatchAgeP95": null,
+          "completeAgeP95": null
+        },
+        "afterIdle": null,
+        "replayed": 960,
+        "journals": 2690,
+        "capture": {
+          "ok": 960,
+          "missed": 0,
+          "p99NS": 78828542
+        },
+        "recall": {
+          "ok": 2400,
+          "missed": 124,
+          "p99NS": 114678959
+        },
+        "audit": {
+          "ok": 288,
+          "missed": 157,
+          "p99NS": 116973709
+        },
+        "rotate": {
+          "ok": 40,
+          "missed": 0,
+          "p99NS": 65078667
+        }
+      },
+      "trace": {
+        "cadence": 30000,
+        "profile": true,
+        "worker": {
+          "ticks": 0,
+          "busy": 0,
+          "queued": 128,
+          "dropped": 2561,
+          "stale": 0,
+          "complete": 0,
+          "failed": 0,
+          "depth": 128,
+          "dispatch": 0,
+          "dispatchAgeP95": null,
+          "completeAgeP95": null
+        },
+        "afterIdle": null,
+        "replayed": 960,
+        "journals": 2690,
+        "capture": {
+          "ok": 960,
+          "missed": 0,
+          "p99NS": 77741792
+        },
+        "recall": {
+          "ok": 2400,
+          "missed": 120,
+          "p99NS": 112272209
+        },
+        "audit": {
+          "ok": 288,
+          "missed": 156,
+          "p99NS": 116293042
+        },
+        "rotate": {
+          "ok": 40,
+          "missed": 0,
+          "p99NS": 52547500
+        },
+        "trace": {
+          "n": 2400,
+          "p50": {
+            "dispatch": 237792,
+            "clientOutside": 406959,
+            "responseCheck": 7000,
+            "decode": 3541,
+            "search": 5617834,
+            "model": 21080625,
+            "rank": 61750,
+            "receipt": 1513959,
+            "pack": 53375,
+            "serviceOther": 38166,
+            "encode": 30458,
+            "httpOther": 416,
+            "fence": 42,
+            "stripe": 458,
+            "journalQueue": 42,
+            "commit": 330250,
+            "sync": 117998,
+            "attempts": 1
+          },
+          "slowest24P50": {
+            "dispatch": 87917,
+            "clientOutside": 102667,
+            "responseCheck": 6332,
+            "decode": 3458,
+            "search": 23260666,
+            "model": 56878458,
+            "rank": 57625,
+            "receipt": 32146167,
+            "pack": 50083,
+            "serviceOther": 32125,
+            "encode": 28167,
+            "httpOther": 375,
+            "fence": 29077417,
+            "stripe": 459,
+            "journalQueue": 42,
+            "commit": 308750,
+            "sync": 105458,
+            "attempts": 1
+          }
+        }
+      },
+      "fast": {
+        "cadence": 50,
+        "profile": false,
+        "worker": {
+          "ticks": 483,
+          "busy": 201,
+          "queued": 407,
+          "dropped": 2282,
+          "stale": 278,
+          "complete": 1,
+          "failed": 0,
+          "depth": 128,
+          "dispatch": 279,
+          "dispatchAgeP95": 15667172000,
+          "completeAgeP95": 49969000
+        },
+        "afterIdle": {
+          "ticks": 633,
+          "busy": 201,
+          "queued": 408,
+          "dropped": 2282,
+          "stale": 405,
+          "complete": 3,
+          "failed": 0,
+          "depth": 0,
+          "dispatch": 408,
+          "dispatchAgeP95": 16314166000,
+          "completeAgeP95": 6372087000
+        },
+        "replayed": 960,
+        "journals": 2691,
+        "capture": {
+          "ok": 960,
+          "missed": 0,
+          "p99NS": 75325667
+        },
+        "recall": {
+          "ok": 2400,
+          "missed": 130,
+          "p99NS": 115012083
+        },
+        "audit": {
+          "ok": 288,
+          "missed": 148,
+          "p99NS": 108700333
+        },
+        "rotate": {
+          "ok": 40,
+          "missed": 0,
+          "p99NS": 48209958
+        }
+      },
+      "fast-trace": {
+        "cadence": 50,
+        "profile": true,
+        "worker": {
+          "ticks": 483,
+          "busy": 277,
+          "queued": 331,
+          "dropped": 2358,
+          "stale": 202,
+          "complete": 1,
+          "failed": 0,
+          "depth": 128,
+          "dispatch": 203,
+          "dispatchAgeP95": 16975471000,
+          "completeAgeP95": 43885000
+        },
+        "afterIdle": {
+          "ticks": 633,
+          "busy": 277,
+          "queued": 332,
+          "dropped": 2358,
+          "stale": 329,
+          "complete": 3,
+          "failed": 0,
+          "depth": 0,
+          "dispatch": 332,
+          "dispatchAgeP95": 17305116000,
+          "completeAgeP95": 6368400000
+        },
+        "replayed": 960,
+        "journals": 2691,
+        "capture": {
+          "ok": 960,
+          "missed": 0,
+          "p99NS": 76522125
+        },
+        "recall": {
+          "ok": 2400,
+          "missed": 129,
+          "p99NS": 114536625
+        },
+        "audit": {
+          "ok": 288,
+          "missed": 166,
+          "p99NS": 108477459
+        },
+        "rotate": {
+          "ok": 40,
+          "missed": 0,
+          "p99NS": 55496834
+        },
+        "trace": {
+          "n": 2400,
+          "p50": {
+            "dispatch": 214667,
+            "clientOutside": 1837916,
+            "responseCheck": 6791,
+            "decode": 3542,
+            "search": 4584417,
+            "model": 20953333,
+            "rank": 63875,
+            "receipt": 1544542,
+            "pack": 55292,
+            "serviceOther": 38917,
+            "encode": 30917,
+            "httpOther": 416,
+            "fence": 42,
+            "stripe": 459,
+            "journalQueue": 42,
+            "commit": 332625,
+            "sync": 117916,
+            "attempts": 1
+          },
+          "slowest24P50": {
+            "dispatch": 116709,
+            "clientOutside": 9347959,
+            "responseCheck": 6958,
+            "decode": 3166,
+            "search": 10166500,
+            "model": 59773541,
+            "rank": 58291,
+            "receipt": 32457125,
+            "pack": 51666,
+            "serviceOther": 31584,
+            "encode": 29083,
+            "httpOther": 334,
+            "fence": 29027334,
+            "stripe": 500,
+            "journalQueue": 41,
+            "commit": 308500,
+            "sync": 101624,
+            "attempts": 1
+          }
+        }
+      }
+    },
+    "1469792172": {
+      "fast-trace": {
+        "cadence": 50,
+        "profile": true,
+        "worker": {
+          "ticks": 483,
+          "busy": 164,
+          "queued": 444,
+          "dropped": 2245,
+          "stale": 315,
+          "complete": 1,
+          "failed": 0,
+          "depth": 128,
+          "dispatch": 316,
+          "dispatchAgeP95": 13651323000,
+          "completeAgeP95": 1625000
+        },
+        "afterIdle": {
+          "ticks": 633,
+          "busy": 164,
+          "queued": 445,
+          "dropped": 2245,
+          "stale": 442,
+          "complete": 3,
+          "failed": 0,
+          "depth": 0,
+          "dispatch": 445,
+          "dispatchAgeP95": 14305443000,
+          "completeAgeP95": 6372009000
+        },
+        "replayed": 960,
+        "journals": 2691,
+        "capture": {
+          "ok": 960,
+          "missed": 0,
+          "p99NS": 76912500
+        },
+        "recall": {
+          "ok": 2400,
+          "missed": 130,
+          "p99NS": 114365083
+        },
+        "audit": {
+          "ok": 288,
+          "missed": 157,
+          "p99NS": 128697375
+        },
+        "rotate": {
+          "ok": 40,
+          "missed": 0,
+          "p99NS": 57780917
+        },
+        "trace": {
+          "n": 2400,
+          "p50": {
+            "dispatch": 213708,
+            "clientOutside": 1759583,
+            "responseCheck": 6750,
+            "decode": 3500,
+            "search": 4708125,
+            "model": 20971167,
+            "rank": 62583,
+            "receipt": 1540042,
+            "pack": 55542,
+            "serviceOther": 38375,
+            "encode": 30542,
+            "httpOther": 416,
+            "fence": 42,
+            "stripe": 459,
+            "journalQueue": 42,
+            "commit": 332250,
+            "sync": 118417,
+            "attempts": 1
+          },
+          "slowest24P50": {
+            "dispatch": 102083,
+            "clientOutside": 3045251,
+            "responseCheck": 6750,
+            "decode": 3125,
+            "search": 7908667,
+            "model": 58841209,
+            "rank": 58917,
+            "receipt": 35572292,
+            "pack": 51875,
+            "serviceOther": 32750,
+            "encode": 28542,
+            "httpOther": 334,
+            "fence": 29140291,
+            "stripe": 625,
+            "journalQueue": 42,
+            "commit": 287375,
+            "sync": 100584,
+            "attempts": 1
+          }
+        }
+      },
+      "fast": {
+        "cadence": 50,
+        "profile": false,
+        "worker": {
+          "ticks": 483,
+          "busy": 217,
+          "queued": 391,
+          "dropped": 2298,
+          "stale": 262,
+          "complete": 1,
+          "failed": 0,
+          "depth": 128,
+          "dispatch": 263,
+          "dispatchAgeP95": 16456834000,
+          "completeAgeP95": 47422000
+        },
+        "afterIdle": {
+          "ticks": 633,
+          "busy": 217,
+          "queued": 392,
+          "dropped": 2298,
+          "stale": 389,
+          "complete": 3,
+          "failed": 0,
+          "depth": 0,
+          "dispatch": 392,
+          "dispatchAgeP95": 16904389000,
+          "completeAgeP95": 6364323000
+        },
+        "replayed": 960,
+        "journals": 2691,
+        "capture": {
+          "ok": 960,
+          "missed": 0,
+          "p99NS": 78423792
+        },
+        "recall": {
+          "ok": 2400,
+          "missed": 144,
+          "p99NS": 116741709
+        },
+        "audit": {
+          "ok": 288,
+          "missed": 161,
+          "p99NS": 122423750
+        },
+        "rotate": {
+          "ok": 40,
+          "missed": 0,
+          "p99NS": 54406584
+        }
+      },
+      "trace": {
+        "cadence": 30000,
+        "profile": true,
+        "worker": {
+          "ticks": 0,
+          "busy": 0,
+          "queued": 128,
+          "dropped": 2561,
+          "stale": 0,
+          "complete": 0,
+          "failed": 0,
+          "depth": 128,
+          "dispatch": 0,
+          "dispatchAgeP95": null,
+          "completeAgeP95": null
+        },
+        "afterIdle": null,
+        "replayed": 960,
+        "journals": 2690,
+        "capture": {
+          "ok": 960,
+          "missed": 0,
+          "p99NS": 77777750
+        },
+        "recall": {
+          "ok": 2400,
+          "missed": 131,
+          "p99NS": 113078417
+        },
+        "audit": {
+          "ok": 288,
+          "missed": 165,
+          "p99NS": 115669458
+        },
+        "rotate": {
+          "ok": 40,
+          "missed": 0,
+          "p99NS": 48971250
+        },
+        "trace": {
+          "n": 2400,
+          "p50": {
+            "dispatch": 225125,
+            "clientOutside": 409583,
+            "responseCheck": 7166,
+            "decode": 3666,
+            "search": 5708125,
+            "model": 20238083,
+            "rank": 62750,
+            "receipt": 1550125,
+            "pack": 53583,
+            "serviceOther": 38749,
+            "encode": 30625,
+            "httpOther": 416,
+            "fence": 42,
+            "stripe": 458,
+            "journalQueue": 42,
+            "commit": 332833,
+            "sync": 119042,
+            "attempts": 1
+          },
+          "slowest24P50": {
+            "dispatch": 71000,
+            "clientOutside": 133292,
+            "responseCheck": 6750,
+            "decode": 3458,
+            "search": 22785125,
+            "model": 58667000,
+            "rank": 59542,
+            "receipt": 31884792,
+            "pack": 52292,
+            "serviceOther": 32041,
+            "encode": 29542,
+            "httpOther": 375,
+            "fence": 29809958,
+            "stripe": 541,
+            "journalQueue": 42,
+            "commit": 323792,
+            "sync": 115126,
+            "attempts": 1
+          }
+        }
+      },
+      "off": {
+        "cadence": 30000,
+        "profile": false,
+        "worker": {
+          "ticks": 0,
+          "busy": 0,
+          "queued": 128,
+          "dropped": 2561,
+          "stale": 0,
+          "complete": 0,
+          "failed": 0,
+          "depth": 128,
+          "dispatch": 0,
+          "dispatchAgeP95": null,
+          "completeAgeP95": null
+        },
+        "afterIdle": null,
+        "replayed": 960,
+        "journals": 2690,
+        "capture": {
+          "ok": 960,
+          "missed": 0,
+          "p99NS": 83076750
+        },
+        "recall": {
+          "ok": 2400,
+          "missed": 135,
+          "p99NS": 115189375
+        },
+        "audit": {
+          "ok": 288,
+          "missed": 175,
+          "p99NS": 111327459
+        },
+        "rotate": {
+          "ok": 40,
+          "missed": 0,
+          "p99NS": 55415375
+        }
+      }
+    }
+  },
+  "perturbation": {
+    "208593690": {
+      "trace": true,
+      "fast-trace": false
+    },
+    "1469792172": {
+      "trace": true,
+      "fast-trace": false
+    }
+  }
+}

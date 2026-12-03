@@ -1,0 +1,45 @@
+package main
+
+import (
+ "bytes"
+ "encoding/json"
+ "io"
+ "net/http"
+ "net/http/httptrace"
+ "sync/atomic"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/labrecall"
+ "github.com/JuanHuaXu/eventframed/internal/store/libravdbstore"
+)
+
+type recallProbe struct{
+ Server labrecall.Probe
+ Journals []*libravdbstore.ResearchFGSpan
+}
+
+func wireRecall(c *http.Client,payload,result any,trace bool,o *daemonOffer)(int,error){
+ started:=time.Now()
+ j,e:=json.Marshal(payload)
+ if e!=nil{return 0,e}
+ req,e:=http.NewRequest(http.MethodPost,"http://fixture/v1/context:recall",bytes.NewReader(j))
+ if e!=nil{return 0,e}
+ req.Header.Set("Content-Type","application/json")
+ if trace{req.Header.Set("X-EF-Lab-Trace","1")}
+ var first atomic.Int64
+ req=req.WithContext(httptrace.WithClientTrace(req.Context(),&httptrace.ClientTrace{
+  GotFirstResponseByte:func(){first.CompareAndSwap(0,time.Since(started).Nanoseconds())},
+ }))
+ x,e:=c.Do(req)
+ if e!=nil{return 0,e}
+ defer x.Body.Close()
+ if x.StatusCode==200{e=json.NewDecoder(x.Body).Decode(result)}
+ if _,drain:=io.Copy(io.Discard,x.Body);e==nil{e=drain}
+ o.ClientNS=time.Since(started).Nanoseconds()
+ o.FirstByteNS=first.Load()
+ if val:=x.Trailer.Get("EF-Lab-Probe");val!=""&&e==nil{
+  o.Probe=&recallProbe{}
+  e=json.Unmarshal([]byte(val),o.Probe)
+ }
+ return x.StatusCode,e
+}

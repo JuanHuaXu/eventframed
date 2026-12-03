@@ -1,0 +1,27 @@
+package labrecall
+
+import (
+ "context"
+ "time"
+)
+
+type key struct{}
+type Probe struct{
+ origin time.Time
+ HTTP,Decode,Service,Encode int64
+ Search,Model,Rank,Receipt,Pack int64
+ Attempts int
+}
+
+func Start(ctx context.Context)(context.Context,*Probe){
+ q:=&Probe{origin:time.Now()}
+ return context.WithValue(ctx,key{},q),q
+}
+func Get(ctx context.Context)*Probe{
+ q,_:=ctx.Value(key{}).(*Probe)
+ return q
+}
+func (q *Probe) Now()int64{
+ if q==nil{return 0}
+ return time.Since(q.origin).Nanoseconds()
+}
