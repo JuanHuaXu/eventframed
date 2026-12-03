@@ -1,0 +1,68 @@
+package libravdbstore
+
+import (
+ "context"
+ "errors"
+ "slices"
+ "sync/atomic"
+
+ "github.com/JuanHuaXu/eventframed/internal/model"
+)
+
+type researchGraphPair struct{
+ tenant string
+ graph model.PredictiveGraph
+ snapshot model.Snapshot
+}
+
+type researchGraphPairState struct{
+ view atomic.Pointer[researchGraphPair]
+ hits atomic.Uint64
+}
+
+func (s *Store) ResearchPrimeDaemonGraphPair(ctx context.Context,tenant string)error{
+ if tenant==""{return errors.New("lab pair requires a tenant")}
+ s.writeMu.Lock()
+ defer s.writeMu.Unlock()
+ graph,err:=s.getPredictiveGraphLocked(ctx,tenant)
+ if err!=nil{return err}
+ s.researchGraphState.view.Store(&researchGraphPair{tenant,graph,s.snapshot})
+ return nil
+}
+
+// Capture-only commits may reuse the immutable graph payload.
+// The caller holds writeMu and has already committed the capture batch.
+func (s *Store) researchAdvanceCapturePair(){
+ b:=s.researchGraphState.view.Load()
+ if b==nil{return}
+ if b.snapshot.GraphVersion!=s.snapshot.GraphVersion{
+  s.researchGraphState.view.Store(nil)
+  return
+ }
+ s.researchGraphState.view.Store(&researchGraphPair{b.tenant,b.graph,s.snapshot})
+}
+
+func (s *Store) ResearchReadDaemonGraphPair(ctx context.Context,tenant string)(model.PredictiveGraph,model.Snapshot,bool,error){
+ if err:=ctx.Err();err!=nil{return model.PredictiveGraph{},model.Snapshot{},false,err}
+ if b:=s.researchGraphState.view.Load();b!=nil&&b.tenant==tenant{
+  s.researchGraphState.hits.Add(1)
+  return researchCloneDaemonGraph(b.graph),b.snapshot,true,nil
+ }
+ // Unpublished or unenrolled tenants still get one authoritative locked view.
+ s.writeMu.RLock()
+ defer s.writeMu.RUnlock()
+ g,err:=s.getPredictiveGraphLocked(ctx,tenant)
+ return g,s.snapshot,true,err
+}
+
+func researchCloneDaemonGraph(g model.PredictiveGraph)model.PredictiveGraph{
+ g.Nodes=slices.Clone(g.Nodes)
+ g.Edges=slices.Clone(g.Edges)
+ for i:=range g.Nodes{
+  g.Nodes[i].MemberEventIDs=slices.Clone(g.Nodes[i].MemberEventIDs)
+  g.Nodes[i].PosteriorKeys=slices.Clone(g.Nodes[i].PosteriorKeys)
+ }
+ return g
+}
+
+func (s *Store) ResearchDaemonGraphHits()uint64{return s.researchGraphState.hits.Load()}

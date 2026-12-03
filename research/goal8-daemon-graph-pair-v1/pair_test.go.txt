@@ -1,0 +1,128 @@
+package service
+
+import (
+ "context"
+ "errors"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/embed"
+ "github.com/JuanHuaXu/eventframed/internal/model"
+ "github.com/JuanHuaXu/eventframed/internal/store"
+ "github.com/JuanHuaXu/eventframed/internal/store/libravdbstore"
+ "github.com/JuanHuaXu/eventframed/internal/testutil"
+)
+
+type daemonPairCut struct{
+ *libravdbstore.Store
+ cut func()
+ rejected int
+}
+func (s *daemonPairCut) runCut(){
+ if s.cut!=nil{f:=s.cut;s.cut=nil;f()}
+}
+func (s *daemonPairCut) GetPredictiveGraph(ctx context.Context,tenant string)(model.PredictiveGraph,error){
+ g,err:=s.Store.GetPredictiveGraph(ctx,tenant)
+ s.runCut()
+ return g,err
+}
+func (s *daemonPairCut) ResearchReadDaemonGraphPair(ctx context.Context,tenant string)(model.PredictiveGraph,model.Snapshot,bool,error){
+ g,snap,ok,err:=s.Store.ResearchReadDaemonGraphPair(ctx,tenant)
+ s.runCut()
+ return g,snap,ok,err
+}
+func (s *daemonPairCut) PutBayesianJournal(ctx context.Context,j model.BayesianJournalEntry)error{
+ err:=s.Store.PutBayesianJournal(ctx,j)
+ if errors.Is(err,store.ErrStaleSnapshot){s.rejected++}
+ return err
+}
+
+func TestResearchDaemonGraphPair(t *testing.T){
+ orig:=researchDaemonPair
+ t.Cleanup(func(){researchDaemonPair=orig})
+ for _,scenario:=range []string{"locked-mixed-version","pair-graph-change","pair-visible-backfill","pair-delete-reinsert","pair-grouped-backfill"}{
+  t.Run(scenario,func(t *testing.T){
+   ctx:=context.Background()
+   at:=time.Unix(1700000000,0).UTC()
+   emb,err:=embed.NewHashEmbedder(8);if err!=nil{t.Fatal(err)}
+   cfg:=libravdbstore.Config{Path:t.TempDir()+"/pair.libra",Dimension:8,Quantization:"none",EmbeddingModel:emb.ModelKey()}
+   if scenario=="pair-grouped-backfill"{cfg.LabJournalMode="generation-create"}
+   raw,err:=libravdbstore.Open(cfg);if err!=nil{t.Fatal(err)}
+   if scenario=="pair-grouped-backfill"{raw.ResearchEnableCaptureQueue(4,nil)}
+   wrapped:=&daemonPairCut{Store:raw}
+   svc,err:=New(wrapped,emb,Config{DefaultRecallK:8,DefaultPackK:8,DefaultTokenBudget:5000});if err!=nil{_ =raw.Close();t.Fatal(err)}
+   closed:=false
+   t.Cleanup(func(){if !closed{_ =svc.Close()}})
+   researchDaemonPair=scenario!="locked-mixed-version"
+   vector:=[]float32{1,0,0,0,0,0,0,0}
+   put:=func(id,content,digest string){
+    t.Helper()
+    e:=testutil.Event(id,content,at.Add(-time.Minute))
+    e.EmbeddingModel=emb.ModelKey()
+    if r,err:=raw.Put(ctx,e,vector,digest);err!=nil||r.Duplicate{t.Fatalf("put %s: %v",id,err)}
+   }
+   put("a","first unique entry","a");put("b","second unique entry","b")
+   const tenant="tenant-a"
+   if err:=raw.ResearchPrimeDaemonGraphPair(ctx,tenant);err!=nil{t.Fatal(err)}
+   before,err:=raw.GetPredictiveGraph(ctx,tenant);if err!=nil{t.Fatal(err)}
+   newGraph:=model.PredictiveGraph{TenantID:tenant,SourceSnapID:"new",PublishedAt:at,Nodes:[]model.CompatibilityNode{
+    {ID:"left",MemberEventIDs:[]string{"a"},PosteriorKeys:[]string{"prior-left"}},
+    {ID:"right",MemberEventIDs:[]string{"b"},PosteriorKeys:[]string{"prior-right"}},
+   },Edges:[]model.CompatibilityEdge{{ID:"edge",From:"left",To:"right",Effect:model.CompatibilityEffectCompatible,Weight:1}}}
+   // A rejected write must leave the published value usable.
+   falsePrevious:=before;falsePrevious.Version--
+   rec:=model.PredictiveSnapRecord{ID:"new",TenantID:tenant,PreviousGraph:falsePrevious,PublishedGraph:newGraph}
+   if _,_,err:=raw.PublishPredictiveSnap(ctx,rec);!errors.Is(err,store.ErrSnapConflict){t.Fatalf("invalid publication was accepted: %v",err)}
+   _,snap,ok,err:=raw.ResearchReadDaemonGraphPair(ctx,tenant)
+   if err!=nil||!ok||snap!=raw.Snapshot(ctx)||raw.ResearchDaemonGraphHits()!=1{t.Fatal("failed commit changed publication")}
+   _,_,_,err=raw.ResearchReadDaemonGraphPair(ctx,"tenant-other")
+   if err!=nil||raw.ResearchDaemonGraphHits()!=1{t.Fatal("untracked scope hit the published pair")}
+   wrapped.cut=func(){
+    switch scenario{
+    case "pair-visible-backfill","pair-grouped-backfill":
+     put("c","visible backfill","c")
+    case "pair-delete-reinsert":
+     if r,err:=raw.Delete(ctx,tenant,"a");err!=nil||!r.Deleted{t.Fatalf("delete: %v",err)}
+     put("a","replacement unique entry","new-a")
+    default:
+     rec.PreviousGraph=before
+     if _,_,err:=raw.PublishPredictiveSnap(ctx,rec);err!=nil{t.Fatal(err)}
+    }
+   }
+   packet,err:=svc.Recall(ctx,model.RecallRequest{ProtocolVersion:model.ProtocolVersion,TenantID:tenant,SessionID:"session-a",
+    Query:"public query",AsOf:at,Embedding:vector,EmbeddingModel:emb.ModelKey(),RecallK:8,PackK:8,TokenBudget:5000})
+   if err!=nil||!packet.BayesianShadow.JournalDurable{t.Fatalf("recall: %v",err)}
+   j,err:=raw.GetBayesianJournal(ctx,tenant,packet.BayesianShadow.JournalID)
+   if err!=nil||j.Snapshot!=packet.Snapshot||j.Snapshot!=raw.Snapshot(ctx){t.Fatalf("journal basis mismatch: %v",err)}
+   applied,backfilled,replaced:=false,false,false
+   for _,c:=range packet.Candidates{
+    applied=applied||c.GraphApplied
+    backfilled=backfilled||c.Event.ID=="c"
+    replaced=replaced||c.Event.ID=="a"&&c.Event.What.Value=="replacement unique entry"
+   }
+   if scenario=="locked-mixed-version"{
+    if applied||wrapped.rejected!=0||j.Snapshot.GraphVersion==before.Version{t.Fatal("legacy control did not expose mixed observation")}
+   }else{
+    if wrapped.rejected!=1{t.Fatalf("expected one authoritative journal rejection, got %d",wrapped.rejected)}
+    if applied!=(scenario=="pair-graph-change")||backfilled!=(scenario=="pair-visible-backfill"||scenario=="pair-grouped-backfill")||replaced!=(scenario=="pair-delete-reinsert"){
+     t.Fatalf("retry delivered wrong packet: applied=%t backfilled=%t replaced=%t",applied,backfilled,replaced)
+    }
+   }
+   if err:=raw.ResearchPrimeDaemonGraphPair(ctx,tenant);err!=nil{t.Fatal(err)}
+   g,ss,_,err:=raw.ResearchReadDaemonGraphPair(ctx,tenant);if err!=nil||ss!=j.Snapshot{t.Fatal("reprime mismatch")}
+   if len(g.Nodes)>0{
+    g.Nodes[0].MemberEventIDs[0]="mutated";g.Nodes[0].PosteriorKeys[0]="mutated";g.Edges[0].ID="mutated"
+    again,_,_,err:=raw.ResearchReadDaemonGraphPair(ctx,tenant)
+    if err!=nil||again.Nodes[0].MemberEventIDs[0]!="a"||again.Nodes[0].PosteriorKeys[0]!="prior-left"||again.Edges[0].ID!="edge"{t.Fatal("publication aliased caller memory")}
+   }
+   if err:=svc.Close();err!=nil{t.Fatal(err)};closed=true
+   if scenario=="pair-grouped-backfill"{cfg.LabJournalMode="generation-open"}
+   reopen,err:=libravdbstore.Open(cfg);if err!=nil{t.Fatal(err)}
+   defer reopen.Close()
+   recovered,err:=reopen.GetBayesianJournal(ctx,tenant,j.ID)
+   if err!=nil||recovered.Snapshot!=j.Snapshot{t.Fatalf("journal did not reopen: %v",err)}
+   _,rs,rOk,err:=reopen.ResearchReadDaemonGraphPair(ctx,tenant)
+   if err!=nil||!rOk||rs!=j.Snapshot||reopen.ResearchDaemonGraphHits()!=0{t.Fatal("reopen did not use coherent authority")}
+  })
+ }
+}
