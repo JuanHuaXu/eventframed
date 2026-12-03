@@ -32,7 +32,7 @@ for(const [i,r] of rows.entries()){
   assert.equal(r.Seed,seed,'unexpected schedule seed');
   assert.equal(r.Policy,'fast-wake-pair-flat-'+suffix[k]);
   assert.ok(r.Prefill===n&&r.Profile===Boolean(schedule?.profile?.(k))&&r.CadenceMS===50&&r.Archives===0&&!r.AfterIdle.enabled);
-  assert.ok(r.Checkpoint.Offer===18250e6&&!r.Checkpoint.Published);
+  assert.ok(r.Checkpoint.Offer===18250e6&&r.Checkpoint.Published===Boolean(schedule?.checkpoint?.(k)));
   assert.deepEqual(r.HeavyNegative,{backfill:true,retired:true});
   assert.equal(r.Replayed,960);
   assert.ok(nn(r.SpawnNS)&&nn(r.ReadyNS-r.SpawnNS)&&nn(r.FreshNS-r.ReadyNS));
