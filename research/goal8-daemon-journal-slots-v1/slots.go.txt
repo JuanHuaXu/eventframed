@@ -1,0 +1,42 @@
+package libravdbstore
+
+import (
+ "context"
+ "sync/atomic"
+)
+
+type researchDaemonJournalSlots struct{
+ permits chan struct{}
+ waiting,active,peak,acquired atomic.Uint64
+}
+
+func (s *Store) ResearchEnableDaemonJournalSlots(){
+ // Fixture startup only, before any request can enter the store.
+ s.researchJournalSlots.permits=make(chan struct{},2)
+}
+
+func (s *Store) ResearchDaemonJournalSlotStats()(uint64,uint64){
+ q:=&s.researchJournalSlots
+ return q.acquired.Load(),q.peak.Load()
+}
+
+func noResearchSlot(){}
+
+func (q *researchDaemonJournalSlots) enter(ctx context.Context)(func(),error){
+ if q.permits==nil{return noResearchSlot,nil}
+ q.waiting.Add(1)
+ select{
+ case q.permits<-struct{}{}:
+  q.waiting.Add(^uint64(0))
+ case <-ctx.Done():
+  q.waiting.Add(^uint64(0))
+  return nil,ctx.Err()
+ }
+ if err:=ctx.Err();err!=nil{<-q.permits;return nil,err}
+ n:=q.active.Add(1)
+ for max:=q.peak.Load();n>max;max=q.peak.Load(){
+  if q.peak.CompareAndSwap(max,n){break}
+ }
+ q.acquired.Add(1)
+ return func(){q.active.Add(^uint64(0));<-q.permits},nil
+}

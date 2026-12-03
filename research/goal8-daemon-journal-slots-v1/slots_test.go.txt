@@ -1,0 +1,73 @@
+package libravdbstore
+
+import (
+ "context"
+ "errors"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/model"
+ "github.com/JuanHuaXu/eventframed/internal/store"
+ "github.com/JuanHuaXu/eventframed/internal/testutil"
+)
+
+func TestResearchDaemonJournalSlots(t *testing.T){
+ for _,mode:=range []string{"cancelled","visible","future"}{
+  t.Run(mode,func(t *testing.T){
+   ctx,cancel:=context.WithTimeout(context.Background(),5*time.Second);defer cancel()
+   cfg:=Config{Path:t.TempDir()+"/journal.libra",Dimension:4,Quantization:"none",EmbeddingModel:"test",LabJournalMode:"generation-create"}
+   s,err:=Open(cfg);if err!=nil{t.Fatal(err)}
+   closed:=false
+   t.Cleanup(func(){if !closed{_ =s.Close()}})
+   s.ResearchEnableDaemonJournalSlots()
+   s.ResearchEnableCaptureQueue(4,nil)
+   hold1,e:=s.researchJournalSlots.enter(ctx);if e!=nil{t.Fatal(e)}
+   hold2,e:=s.researchJournalSlots.enter(ctx);if e!=nil{hold1();t.Fatal(e)}
+   held:=true
+   defer func(){if held{hold1();hold2()}}()
+   at:=time.Unix(1700000000,0).UTC()
+   j:=model.BayesianJournalEntry{TenantID:"tenant-a",ID:"waited",AsOf:at,Snapshot:s.Snapshot(ctx)}
+   writeCtx,stop:=context.WithCancel(ctx);defer stop()
+   done:=make(chan error,1)
+   go func(){done<-s.PutBayesianJournal(writeCtx,j)}()
+   defer func(){stop();select{case <-done:default:}}()
+   for s.researchJournalSlots.waiting.Load()!=1&&ctx.Err()==nil{time.Sleep(time.Millisecond)}
+   if ctx.Err()!=nil{t.Fatal("waiter did not reach admission")}
+   stripe:=&s.journalMu[journalStripe(bayesianJournalRecordID(j.TenantID,j.ID))]
+   if !stripe.TryLock(){t.Fatal("waiting writer held stripe")}
+   stripe.Unlock()
+   if !s.writeMu.TryLock(){t.Fatal("waiting writer held store fence")}
+   s.writeMu.Unlock()
+   if mode=="cancelled"{stop()}else{
+    arrival:=at
+    if mode=="future"{arrival=at.Add(time.Nanosecond)}
+    event:=testutil.Event("insert","visible input",arrival)
+    if _,err:=s.Put(ctx,event,[]float32{1,0,0,0},event.ID);err!=nil{t.Fatal(err)}
+    hold1();hold2();held=false
+   }
+   select{
+   case err=<-done:
+   case <-ctx.Done():t.Fatal("journal waiter did not terminate")
+   }
+   if mode=="cancelled"&&!errors.Is(err,context.Canceled){t.Fatalf("cancellation: %v",err)}
+   if mode=="visible"&&!errors.Is(err,store.ErrStaleSnapshot){t.Fatalf("cutoff-visible insert: %v",err)}
+   if mode=="future"&&err!=nil{t.Fatalf("future-only insert refused: %v",err)}
+   if mode!="future"{if _,err:=s.GetBayesianJournal(ctx,j.TenantID,j.ID);!errors.Is(err,store.ErrJournalNotFound){t.Fatalf("rejected row present: %v",err)}}
+   if held{hold1();hold2();held=false}
+   next:=j
+   next.ID,next.Snapshot="fresh",s.Snapshot(ctx)
+   if err:=s.PutBayesianJournal(ctx,next);err!=nil{t.Fatal(err)}
+   if err:=s.PutBayesianJournal(ctx,next);err!=nil{t.Fatalf("duplicate: %v",err)}
+   conflict:=next;conflict.QueryDigest="different"
+   if err:=s.PutBayesianJournal(ctx,conflict);!errors.Is(err,store.ErrJournalConflict){t.Fatalf("conflict: %v",err)}
+   if s.researchJournalSlots.peak.Load()!=2||s.researchJournalSlots.active.Load()!=0||len(s.researchJournalSlots.permits)!=0{t.Fatal("permit leak")}
+   if err:=s.Close();err!=nil{t.Fatal(err)};closed=true
+   cfg.LabJournalMode="generation-open"
+   reopen,err:=Open(cfg);if err!=nil{t.Fatal(err)}
+   defer reopen.Close()
+   if got,err:=reopen.GetBayesianJournal(ctx,next.TenantID,next.ID);err!=nil||got.Snapshot!=next.Snapshot{t.Fatalf("fresh journal did not reopen: %v",err)}
+   _,err=reopen.GetBayesianJournal(ctx,j.TenantID,j.ID)
+   if mode=="future"&&err!=nil||mode!="future"&&!errors.Is(err,store.ErrJournalNotFound){t.Fatalf("inconsistent durable decision: %v",err)}
+  })
+ }
+}
