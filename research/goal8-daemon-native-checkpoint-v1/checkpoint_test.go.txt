@@ -1,0 +1,87 @@
+package libravdbstore
+
+import (
+ "bufio"
+ "context"
+ "encoding/json"
+ "errors"
+ "fmt"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "strings"
+ "syscall"
+ "testing"
+ "time"
+
+ "github.com/JuanHuaXu/eventframed/internal/model"
+ "github.com/JuanHuaXu/eventframed/internal/store"
+ "github.com/JuanHuaXu/eventframed/internal/testutil"
+)
+
+func TestResearchNativeCheckpoint(t *testing.T){
+ const tenant="tenant-a"
+ at:=time.Unix(1700000000,0).UTC()
+ cfg:=func(path,mode string)Config{
+  return Config{Path:path,Dimension:4,Quantization:"none",EmbeddingModel:"test",LabJournalMode:mode}
+ }
+ if path:=os.Getenv("EF_CHECKPOINT_TEST_CHILD");path!=""{
+  ctx:=context.Background()
+  s,err:=Open(cfg(path,"generation-create"));if err!=nil{t.Fatal(err)}
+  capture:=func(id string,when time.Time){
+   e:=testutil.Event(id,"public checkpoint fixture "+id,when)
+   if _,err:=s.Put(ctx,e,[]float32{1,0,0,0},id);err!=nil{t.Fatal(err)}
+  }
+  capture("prefix",at)
+  if err:=s.db.ResearchExplicitCheckpoint(ctx,false);err!=nil{t.Fatal(err)}
+  capture("delta",at)
+  capture("future",at.Add(time.Minute))
+  j:=model.BayesianJournalEntry{TenantID:tenant,ID:"old-journal",AsOf:at,Snapshot:s.Snapshot(ctx)}
+  if err:=s.PutBayesianJournal(ctx,j);err!=nil{t.Fatal(err)}
+  cut:=os.Getenv("EF_CHECKPOINT_TEST_CUT")=="interrupted"
+  err=s.db.ResearchExplicitCheckpoint(ctx,cut)
+  if cut{
+   if err==nil||!strings.Contains(err.Error(),"interrupted before authority"){t.Fatalf("wrong injected outcome: %v",err)}
+  }else if err!=nil{t.Fatal(err)}
+  x,err:=json.Marshal(s.Snapshot(ctx));if err!=nil{t.Fatal(err)}
+  fmt.Printf("NATIVE_CUT %s\n",x)
+  for{time.Sleep(time.Hour)}
+ }
+ for _,mode:=range []string{"published","interrupted"}{
+  t.Run(mode,func(t *testing.T){
+   ctx,cancel:=context.WithTimeout(context.Background(),10*time.Second);defer cancel()
+   path:=filepath.Join(t.TempDir(),"corpus.libra")
+   cmd:=exec.CommandContext(ctx,os.Args[0],"-test.run=^TestResearchNativeCheckpoint$","-test.v")
+   cmd.Env=append(os.Environ(),"EF_CHECKPOINT_TEST_CHILD="+path,"EF_CHECKPOINT_TEST_CUT="+mode)
+   pipe,err:=cmd.StdoutPipe();if err!=nil{t.Fatal(err)}
+   cmd.Stderr=os.Stderr
+   if err=cmd.Start();err!=nil{t.Fatal(err)}
+   reaped:=false
+   defer func(){if !reaped{_ =cmd.Process.Kill();_ =cmd.Wait()}}()
+   var expected model.Snapshot
+   rs:=bufio.NewScanner(pipe)
+   for rs.Scan(){
+    if line:=rs.Text();strings.HasPrefix(line,"NATIVE_CUT "){
+     if err=json.Unmarshal([]byte(strings.TrimPrefix(line,"NATIVE_CUT ")),&expected);err!=nil{t.Fatal(err)}
+     break
+    }
+   }
+   if expected.RuntimeVersion==0{t.Fatal("child did not reach the checkpoint cut")}
+   if err=cmd.Process.Kill();err!=nil{t.Fatal(err)}
+   _ =cmd.Wait();reaped=true
+   status,ok:=cmd.ProcessState.Sys().(syscall.WaitStatus)
+   if !ok||!status.Signaled()||status.Signal()!=syscall.SIGKILL{t.Fatal("child not reaped after SIGKILL")}
+   s,err:=Open(cfg(path,"generation-open"));if err!=nil{t.Fatal(err)}
+   defer s.Close()
+   if s.Snapshot(ctx)!=expected{t.Fatal("authority moved during recovery")}
+   for _,id:=range []string{"prefix","delta","future"}{
+    e:=testutil.Event(id,"public checkpoint fixture "+id,at)
+    if id=="future"{e=testutil.Event(id,"public checkpoint fixture "+id,at.Add(time.Minute))}
+    if x,err:=s.Put(ctx,e,[]float32{1,0,0,0},id);err!=nil||!x.Duplicate{t.Fatalf("exact Capture replay %s: %v",id,err)}
+   }
+   if rows,err:=s.GetEventsWithVectors(ctx,tenant,[]string{"prefix","delta"},at);err!=nil||len(rows)!=2||len(rows[1].Embedding)!=4{t.Fatalf("visible vectors: %v",err)}
+   if _,err:=s.GetEventsWithVectors(ctx,tenant,[]string{"future"},at);!errors.Is(err,store.ErrEventNotFound){t.Fatalf("future evidence was not rejected: %v",err)}
+   if got,err:=s.GetBayesianJournal(ctx,tenant,"old-journal");err!=nil||got.Snapshot!=expected{t.Fatalf("bound journal: %v",err)}
+  })
+ }
+}
