@@ -1,0 +1,16 @@
+=== RUN   TestResearchSerialTimedRestart
+=== RUN   TestResearchSerialTimedRestart/3819015081/archive-unsealed/1
+SERIAL_TIMED_RESTART {"ack_ns":194449750,"archive_restored":false,"captures":257,"cut":"archive-unsealed","journals":16,"open_ns":161183750,"seed":3819015081,"width":1}
+=== RUN   TestResearchSerialTimedRestart/3819015081/archive-unsealed/0
+SERIAL_TIMED_RESTART {"ack_ns":196777709,"archive_restored":false,"captures":257,"cut":"archive-unsealed","journals":16,"open_ns":160147209,"seed":3819015081,"width":0}
+=== RUN   TestResearchSerialTimedRestart/3819015081/archive-sealed/0
+SERIAL_TIMED_RESTART {"ack_ns":196418125,"archive_restored":true,"captures":257,"cut":"archive-sealed","journals":16,"open_ns":160177500,"seed":3819015081,"width":0}
+=== RUN   TestResearchSerialTimedRestart/3819015081/archive-sealed/1
+SERIAL_TIMED_RESTART {"ack_ns":191363334,"archive_restored":true,"captures":257,"cut":"archive-sealed","journals":16,"open_ns":159679667,"seed":3819015081,"width":1}
+--- PASS: TestResearchSerialTimedRestart (22.02s)
+    --- PASS: TestResearchSerialTimedRestart/3819015081/archive-unsealed/1 (5.35s)
+    --- PASS: TestResearchSerialTimedRestart/3819015081/archive-unsealed/0 (5.28s)
+    --- PASS: TestResearchSerialTimedRestart/3819015081/archive-sealed/0 (5.73s)
+    --- PASS: TestResearchSerialTimedRestart/3819015081/archive-sealed/1 (5.66s)
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/store/libravdbstore	23.337s
