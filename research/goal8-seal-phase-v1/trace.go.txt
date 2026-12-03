@@ -1,0 +1,55 @@
+package journalgen
+
+import (
+ "context"
+ "time"
+)
+
+type researchSealKey struct{}
+
+const (
+ sealPeerSync = iota
+ sealPeerHash
+ sealActiveSync
+ sealActiveHash
+ sealFrozenClone
+ sealFrozenSync
+ sealFrozenDir
+ sealShape
+ sealPublish
+ sealRootSync
+ sealPhaseCount
+)
+
+// A single archive call owns this value. Publish it only after Archive returns.
+type ResearchSealTrace struct {
+ TotalNS int64
+ PhaseNS [sealPhaseCount]int64
+ Parts int
+ FrozenBytes int64
+}
+
+func WithResearchSealTrace(ctx context.Context,p *ResearchSealTrace)context.Context{
+ return context.WithValue(ctx,researchSealKey{},p)
+}
+
+func researchSeal(ctx context.Context)*ResearchSealTrace{
+ p,_:=ctx.Value(researchSealKey{}).(*ResearchSealTrace)
+ return p
+}
+
+func (p *ResearchSealTrace) clock()time.Time{
+ if p==nil{return time.Time{}}
+ return time.Now()
+}
+
+func (p *ResearchSealTrace) add(phase int,from time.Time){
+ if p!=nil{p.PhaseNS[phase]+=time.Since(from).Nanoseconds()}
+}
+
+func (p *ResearchSealTrace) finish(start time.Time,m *manifest){
+ if p==nil{return}
+ p.TotalNS=time.Since(start).Nanoseconds()
+ p.Parts=len(m.Frozen)
+ for _,part:=range m.Frozen{p.FrozenBytes+=part.Bytes}
+}
