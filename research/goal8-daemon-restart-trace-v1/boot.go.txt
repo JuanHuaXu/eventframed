@@ -1,0 +1,33 @@
+package labboot
+
+import (
+ "encoding/json"
+ "fmt"
+ "os"
+ "sync"
+ "time"
+)
+
+var enabled=os.Getenv("EF_LAB_BOOT_TRACE")=="1"
+var origin=time.Now()
+var mu sync.Mutex
+var marks=make(map[string]int64)
+var emitted bool
+
+func Mark(name string){
+ if !enabled{return}
+ elapsed:=time.Since(origin).Nanoseconds()
+ mu.Lock()
+ if _,ok:=marks[name];!ok&&!emitted{marks[name]=elapsed}
+ mu.Unlock()
+}
+
+func Emit(){
+ if !enabled{return}
+ mu.Lock()
+ defer mu.Unlock()
+ if emitted{return}
+ emitted=true
+ payload,err:=json.Marshal(marks)
+ if err==nil{fmt.Fprintf(os.Stderr,"BOOT_STAGES %s\n",payload)}
+}
