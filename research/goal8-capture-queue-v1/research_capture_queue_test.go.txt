@@ -1,0 +1,88 @@
+package libravdbstore
+
+import (
+	"context"
+	"errors"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/JuanHuaXu/eventframed/internal/store"
+	"github.com/JuanHuaXu/eventframed/internal/testutil"
+)
+
+func TestResearchCaptureQueueGroupLifecycle(t *testing.T) {
+	ctx := context.Background()
+	cfg := Config{Path: filepath.Join(t.TempDir(), "store.db"), Dimension: 4, Quantization: "none",
+		EmbeddingModel: "fixture:d4", ResearchCaptureGroup: true, ResearchAsOfFilter: true, ResearchAsOfWarm: true}
+	s, err := Open(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if s != nil {
+			_ = s.Close()
+		}
+	})
+	at := time.Unix(1000, 0).UTC()
+	v := []float32{1, 0, 0, 0}
+	q := s.captureGroup
+	job := func(id, digest string, stamp time.Time, jobCtx context.Context) captureGroupJob {
+		event := testutil.Event(id, "fixture", stamp)
+		meta, err := captureMetadata(event, digest)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return captureGroupJob{ctx: jobCtx, tenant: event.TenantID, id: id, digest: digest, at: stamp,
+			vec: v, meta: meta, reply: make(chan captureGroupResult, 1)}
+	}
+	base := s.Snapshot(ctx)
+	a := job("one", "a", at, ctx)
+	b := job("one", "a", at, ctx)
+	c := job("one", "different", at, ctx)
+	d := job("future", "f", at.Add(time.Hour), ctx)
+	if err := s.commitCaptureGroup([]captureGroupJob{a, b, c, d}); err != nil {
+		t.Fatal(err)
+	}
+	ra, rb, rc, rd := <-a.reply, <-b.reply, <-c.reply, <-d.reply
+	if ra.err != nil || ra.result.Duplicate || rb.err != nil || !rb.result.Duplicate ||
+		!errors.Is(rc.err, store.ErrIdempotencyConflict) || rd.err != nil || rd.result.Duplicate ||
+		ra.size != 2 || rd.result.Snapshot != ra.result.Snapshot {
+		t.Fatalf("unexpected batch replies: %+v %+v %+v %+v", ra, rb, rc, rd)
+	}
+	if got := s.Snapshot(ctx); got.RuntimeVersion != base.RuntimeVersion+2 || got.EvidenceEpoch != base.EvidenceEpoch+2 {
+		t.Fatalf("unexpected published state: %+v", got)
+	}
+	canceled, cancel := context.WithCancel(ctx)
+	cancel()
+	x := job("canceled", "x", at, canceled)
+	y := job("closing", "y", at, ctx)
+	q.jobs <- x
+	q.jobs <- y
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	s = nil
+	if rx, ry := <-x.reply, <-y.reply; !errors.Is(rx.err, context.Canceled) || ry.err != nil {
+		t.Fatalf("shutdown drain: %+v %+v", rx, ry)
+	}
+	s, err = Open(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, j := range []captureGroupJob{a, d, y} {
+		got, err := s.Put(ctx, testutil.Event(j.id, "fixture", j.at), v, j.digest)
+		if err != nil || !got.Duplicate {
+			t.Fatalf("retry %s: %+v %v", j.id, got, err)
+		}
+	}
+	hits, err := s.Search(ctx, a.tenant, v, at, 50)
+	if err != nil || len(hits) != 2 {
+		t.Fatalf("historical results: %+v %v", hits, err)
+	}
+	for _, h := range hits {
+		if h.Event.ID != a.id && h.Event.ID != y.id {
+			t.Fatalf("unexpected historical candidate: %s", h.Event.ID)
+		}
+	}
+}

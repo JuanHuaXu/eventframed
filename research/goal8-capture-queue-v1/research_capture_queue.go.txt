@@ -1,0 +1,248 @@
+package libravdbstore
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"sync"
+	"time"
+
+	libra "github.com/xDarkicex/libravdb/libravdb"
+
+	"github.com/JuanHuaXu/eventframed/internal/model"
+	"github.com/JuanHuaXu/eventframed/internal/researchtiming"
+	"github.com/JuanHuaXu/eventframed/internal/store"
+)
+
+const captureGroupLimit = 4
+
+type captureGroupQueue struct {
+	mu     sync.RWMutex
+	closed bool
+	jobs   chan captureGroupJob
+	done   chan struct{}
+}
+
+type captureGroupJob struct {
+	ctx                context.Context
+	tenant, id, digest string
+	at                 time.Time
+	vec                []float32
+	meta               map[string]interface{}
+	reply              chan captureGroupResult
+	queued             time.Time
+}
+
+type captureGroupResult struct {
+	result store.PutResult
+	err    error
+	size   int
+}
+
+func captureMetadata(event model.Event, digest string) (map[string]interface{}, error) {
+	payload, err := encodeStoredEvent(event)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]interface{}{
+		"event_json": string(payload), "corpus_text": event.FrameText(), "raw_content": event.Content,
+		"content_digest": digest, "session_id": event.SessionID, "kind": event.Kind,
+		"available_at": event.AvailableAt.UTC().Format(time.RFC3339Nano), "priority": event.Priority,
+	}, nil
+}
+
+func newCaptureGroupQueue(s *Store) *captureGroupQueue {
+	q := &captureGroupQueue{jobs: make(chan captureGroupJob, 64), done: make(chan struct{})}
+	go q.run(s)
+	return q
+}
+
+func (q *captureGroupQueue) submit(ctx context.Context, event model.Event, vector []float32, digest string) (store.PutResult, error) {
+	if err := ctx.Err(); err != nil {
+		return store.PutResult{}, err
+	}
+	meta, err := captureMetadata(event, digest)
+	if err != nil {
+		return store.PutResult{}, err
+	}
+	job := captureGroupJob{ctx: ctx, tenant: event.TenantID, id: event.ID, digest: digest,
+		at: event.AvailableAt, vec: append([]float32(nil), vector...), meta: meta,
+		reply: make(chan captureGroupResult, 1), queued: time.Now()}
+	q.mu.RLock()
+	if q.closed {
+		q.mu.RUnlock()
+		return store.PutResult{}, errors.New("research capture queue closed")
+	}
+	select {
+	case q.jobs <- job:
+		q.mu.RUnlock()
+	default:
+		q.mu.RUnlock()
+		return store.PutResult{}, errors.New("research capture queue full")
+	}
+	// After admission to a transaction, cancellation only abandons this reply;
+	// the shared transaction has its own context. A caller can retry by ID.
+	select {
+	case r := <-job.reply:
+		if r.err == nil {
+			researchtiming.Add(ctx, fmt.Sprintf("capture_group_reply_%d", r.size), job.queued)
+		}
+		return r.result, r.err
+	case <-ctx.Done():
+		return store.PutResult{}, ctx.Err()
+	}
+}
+
+func (q *captureGroupQueue) close() {
+	q.mu.Lock()
+	if !q.closed {
+		q.closed = true
+		close(q.jobs)
+	}
+	q.mu.Unlock()
+	<-q.done
+}
+
+func (q *captureGroupQueue) run(s *Store) {
+	defer close(q.done)
+	var commitFailure error
+	for first := range q.jobs {
+		batch := [captureGroupLimit]captureGroupJob{first}
+		n := 1
+	drain:
+		for n < len(batch) {
+			select {
+			case job, ok := <-q.jobs:
+				if !ok {
+					break drain
+				}
+				batch[n] = job
+				n++
+			default:
+				break drain
+			}
+		}
+		if commitFailure != nil {
+			for _, job := range batch[:n] {
+				job.reply <- captureGroupResult{err: commitFailure}
+			}
+			continue
+		}
+		commitFailure = s.commitCaptureGroup(batch[:n])
+	}
+}
+
+func (s *Store) commitCaptureGroup(batch []captureGroupJob) error {
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
+	s.eventMu.Lock()
+	defer s.eventMu.Unlock()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	type recordKey struct{ collection, id string }
+	var results [captureGroupLimit]captureGroupResult
+	var newRows [captureGroupLimit]int
+	var keys [captureGroupLimit]recordKey
+	var collections [captureGroupLimit]*libra.Collection
+	newCount := 0
+	for i, job := range batch {
+		if err := job.ctx.Err(); err != nil {
+			results[i].err = err
+			continue
+		}
+		key := recordKey{collectionName(job.tenant, s.config.EmbeddingModel), job.id}
+		keys[i] = key
+		if len(job.vec) != s.config.Dimension || job.id == "" {
+			results[i].err = errors.New("invalid capture ID or vector dimension")
+			continue
+		}
+		coll, err := s.collection(ctx, job.tenant)
+		if err != nil {
+			results[i].err = err
+			continue
+		}
+		collections[i] = coll
+		record, err := coll.Get(ctx, job.id)
+		if err == nil {
+			if current, _ := record.Metadata["content_digest"].(string); current != job.digest {
+				results[i].err = store.ErrIdempotencyConflict
+			} else {
+				results[i].result.Duplicate = true
+			}
+			continue
+		}
+		if !errors.Is(err, libra.ErrRecordNotFound) {
+			results[i].err = err
+			continue
+		}
+		pending := false
+		for _, j := range newRows[:newCount] {
+			if keys[j] == key {
+				pending = true
+				if batch[j].digest != job.digest {
+					results[i].err = store.ErrIdempotencyConflict
+				} else {
+					results[i].result.Duplicate = true
+				}
+				break
+			}
+		}
+		if !pending {
+			newRows[newCount] = i
+			newCount++
+		}
+	}
+	var groupErr, uncertain error
+	if newCount != 0 {
+		next := s.snapshot
+		next.RuntimeVersion += uint64(newCount)
+		next.EvidenceEpoch += uint64(newCount)
+		metadata, err := s.stateMetadata(next)
+		groupErr = err
+		if groupErr == nil {
+			staged := false
+			groupErr = s.db.WithTx(ctx, func(tx libra.Tx) error {
+				for _, j := range newRows[:newCount] {
+					job := batch[j]
+					if err := tx.Insert(ctx, keys[j].collection, job.id, job.vec, job.meta); err != nil {
+						return err
+					}
+				}
+				if err := tx.Upsert(ctx, systemCollection, "runtime", nil, metadata); err != nil {
+					return err
+				}
+				staged = true
+				return nil
+			})
+			if groupErr != nil && (staged || errors.Is(groupErr, libra.ErrTxRollbackFailed)) {
+				uncertain = fmt.Errorf("capture group outcome uncertain; reopen required: %w", groupErr)
+				groupErr = uncertain
+			}
+		}
+		if groupErr == nil {
+			version := s.snapshot.RuntimeVersion
+			s.snapshot = next
+			for _, j := range newRows[:newCount] {
+				version++
+				job := batch[j]
+				recordIngestMotion(s.ingestMotion, version, job.at)
+				s.noteWarmCapture(ctx, collections[j], job.tenant, job.id, job.at)
+			}
+		} else if uncertain != nil {
+			for _, j := range newRows[:newCount] {
+				s.dropWarmAvailability(batch[j].tenant)
+			}
+		}
+	}
+	for i, job := range batch {
+		if results[i].err == nil {
+			results[i].err = groupErr
+			if groupErr == nil {
+				results[i].result.Snapshot = s.snapshot
+				results[i].size = newCount
+			}
+		}
+		job.reply <- results[i]
+	}
+	return uncertain
+}
