@@ -1,0 +1,125 @@
+package epistemic
+
+import (
+ "encoding/json"
+ "fmt"
+ "path/filepath"
+ "testing"
+ "time"
+)
+type queueOffer struct{
+ id uint64
+ due,sent time.Time
+}
+type queueResult struct{
+ offers []queueOffer
+ opened,started,ended time.Time
+ err error
+ booked int
+}
+type waveStats struct{
+ Policy,Shape string
+ Trial,Offered,Booked,Refused,Groups,Timely int
+ MaxGroup int
+ OfferNS,QueueNS,CollectNS,CommitNS []int64
+}
+func takeBookingGroup(in <-chan queueOffer,first queueOffer,width int,hold time.Duration)[]queueOffer{
+ group:=make([]queueOffer,1,width);group[0]=first
+ if width==1{return group}
+ if hold==0{
+  for len(group)<width{
+   select{
+   case x,ok:=<-in:if !ok{return group};group=append(group,x)
+   default:return group
+   }
+  }
+  return group
+ }
+ timer:=time.NewTimer(hold);defer timer.Stop()
+ for len(group)<width{
+  select{
+  case x,ok:=<-in:if !ok{return group};group=append(group,x)
+  case <-timer.C:return group
+  }
+ }
+ return group
+}
+func bookingCostWave(t *testing.T,shape,policy string,trial int)waveStats{
+ t.Helper()
+ sk,s,entries:=labDistinct()
+ view,e:=labEnroll(sk,s,10,entries);if e!=nil{t.Fatal(e)}
+ path:=filepath.Join(t.TempDir(),"book.sqlite")
+ l,e:=openLabLedger(path,s,true);if e!=nil{t.Fatal(e)}
+ if e=l.activate(view,100);e!=nil{l.db.Close();t.Fatal(e)}
+ width,hold:=1,time.Duration(0)
+ if policy!="single"{width=8}
+ if policy=="gather"{hold=250*time.Microsecond}
+ jobs,done:=make(chan queueOffer,16),make(chan queueResult,96)
+ go func(){
+  defer close(done)
+  for first:=range jobs{
+   opened:=time.Now()
+   group:=takeBookingGroup(jobs,first,width,hold)
+   ids:=make([]uint64,len(group))
+   for i,x:=range group{ids[i]=x.id}
+   started:=time.Now()
+   booked,err:=l.book(100,view,ids,nil)
+   done<-queueResult{group,opened,started,time.Now(),err,booked}
+  }
+ }()
+ stat:=waveStats{Policy:policy,Shape:shape,Trial:trial,Offered:96}
+ start:=time.Now().Add(2*time.Millisecond)
+ for i:=range 96{
+  var offset time.Duration
+  switch shape{
+  case "paced":offset=time.Duration(i)*750*time.Microsecond
+  case "burst":offset=time.Duration(i/8)*time.Millisecond
+  case "pressure":offset=time.Duration(i)*40*time.Microsecond
+  default:panic(shape)
+  }
+  due:=start.Add(offset);time.Sleep(time.Until(due))
+  select{
+  case jobs<-queueOffer{uint64(i+1),due,time.Now()}:
+  default:stat.Refused++
+  }
+ }
+ close(jobs)
+ for result:=range done{
+  if result.err!=nil||result.booked!=len(result.offers){t.Error(result.booked,result.err);continue}
+  stat.Groups++
+  stat.Booked+=result.booked
+  stat.MaxGroup=max(stat.MaxGroup,result.booked)
+  stat.CollectNS=append(stat.CollectNS,result.started.Sub(result.opened).Nanoseconds())
+  stat.CommitNS=append(stat.CommitNS,result.ended.Sub(result.started).Nanoseconds())
+  for _,x:=range result.offers{
+   ns:=result.ended.Sub(x.due).Nanoseconds()
+   stat.OfferNS=append(stat.OfferNS,ns)
+   stat.QueueNS=append(stat.QueueNS,result.started.Sub(x.sent).Nanoseconds())
+   if ns<=2*time.Millisecond.Nanoseconds(){stat.Timely++}
+  }
+ }
+ if stat.Booked+stat.Refused!=96||labSpend(t,l)!=stat.Booked{t.Fatal("unaccounted offer")}
+ if e=l.db.Close();e!=nil{t.Fatal(e)}
+ r,e:=openLabLedger(path,s,false);if e!=nil{t.Fatal(e)};defer r.db.Close()
+ if labSpend(t,r)!=stat.Booked{t.Fatal("reopen lost booking")}
+ return stat
+}
+func TestLabBookingArrival(t *testing.T){
+ modes:=[]string{"single","ready","gather"}
+ orders:=[][]int{{0,1,2},{2,1,0},{1,0,2},{2,0,1}}
+ for _,shape:=range []string{"paced","burst","pressure"}{for trial,order:=range orders{for _,i:=range order{
+  out,e:=json.Marshal(bookingCostWave(t,shape,modes[i],trial));if e!=nil{t.Fatal(e)}
+  fmt.Println("BOOKING_WAVE",string(out))
+ }}}
+}
+func TestLabBookingDrain(t *testing.T){
+ q:=make(chan queueOffer,16)
+ for i:=1;i<9;i++{q<-queueOffer{id:uint64(i)}}
+ close(q)
+ first:=<-q
+ r:=takeBookingGroup(q,first,8,0)
+ if len(r)!=8||r[0].id!=1||r[7].id!=8{t.Fatal("pending group reordered")}
+ q=make(chan queueOffer)
+ close(q)
+ if group:=takeBookingGroup(q,first,8,250*time.Microsecond);len(group)!=1{t.Fatal("closed queue did not drain")}
+}

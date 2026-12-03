@@ -1,0 +1,238 @@
+{
+  "cells": [
+    {
+      "build": "ordinary",
+      "shape": "paced",
+      "arms": {
+        "single": {
+          "booked": 384,
+          "timely": 384,
+          "refused": 0,
+          "meanGroup": 1,
+          "offerP95": 615333,
+          "offerP99": 910333,
+          "queueP95": 6375,
+          "collectP95": 917,
+          "commitP95": 411542
+        },
+        "ready": {
+          "booked": 384,
+          "timely": 384,
+          "refused": 0,
+          "meanGroup": 1,
+          "offerP95": 616625,
+          "offerP99": 975958,
+          "queueP95": 9917,
+          "collectP95": 4125,
+          "commitP95": 404166
+        },
+        "gather": {
+          "booked": 384,
+          "timely": 382,
+          "refused": 0,
+          "meanGroup": 1.0052356020942408,
+          "offerP95": 859958,
+          "offerP99": 1162666,
+          "queueP95": 374125,
+          "collectP95": 326958,
+          "commitP95": 342541
+        }
+      }
+    },
+    {
+      "build": "ordinary",
+      "shape": "burst",
+      "arms": {
+        "single": {
+          "booked": 307,
+          "timely": 139,
+          "refused": 77,
+          "meanGroup": 1,
+          "offerP95": 5842167,
+          "offerP99": 6547000,
+          "queueP95": 5329458,
+          "collectP95": 333,
+          "commitP95": 235125
+        },
+        "ready": {
+          "booked": 384,
+          "timely": 384,
+          "refused": 0,
+          "meanGroup": 8,
+          "offerP95": 737958,
+          "offerP99": 765125,
+          "queueP95": 14500,
+          "collectP95": 4625,
+          "commitP95": 247875
+        },
+        "gather": {
+          "booked": 384,
+          "timely": 384,
+          "refused": 0,
+          "meanGroup": 8,
+          "offerP95": 723208,
+          "offerP99": 796250,
+          "queueP95": 15500,
+          "collectP95": 11709,
+          "commitP95": 249250
+        }
+      }
+    },
+    {
+      "build": "ordinary",
+      "shape": "pressure",
+      "arms": {
+        "single": {
+          "booked": 212,
+          "timely": 148,
+          "refused": 172,
+          "meanGroup": 1,
+          "offerP95": 3756083,
+          "offerP99": 5059166,
+          "queueP95": 3674000,
+          "collectP95": 208,
+          "commitP95": 135166
+        },
+        "ready": {
+          "booked": 384,
+          "timely": 384,
+          "refused": 0,
+          "meanGroup": 2.8444444444444446,
+          "offerP95": 673541,
+          "offerP99": 1106000,
+          "queueP95": 223583,
+          "collectP95": 750,
+          "commitP95": 142291
+        },
+        "gather": {
+          "booked": 384,
+          "timely": 384,
+          "refused": 0,
+          "meanGroup": 8,
+          "offerP95": 480625,
+          "offerP99": 667625,
+          "queueP95": 285083,
+          "collectP95": 237000,
+          "commitP95": 148625
+        }
+      }
+    },
+    {
+      "build": "race",
+      "shape": "paced",
+      "arms": {
+        "single": {
+          "booked": 384,
+          "timely": 384,
+          "refused": 0,
+          "meanGroup": 1,
+          "offerP95": 840541,
+          "offerP99": 1132125,
+          "queueP95": 10125,
+          "collectP95": 541,
+          "commitP95": 600000
+        },
+        "ready": {
+          "booked": 384,
+          "timely": 384,
+          "refused": 0,
+          "meanGroup": 1,
+          "offerP95": 725500,
+          "offerP99": 1130375,
+          "queueP95": 8417,
+          "collectP95": 2750,
+          "commitP95": 557459
+        },
+        "gather": {
+          "booked": 384,
+          "timely": 384,
+          "refused": 0,
+          "meanGroup": 1.1566265060240963,
+          "offerP95": 1621292,
+          "offerP99": 1723333,
+          "queueP95": 932417,
+          "collectP95": 397875,
+          "commitP95": 634958
+        }
+      }
+    },
+    {
+      "build": "race",
+      "shape": "burst",
+      "arms": {
+        "single": {
+          "booked": 147,
+          "timely": 8,
+          "refused": 237,
+          "meanGroup": 1,
+          "offerP95": 8778917,
+          "offerP99": 9006958,
+          "queueP95": 8159958,
+          "collectP95": 334,
+          "commitP95": 581667
+        },
+        "ready": {
+          "booked": 384,
+          "timely": 56,
+          "refused": 0,
+          "meanGroup": 8,
+          "offerP95": 3116125,
+          "offerP99": 3224458,
+          "queueP95": 1887375,
+          "collectP95": 6625,
+          "commitP95": 1220750
+        },
+        "gather": {
+          "booked": 384,
+          "timely": 72,
+          "refused": 0,
+          "meanGroup": 8,
+          "offerP95": 2908708,
+          "offerP99": 2973875,
+          "queueP95": 1620000,
+          "collectP95": 16292,
+          "commitP95": 1209166
+        }
+      }
+    },
+    {
+      "build": "race",
+      "shape": "pressure",
+      "arms": {
+        "single": {
+          "booked": 91,
+          "timely": 8,
+          "refused": 293,
+          "meanGroup": 1,
+          "offerP95": 9102417,
+          "offerP99": 9287917,
+          "queueP95": 8575458,
+          "collectP95": 458,
+          "commitP95": 597083
+        },
+        "ready": {
+          "booked": 160,
+          "timely": 32,
+          "refused": 224,
+          "meanGroup": 8,
+          "offerP95": 3498500,
+          "offerP99": 3578500,
+          "queueP95": 2332125,
+          "collectP95": 10041,
+          "commitP95": 1271708
+        },
+        "gather": {
+          "booked": 160,
+          "timely": 32,
+          "refused": 224,
+          "meanGroup": 8,
+          "offerP95": 3465458,
+          "offerP99": 3533334,
+          "queueP95": 2313250,
+          "collectP95": 23666,
+          "commitP95": 1233209
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+package epistemic
+
+import (
+ "crypto/ed25519"
+ "errors"
+ "io"
+ "os"
+ "path/filepath"
+ "sync"
+ "sync/atomic"
+ "testing"
+)
+
+const labFileCap=labHeader+24*128+ed25519.SignatureSize
+
+func labReadManifest(path string,pk ed25519.PublicKey,scope labScope,now uint64)(*labManifest,error){
+ f,err:=os.Open(path)
+ if err!=nil{return nil,err}
+ defer f.Close()
+ payload,err:=io.ReadAll(io.LimitReader(f,int64(labFileCap+1)))
+ if err!=nil{return nil,err}
+ if len(payload)<labHeader+ed25519.SignatureSize||len(payload)>labFileCap{return nil,errors.New("invalid envelope length")}
+ end:=len(payload)-ed25519.SignatureSize
+ return labOpen(pk,payload[:end],payload[end:],scope,now)
+}
+func labReplace(path string,payload []byte)error{
+ f,err:=os.CreateTemp(filepath.Dir(path),".manifest-")
+ if err!=nil{return err}
+ defer os.Remove(f.Name())
+ _,err=f.Write(payload)
+ if err=errors.Join(err,f.Close());err!=nil{return err}
+ return os.Rename(f.Name(),path)
+}
+
+type labTicket struct{
+ view *labManifest
+ offer uint64
+ root [16]byte
+}
+type labRail struct{
+ pk ed25519.PublicKey
+ scope labScope
+ current atomic.Pointer[labManifest]
+ mu sync.Mutex
+ used map[[16]byte]bool
+}
+func(r *labRail) refresh(path string,now uint64)error{
+ v,err:=labReadManifest(path,r.pk,r.scope,now)
+ if err!=nil{return err}
+ r.mu.Lock()
+ defer r.mu.Unlock()
+ if old:=r.current.Load();old!=nil&&v.from<=old.from{return errors.New("rollback or duplicate manifest epoch")}
+ r.current.Store(v)
+ return nil
+}
+func(r *labRail) prepare(now,offer uint64)(labTicket,bool){
+ v:=r.current.Load()
+ if v==nil{return labTicket{},false}
+ root,ok:=v.lookup(r.scope,now,offer)
+ return labTicket{v,offer,root},ok
+}
+func(r *labRail) book(now uint64,t labTicket)bool{
+ r.mu.Lock()
+ defer r.mu.Unlock()
+ if t.view==nil||r.current.Load()!=t.view||len(r.used)>=128{return false}
+ root,ok:=t.view.lookup(r.scope,now,t.offer)
+ if !ok||root!=t.root||r.used[root]{return false}
+ if r.used==nil{r.used=make(map[[16]byte]bool)}
+ r.used[root]=true
+ return true
+}
+func labSigned(sk ed25519.PrivateKey,scope labScope,epoch uint64,entries []labBinding)[]byte{
+ body:=labBody(scope,epoch,epoch+1000,entries)
+ return append(body,ed25519.Sign(sk,body)...)
+}
+
+func TestLabLineageRefresh(t *testing.T){
+ sk,s,e:=newLabLineageFixture()
+ path:=filepath.Join(t.TempDir(),"lineage")
+ r:=&labRail{pk:sk.Public().(ed25519.PublicKey),scope:s}
+ first:=labSigned(sk,s,10,e)
+ publish:=func(epoch uint64)error{
+  if err:=labReplace(path,labSigned(sk,s,epoch,e));err!=nil{return err}
+  return r.refresh(path,100)
+ }
+ if err:=publish(10);err!=nil{t.Fatal(err)}
+ old,ok:=r.prepare(100,1);if !ok{t.Fatal("missing current offer")}
+ extra,ok:=r.prepare(100,5);if !ok||!r.book(100,extra){t.Fatal("missing charge")}
+ if err:=publish(11);err!=nil{t.Fatal(err)}
+ if r.book(100,old){t.Fatal("booked stale ticket")}
+ live,ok:=r.prepare(100,1);if !ok||!r.book(100,live)||r.book(100,live){t.Fatal("one root booking required")}
+ duplicate,ok:=r.prepare(100,6);if !ok||r.book(100,duplicate){t.Fatal("root repeated across refresh")}
+ stale,ok:=r.prepare(100,9);if !ok||r.book(1011,stale){t.Fatal("expired booking")}
+ if err:=labReplace(path,first);err!=nil{t.Fatal(err)}
+ if err:=r.refresh(path,100);err==nil{t.Fatal("rollback accepted")}
+ if err:=labReplace(path,make([]byte,labFileCap+1));err!=nil{t.Fatal(err)}
+ if err:=r.refresh(path,100);err==nil{t.Fatal("oversized input accepted")}
+ var readers sync.WaitGroup
+ for i:=0;i<4;i++{
+  readers.Add(1)
+  go func(){defer readers.Done();for j:=0;j<5000;j++{
+   k,ok:=r.prepare(100,uint64(j%96)+1)
+   if !ok||k.root!=e[j%96].root{t.Error("incomplete published view");return}
+  }}()
+ }
+ for epoch:=uint64(12);epoch<=28;epoch++{if err:=publish(epoch);err!=nil{t.Error(err);break}}
+ readers.Wait()
+}
+
+var labRefreshBytes []byte
+var labRefreshTicket labTicket
+func BenchmarkLabLineageRefresh(b *testing.B){
+ sk,s,e:=newLabLineageFixture()
+ pk:=sk.Public().(ed25519.PublicKey)
+ path:=filepath.Join(b.TempDir(),"lineage")
+ raw:=labSigned(sk,s,10,e)
+ if err:=labReplace(path,raw);err!=nil{b.Fatal(err)}
+ r:=&labRail{pk:pk,scope:s}
+ if err:=r.refresh(path,100);err!=nil{b.Fatal(err)}
+ b.Run("ReadAuthenticate",func(b *testing.B){
+  b.ReportAllocs()
+  for i:=0;i<b.N;i++{var err error;labView,err=labReadManifest(path,pk,s,100);if err!=nil{b.Fatal(err)}}
+ })
+ b.Run("Sign96",func(b *testing.B){
+  b.ReportAllocs()
+  for i:=0;i<b.N;i++{labRefreshBytes=labSigned(sk,s,10,e)}
+ })
+ b.Run("Replace",func(b *testing.B){
+  b.ReportAllocs()
+  for i:=0;i<b.N;i++{if err:=labReplace(path,raw);err!=nil{b.Fatal(err)}}
+ })
+ b.Run("Prepare",func(b *testing.B){
+  b.ReportAllocs()
+  for i:=0;i<b.N;i++{var ok bool;labRefreshTicket,ok=r.prepare(100,uint64(i%96)+1);if !ok{b.Fatal("missing ticket")}}
+ })
+}

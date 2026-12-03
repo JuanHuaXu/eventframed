@@ -1,0 +1,199 @@
+package epistemic
+
+import (
+ "bytes"
+ "crypto/ed25519"
+ "crypto/sha256"
+ "database/sql"
+ "errors"
+ "fmt"
+ "net/url"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "strconv"
+ "syscall"
+ "testing"
+ "time"
+ "sort"
+ _ "modernc.org/sqlite"
+)
+
+type labLedger struct{ db *sql.DB; scope labScope }
+type labVerifiedView struct{ view *labManifest; digest [32]byte }
+var errLabFence=errors.New("lineage generation is not current")
+var errLabBudget=errors.New("lineage verification budget exhausted")
+
+func labEnroll(sk ed25519.PrivateKey,s labScope,from uint64,entries []labBinding)(labVerifiedView,error){
+ body:=labBody(s,from,from+1000,entries)
+ view,err:=labOpen(sk.Public().(ed25519.PublicKey),body,ed25519.Sign(sk,body),s,100)
+ return labVerifiedView{view,sha256.Sum256(body)},err
+}
+func scopeDigest(s labScope)[32]byte{
+ b:=make([]byte,0,64);b=append(b,s.tenant[:]...);b=append(b,s.cohort[:]...);b=append(b,s.trust[:]...)
+ return sha256.Sum256(b)
+}
+func openLabLedger(path string,scope labScope,create bool)(out *labLedger,err error){
+ if create{
+  f,e:=os.OpenFile(path,os.O_CREATE|os.O_EXCL|os.O_WRONLY,0600)
+  if e!=nil{return nil,e}
+  if e=f.Close();e!=nil{return nil,e}
+ }
+ uri:=url.URL{Scheme:"file",Path:path,RawQuery:"mode=rw"}
+ db,e:=sql.Open("sqlite",uri.String())
+ if e!=nil{return nil,e}
+ defer func(){if err!=nil{_ =db.Close()}}()
+ db.SetMaxOpenConns(1)
+ for _,pragma:=range []string{"PRAGMA journal_mode=WAL","PRAGMA synchronous=FULL"}{
+  if _,e=db.Exec(pragma);e!=nil{return nil,e}
+ }
+ digest:=scopeDigest(scope)
+ if create{
+  tx,e:=db.Begin();if e!=nil{return nil,e};defer tx.Rollback()
+  if _,e=tx.Exec("CREATE TABLE state(k INTEGER PRIMARY KEY CHECK(k=1),scope BLOB NOT NULL,epoch INTEGER NOT NULL,digest BLOB,spent INTEGER NOT NULL CHECK(spent>=0 AND spent<=128)); CREATE TABLE books(root BLOB PRIMARY KEY NOT NULL);");e!=nil{return nil,e}
+  if _,e=tx.Exec("INSERT INTO state VALUES(1,?,0,NULL,0)",digest[:]);e!=nil{return nil,e}
+  if e=tx.Commit();e!=nil{return nil,e}
+ }
+ var got,generationDigest []byte
+ var epoch uint64
+ var spent,count int
+ e=db.QueryRow("SELECT scope,epoch,digest,spent,(SELECT count(*) FROM books) FROM state WHERE k=1").Scan(&got,&epoch,&generationDigest,&spent,&count)
+ if e!=nil{return nil,e}
+ if !bytes.Equal(got,digest[:])||spent!=count||!create&&(epoch==0||len(generationDigest)!=32){return nil,errors.New("lineage ledger authority mismatch")}
+ return &labLedger{db,scope},nil
+}
+func(l *labLedger) activate(v labVerifiedView,now uint64)error{
+ if v.view==nil||v.view.scope!=l.scope||now<v.view.from||now>=v.view.until{return errLabFence}
+ tx,e:=l.db.Begin();if e!=nil{return e};defer tx.Rollback()
+ var epoch uint64;var digest []byte
+ if e=tx.QueryRow("SELECT epoch,digest FROM state WHERE k=1").Scan(&epoch,&digest);e!=nil{return e}
+ if epoch==v.view.from&&bytes.Equal(digest,v.digest[:]){return nil}
+ if v.view.from<=epoch{return errLabFence}
+ if _,e=tx.Exec("UPDATE state SET epoch=?,digest=? WHERE k=1",v.view.from,v.digest[:]);e!=nil{return e}
+ return tx.Commit()
+}
+func(l *labLedger) book(now uint64,v labVerifiedView,offers []uint64,stage func())(int,error){
+ if len(offers)==0||len(offers)>8{return 0,errors.New("invalid booking batch")}
+ tx,e:=l.db.Begin();if e!=nil{return 0,e};defer tx.Rollback()
+ var epoch uint64;var digest []byte
+ if e=tx.QueryRow("SELECT epoch,digest FROM state WHERE k=1").Scan(&epoch,&digest);e!=nil{return 0,e}
+ if v.view==nil||epoch!=v.view.from||!bytes.Equal(digest,v.digest[:]){return 0,errLabFence}
+ count:=0
+ for _,offer:=range offers{
+  root,ok:=v.view.lookup(l.scope,now,offer)
+  if !ok{return 0,errLabFence}
+  res,e:=tx.Exec("INSERT INTO books(root) VALUES(?) ON CONFLICT(root) DO NOTHING",root[:])
+  if e!=nil{return 0,e}
+  n,e:=res.RowsAffected();if e!=nil{return 0,e}
+  count+=int(n)
+ }
+ if count>0{
+  res,e:=tx.Exec("UPDATE state SET spent=spent+? WHERE k=1 AND spent+?<=128",count,count)
+  if e!=nil{return 0,e}
+  n,e:=res.RowsAffected();if e!=nil{return 0,e}
+  if n!=1{return 0,errLabBudget}
+ }
+ if stage!=nil{stage()}
+ if e=tx.Commit();e!=nil{return 0,e}
+ return count,nil
+}
+func labSpend(t testing.TB,l *labLedger)int{
+ t.Helper()
+ var n int
+ if e:=l.db.QueryRow("SELECT spent FROM state WHERE k=1").Scan(&n);e!=nil{t.Fatal(e)}
+ return n
+}
+func labDistinct() (ed25519.PrivateKey,labScope,[]labBinding){
+ sk,s,e:=newLabLineageFixture()
+ for i:=range e{e[i].root=[16]byte{byte(i+1)}}
+ return sk,s,e
+}
+
+func offerIDs(start,n int)[]uint64{
+ ids:=make([]uint64,n);for i:=range ids{ids[i]=uint64(start+i+1)};return ids
+}
+func TestLabDurableCrash(t *testing.T){
+ sk,s,entries:=labDistinct()
+ v,e:=labEnroll(sk,s,10,entries)
+ if e!=nil{t.Fatal(e)}
+ if cut:=os.Getenv("EF_LAB_LINEAGE_CUT");cut!=""{
+  l,e:=openLabLedger(os.Getenv("EF_LAB_LINEAGE_FILE"),s,false)
+  if e!=nil{t.Fatal(e)}
+  n,e:=strconv.Atoi(os.Getenv("EF_LAB_LINEAGE_COUNT"));if e!=nil{t.Fatal(e)}
+  die:=func(){
+   p,e:=os.FindProcess(os.Getpid());if e!=nil{panic(e)}
+   if e=p.Kill();e!=nil{panic(e)};select{}
+  }
+  if got,e:=l.book(100,v,offerIDs(0,n),func(){if cut=="staged"{die()}});e!=nil||got!=n{t.Fatal(got,e)}
+  if cut=="committed"{die()}
+  fmt.Println("LINEAGE_ACK")
+  if cut=="acked"{die()}
+  t.Fatal("unknown cut")
+ }
+ for _,n:=range []int{1,8}{for _,phase:=range []string{"staged","committed","acked"}{
+  t.Run(fmt.Sprintf("%d/%s",n,phase),func(t *testing.T){
+   path:=filepath.Join(t.TempDir(),"book.sqlite")
+   l,e:=openLabLedger(path,s,true);if e!=nil{t.Fatal(e)}
+   if e=l.activate(v,100);e!=nil{t.Fatal(e)}
+   if e=l.db.Close();e!=nil{t.Fatal(e)}
+   exe,e:=os.Executable();if e!=nil{t.Fatal(e)}
+   cmd:=exec.Command(exe,"-test.run=^TestLabDurableCrash$")
+   cmd.Env=append(os.Environ(),"EF_LAB_LINEAGE_CUT="+phase,"EF_LAB_LINEAGE_FILE="+path,"EF_LAB_LINEAGE_COUNT="+strconv.Itoa(n))
+   raw,e:=cmd.CombinedOutput()
+   var died *exec.ExitError
+   if !errors.As(e,&died)||died.Sys().(syscall.WaitStatus).Signal()!=syscall.SIGKILL||
+    bytes.Contains(raw,[]byte("LINEAGE_ACK"))!=(phase=="acked"){t.Fatal("invalid process cut",e,string(raw))}
+   l,e=openLabLedger(path,s,false);if e!=nil{t.Fatal(e)};defer l.db.Close()
+   expected:=n;if phase=="staged"{expected=0}
+   if got:=labSpend(t,l);got!=expected{t.Fatal("wrong recovered debit",got)}
+   if got,e:=l.book(100,v,offerIDs(0,n),nil);e!=nil||got!=n-expected{t.Fatal("wrong retry",got,e)}
+   if labSpend(t,l)!=n{t.Fatal("retry overcharged")}
+  })
+ }}
+}
+func TestLabDurableFence(t *testing.T){
+ sk,s,entries:=labDistinct()
+ path:=filepath.Join(t.TempDir(),"book.sqlite")
+ if l,e:=openLabLedger(path,s,false);e==nil{l.db.Close();t.Fatal("recreated missing ledger")}
+ r,e:=openLabLedger(path,s,true);if e!=nil{t.Fatal(e)};defer r.db.Close()
+ if l,e:=openLabLedger(path,s,false);e==nil{l.db.Close();t.Fatal("opened unactivated ledger")}
+ v,e:=labEnroll(sk,s,10,entries);if e!=nil{t.Fatal(e)}
+ if e=r.activate(v,100);e!=nil{t.Fatal(e)}
+ for i:=0;i<96;i+=8{if n,e:=r.book(100,v,offerIDs(i,8),nil);e!=nil||n!=8{t.Fatal(n,e)}}
+ changed:=append([]labBinding(nil),entries...);for i:=range changed{changed[i].root[1]=1}
+ conflict,e:=labEnroll(sk,s,10,changed);if e!=nil{t.Fatal(e)}
+ if e=r.activate(conflict,100);!errors.Is(e,errLabFence){t.Fatal("same-epoch equivocation",e)}
+ next,e:=labEnroll(sk,s,11,changed);if e!=nil{t.Fatal(e)}
+ if e=r.activate(next,100);e!=nil{t.Fatal(e)}
+ if e=r.activate(v,100);!errors.Is(e,errLabFence){t.Fatal("rollback",e)}
+ if _,e=r.book(100,v,offerIDs(0,1),nil);!errors.Is(e,errLabFence){t.Fatal("old manifest booked",e)}
+ if _,e=r.book(1011,next,offerIDs(0,1),nil);!errors.Is(e,errLabFence){t.Fatal("expired manifest booked",e)}
+ for i:=0;i<32;i+=8{if n,e:=r.book(100,next,offerIDs(i,8),nil);e!=nil||n!=8{t.Fatal(n,e)}}
+ if _,e=r.book(100,next,offerIDs(32,8),nil);!errors.Is(e,errLabBudget){t.Fatal("budget bypass",e)}
+ if labSpend(t,r)!=128{t.Fatal("invalid budget")}
+ wrong:=s;wrong.tenant[0]^=1
+ if l,e:=openLabLedger(path,wrong,false);e==nil{l.db.Close();t.Fatal("wrong scope reopened")}
+}
+func TestLabBookingCost(t *testing.T){
+ sk,s,entries:=labDistinct()
+ v,e:=labEnroll(sk,s,10,entries);if e!=nil{t.Fatal(e)}
+ groups:=[]int{1,8}
+ if os.Getenv("EF_LAB_BOOK_COST_ORDER")=="reversed"{groups=[]int{8,1}}
+ for _,group:=range groups{
+  path:=filepath.Join(t.TempDir(),"book.sqlite")
+  l,e:=openLabLedger(path,s,true);if e!=nil{t.Fatal(e)}
+  if e=l.activate(v,100);e!=nil{t.Fatal(e)}
+  var times []int64;var sum int64
+  for i:=0;i<96;i+=group{
+   ids:=offerIDs(i,group);start:=time.Now()
+   n,e:=l.book(100,v,ids,nil)
+   ns:=time.Since(start).Nanoseconds()
+   if e!=nil||n!=group{t.Fatal(n,e)}
+   times=append(times,ns);sum+=ns
+  }
+  if labSpend(t,l)!=96{t.Fatal("cost ledger mismatch")}
+  if e=l.db.Close();e!=nil{t.Fatal(e)}
+  sort.Slice(times,func(i,j int)bool{return times[i]<times[j]})
+  fmt.Printf("BOOKING_COST %d %d %d %d\n",group,len(times),sum,times[(95*len(times)+99)/100-1])
+ }
+}

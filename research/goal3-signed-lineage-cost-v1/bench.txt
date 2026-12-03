@@ -1,0 +1,21 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/JuanHuaXu/eventframed/internal/epistemic
+cpu: Apple M4
+BenchmarkEvidenceVerify/cached=false-4         	    6225	     28147 ns/op	    2463 B/op	      55 allocs/op
+BenchmarkEvidenceVerify/cached=false-4         	    6866	     28069 ns/op	    2463 B/op	      55 allocs/op
+BenchmarkEvidenceVerify/cached=false-4         	    6759	     27857 ns/op	    2463 B/op	      55 allocs/op
+BenchmarkEvidenceVerify/cached=true-4          	   91789	      1972 ns/op	    2382 B/op	      53 allocs/op
+BenchmarkEvidenceVerify/cached=true-4          	   90286	      1977 ns/op	    2383 B/op	      53 allocs/op
+BenchmarkEvidenceVerify/cached=true-4          	   90030	      1995 ns/op	    2383 B/op	      53 allocs/op
+BenchmarkLabLineage/Open96-4                   	    6828	     27172 ns/op	    3200 B/op	       1 allocs/op
+BenchmarkLabLineage/Open96-4                   	    6990	     27344 ns/op	    3200 B/op	       1 allocs/op
+BenchmarkLabLineage/Open96-4                   	    6718	     27169 ns/op	    3200 B/op	       1 allocs/op
+BenchmarkLabLineage/PointVerify-4              	    6637	     25876 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLabLineage/PointVerify-4              	    6943	     25736 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLabLineage/PointVerify-4              	    7411	     25726 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLabLineage/Lookup96-4                 	24879775	         7.582 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLabLineage/Lookup96-4                 	24640096	         7.765 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLabLineage/Lookup96-4                 	21086025	         7.925 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/epistemic	3.087s

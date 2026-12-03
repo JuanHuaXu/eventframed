@@ -1,0 +1,18 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/JuanHuaXu/eventframed/internal/epistemic
+cpu: Apple M4
+BenchmarkLabLineageRefresh/ReadAuthenticate-4         	    4447	     39222 ns/op	    8736 B/op	      11 allocs/op
+BenchmarkLabLineageRefresh/ReadAuthenticate-4         	    4831	     38879 ns/op	    8736 B/op	      11 allocs/op
+BenchmarkLabLineageRefresh/ReadAuthenticate-4         	    4638	     38839 ns/op	    8737 B/op	      11 allocs/op
+BenchmarkLabLineageRefresh/Sign96-4                   	   12252	     14719 ns/op	    5888 B/op	       2 allocs/op
+BenchmarkLabLineageRefresh/Sign96-4                   	   12218	     14858 ns/op	    5888 B/op	       2 allocs/op
+BenchmarkLabLineageRefresh/Sign96-4                   	   12250	     14827 ns/op	    5888 B/op	       2 allocs/op
+BenchmarkLabLineageRefresh/Replace-4                  	    1777	    111742 ns/op	    1143 B/op	      13 allocs/op
+BenchmarkLabLineageRefresh/Replace-4                  	    1726	    109711 ns/op	    1143 B/op	      13 allocs/op
+BenchmarkLabLineageRefresh/Replace-4                  	    1710	    110609 ns/op	    1143 B/op	      13 allocs/op
+BenchmarkLabLineageRefresh/Prepare-4                  	20426979	         8.783 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLabLineageRefresh/Prepare-4                  	20745591	         8.753 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLabLineageRefresh/Prepare-4                  	20546185	         8.825 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/JuanHuaXu/eventframed/internal/epistemic	2.963s

@@ -1,0 +1,141 @@
+package epistemic
+
+import (
+ "bytes"
+ "crypto/ed25519"
+ "encoding/binary"
+ "fmt"
+ "sort"
+ "testing"
+)
+
+type labScope struct{
+ tenant,cohort [16]byte
+ trust [32]byte
+}
+type labBinding struct{offer uint64; root [16]byte}
+type labManifest struct{
+ scope labScope
+ from,until uint64
+ entries [128]labBinding
+ count int
+}
+const labManifestMagic="ef-lineage-1:"
+const labHeader=len(labManifestMagic)+16+16+32+8+8+2
+
+func labBody(scope labScope,from,until uint64,entries []labBinding)[]byte{
+ buf:=make([]byte,0,labHeader+24*len(entries))
+ buf=append(buf,labManifestMagic...)
+ buf=append(buf,scope.tenant[:]...)
+ buf=append(buf,scope.cohort[:]...)
+ buf=append(buf,scope.trust[:]...)
+ buf=binary.LittleEndian.AppendUint64(buf,from)
+ buf=binary.LittleEndian.AppendUint64(buf,until)
+ buf=binary.LittleEndian.AppendUint16(buf,uint16(len(entries)))
+ for _,e:=range entries{
+  buf=binary.LittleEndian.AppendUint64(buf,e.offer)
+  buf=append(buf,e.root[:]...)
+ }
+ return buf
+}
+func labReadHeader(pk ed25519.PublicKey,body,sig []byte,expect labScope,now uint64)(uint64,uint64,int,error){
+ if len(pk)!=ed25519.PublicKeySize||len(body)<labHeader||len(body)>labHeader+24*128||
+   !bytes.Equal(body[:len(labManifestMagic)],[]byte(labManifestMagic)){return 0,0,0,fmt.Errorf("invalid frame")}
+ i:=len(labManifestMagic)
+ got:=labScope{tenant:[16]byte(body[i:i+16]),cohort:[16]byte(body[i+16:i+32]),trust:[32]byte(body[i+32:i+64])}
+ if got!=expect{return 0,0,0,fmt.Errorf("wrong scope")}
+ from,until:=binary.LittleEndian.Uint64(body[i+64:]),binary.LittleEndian.Uint64(body[i+72:])
+ n:=int(binary.LittleEndian.Uint16(body[i+80:]))
+ if n<1||n>128||len(body)!=labHeader+24*n||from>=until||now<from||now>=until{
+  return 0,0,0,fmt.Errorf("invalid time or entry count")
+ }
+ if !ed25519.Verify(pk,body,sig){return 0,0,0,fmt.Errorf("bad signature")}
+ return from,until,n,nil
+}
+func labOpen(pk ed25519.PublicKey,body,sig []byte,expect labScope,now uint64)(*labManifest,error){
+ from,until,n,err:=labReadHeader(pk,body,sig,expect,now)
+ if err!=nil{return nil,err}
+ v:=&labManifest{scope:expect,from:from,until:until,count:n}
+ for j:=0;j<n;j++{
+  at:=labHeader+24*j
+  e:=labBinding{offer:binary.LittleEndian.Uint64(body[at:]),root:[16]byte(body[at+8:at+24])}
+  if j>0&&v.entries[j-1].offer>=e.offer{return nil,fmt.Errorf("non-canonical order")}
+  v.entries[j]=e
+ }
+ return v,nil
+}
+func labVerifyPoint(pk ed25519.PublicKey,body,sig []byte,expect labScope,now,offer uint64)([16]byte,error){
+ _,_,n,err:=labReadHeader(pk,body,sig,expect,now)
+ if err!=nil{return [16]byte{},err}
+ if n!=1||binary.LittleEndian.Uint64(body[labHeader:])!=offer{return [16]byte{},fmt.Errorf("wrong offer")}
+ return [16]byte(body[labHeader+8:labHeader+24]),nil
+}
+func(v *labManifest) lookup(expect labScope,now,offer uint64)([16]byte,bool){
+ if expect!=v.scope||now<v.from||now>=v.until{return [16]byte{},false}
+ i:=sort.Search(v.count,func(i int)bool{return v.entries[i].offer>=offer})
+ if i==v.count||v.entries[i].offer!=offer{return [16]byte{},false}
+ return v.entries[i].root,true
+}
+
+func newLabLineageFixture()(ed25519.PrivateKey,labScope,[]labBinding){
+ var keySeed [32]byte
+ keySeed[0]=77
+ sk:=ed25519.NewKeyFromSeed(keySeed[:])
+ scope:=labScope{tenant:[16]byte{1},cohort:[16]byte{2},trust:[32]byte{3}}
+ entries:=make([]labBinding,96)
+ for i:=range entries{entries[i]=labBinding{offer:uint64(i+1),root:[16]byte{byte(i/4)}}}
+ return sk,scope,entries
+}
+
+func TestLabLineageScope(t *testing.T){
+ sk,s,e:=newLabLineageFixture()
+ pk:=sk.Public().(ed25519.PublicKey)
+ raw:=labBody(s,10,100,e)
+ sig:=ed25519.Sign(sk,raw)
+ v,err:=labOpen(pk,raw,sig,s,12)
+ if err!=nil{t.Fatal(err)}
+ if root,ok:=v.lookup(s,12,e[23].offer);!ok||root!=e[23].root{t.Fatal("wrong root")}
+ for _,now:=range []uint64{9,100}{
+  if _,ok:=v.lookup(s,now,1);ok{t.Fatal("stale or future proof")}
+ }
+ if _,ok:=v.lookup(s,12,200);ok{t.Fatal("invented absent offer")}
+ point:=labBody(s,10,100,e[2:3])
+ proof:=ed25519.Sign(sk,point)
+ if root,err:=labVerifyPoint(pk,point,proof,s,12,e[2].offer);err!=nil||root!=e[2].root{t.Fatal("point mismatch",err)}
+ if _,err:=labVerifyPoint(pk,point,proof,s,12,e[3].offer);err==nil{t.Fatal("point reused for a different offer")}
+ wrong:=s;wrong.trust[3]=1
+ if _,ok:=v.lookup(wrong,12,1);ok{t.Fatal("stale trust fingerprint")}
+ if _,err:=labOpen(pk,raw,sig,wrong,12);err==nil{t.Fatal("wrong scope accepted")}
+ raw[len(raw)-1]^=1
+ if _,err:=labOpen(pk,raw,sig,s,12);err==nil{t.Fatal("tampered manifest accepted")}
+ if root,ok:=v.lookup(s,12,e[95].offer);!ok||root!=e[95].root{t.Fatal("snapshot retained mutable input")}
+ duplicate:=labBody(s,10,100,[]labBinding{e[1],e[1]})
+ if _,err:=labOpen(pk,duplicate,ed25519.Sign(sk,duplicate),s,12);err==nil{t.Fatal("duplicate accepted")}
+}
+
+var labView *labManifest
+var labRoot [16]byte
+
+func BenchmarkLabLineage(b *testing.B){
+ sk,s,e:=newLabLineageFixture()
+ pk:=sk.Public().(ed25519.PublicKey)
+ body:=labBody(s,10,100,e)
+ sig:=ed25519.Sign(sk,body)
+ view,err:=labOpen(pk,body,sig,s,12)
+ if err!=nil{b.Fatal(err)}
+ single:=make([][]byte,len(e))
+ signed:=make([][]byte,len(e))
+ for i:=range e{single[i]=labBody(s,10,100,e[i:i+1]);signed[i]=ed25519.Sign(sk,single[i])}
+ b.Run("Open96",func(b *testing.B){
+  b.ReportAllocs()
+  for i:=0;i<b.N;i++{var err error;labView,err=labOpen(pk,body,sig,s,12);if err!=nil{b.Fatal(err)}}
+ })
+ b.Run("PointVerify",func(b *testing.B){
+  b.ReportAllocs()
+  for i:=0;i<b.N;i++{j:=i%len(e);var err error;labRoot,err=labVerifyPoint(pk,single[j],signed[j],s,12,e[j].offer);if err!=nil{b.Fatal(err)}}
+ })
+ b.Run("Lookup96",func(b *testing.B){
+  b.ReportAllocs()
+  for i:=0;i<b.N;i++{var ok bool;labRoot,ok=view.lookup(s,12,e[i%len(e)].offer);if !ok{b.Fatal("lost offer")}}
+ })
+}

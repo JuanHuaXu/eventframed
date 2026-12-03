@@ -1,0 +1,107 @@
+{
+  "result": {
+    "EvidenceVerify/cached=false": {
+      "ns": [
+        27857,
+        28069,
+        28147
+      ],
+      "median": 28069,
+      "bytes": [
+        2463,
+        2463,
+        2463
+      ],
+      "allocs": [
+        55,
+        55,
+        55
+      ]
+    },
+    "EvidenceVerify/cached=true": {
+      "ns": [
+        1972,
+        1977,
+        1995
+      ],
+      "median": 1977,
+      "bytes": [
+        2382,
+        2383,
+        2383
+      ],
+      "allocs": [
+        53,
+        53,
+        53
+      ]
+    },
+    "LabLineage/Open96": {
+      "ns": [
+        27169,
+        27172,
+        27344
+      ],
+      "median": 27172,
+      "bytes": [
+        3200,
+        3200,
+        3200
+      ],
+      "allocs": [
+        1,
+        1,
+        1
+      ]
+    },
+    "LabLineage/PointVerify": {
+      "ns": [
+        25726,
+        25736,
+        25876
+      ],
+      "median": 25736,
+      "bytes": [
+        0,
+        0,
+        0
+      ],
+      "allocs": [
+        0,
+        0,
+        0
+      ]
+    },
+    "LabLineage/Lookup96": {
+      "ns": [
+        7.582,
+        7.765,
+        7.925
+      ],
+      "median": 7.765,
+      "bytes": [
+        0,
+        0,
+        0
+      ],
+      "allocs": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "amortized": {
+    "1": 27179.765,
+    "2": 13593.765,
+    "8": 3404.265,
+    "14": 1948.6221428571428,
+    "32": 856.89,
+    "96": 290.8066666666667
+  },
+  "breakEven": {
+    "EvidenceVerify/cached=false": 1,
+    "EvidenceVerify/cached=true": 14,
+    "LabLineage/PointVerify": 2
+  }
+}
